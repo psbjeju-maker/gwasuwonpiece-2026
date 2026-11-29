@@ -232,7 +232,7 @@ nav button.on img{filter:none}
 <div class="sheet" id="sheet"><div class="bx" id="sheetBox"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=1120c"></script>
+<script src="data.js?v=1129a"></script>
 <script src="../mqscan.js?v=1120b"></script>
 <script src="../qr.js"></script>
 <script src="hunt-fx.js?v=1119f"></script>
@@ -324,7 +324,7 @@ function viewHome(){
     var f=S.found[q.id];
     return '<div class="zone'+(f?' done':'')+'"><div class="no">0'+(i+1)+'</div><div><div class="n">'+esc(q.name)+'</div><div class="h">'+esc(q.hint)+'</div></div><img src="img/chest_'+(f?'wood_open':'wood_closed')+'.webp" alt=""></div>';
   }).join('')+'</details>':'')+
-  '<a class="catchgo" href="catch.html"><b>귤 <em>자르기</em></b><i>13:00 랭킹전</i></a><div class="chk"></div>';
+  (today()==='2026-12-13'?'<a class="catchgo" href="gift.html"><b>산타 <em>선물 받기</em></b><i>13:00 랭킹전</i></a>':'<a class="catchgo" href="catch.html"><b>귤 <em>자르기</em></b><i>13:00 랭킹전</i></a>')+'<div class="chk"></div>';
 }
 function viewBox(){
   return '<div class="ptitle">Bonus <em>Box</em></div>'+

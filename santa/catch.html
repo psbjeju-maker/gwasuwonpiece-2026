@@ -201,12 +201,14 @@ body.catch-on{overflow:hidden}
   <button id="bClose">닫기</button>
 </div>
 
-<script src="data.js?v=1120c"></script>
+<script src="data.js?v=1129a"></script>
 <script src="catch-xmas.js?v=1119d"></script>
 <script>
 (function(){
 'use strict';
 var D=window.SANTA, C=D.catchGame;
+/* 일요일(12/13)은 산타 선물 받기 랭킹전 — 순위 저장소를 같이 써서 귤 화면은 넘긴다 */
+if(new Date(Date.now()+9*3600e3).toISOString().slice(0,10)==='2026-12-13'){location.replace('gift.html'+location.search+location.hash);return}
 if (C.prize){ document.getElementById('prize').textContent=C.prize; document.getElementById('bPrize').textContent=C.prize; }
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
