@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>나는 비밀 요원</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a1230;color:#fff7e8;font-family:Pretendard,sans-serif;text-align:center}
+.wrap{max-width:420px;margin:0 auto;padding:24px 16px}
+img{width:180px;aspect-ratio:3/4;object-fit:cover;border-radius:16px;margin-top:14px;background:#22305a}
+h1{font-size:24px;font-weight:900;margin-top:10px}
+.st{font-size:30px;font-weight:900;margin-top:16px}
+.on{color:#7be0a0}.off{color:#e9b44c}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:18px;font:inherit;font-size:20px;font-weight:900;margin-top:16px}
+.rest{background:#e9b44c;color:#14203d}.go{background:#1f8a4c;color:#fff}
+p{color:#c7d0ea;font-weight:700;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>나는 비밀 요원</div>
+  <img id="ph" alt="">
+  <h1 id="nm"></h1>
+  <div class="st" id="st"></div>
+  <button class="btn" id="tg"></button>
+  <p id="msg">암호 "산타왔수다!"를 들으면 목에 건 QR을 보여주세요</p>
+</div>
+<script src="common.js?v=1201"></script>
+<script>
+var q=new URLSearchParams(location.search), no=Number(q.get('no')), t=q.get('t')||'', A=null;
+var $=function(i){return document.getElementById(i)};
+function show(a){ A=a; $('nm').textContent=a.no+'번 '+a.name; if(a.photo)$('ph').src=a.photo;
+  $('st').textContent=a.active?'활동 중':'휴식 중'; $('st').className='st '+(a.active?'on':'off');
+  $('tg').textContent=a.active?'잠깐 쉬기':'다시 활동하기'; $('tg').className='btn '+(a.active?'rest':'go'); }
+function load(active){ var d={no:no,t:t}; if(typeof active==='boolean')d.active=active;
+  return api('agentSelf',d).then(show).catch(function(e){$('msg').textContent=e.message;}); }
+$('tg').onclick=function(){ if(A) load(!A.active); };
+load();
+</script>
+</body>
+</html>
