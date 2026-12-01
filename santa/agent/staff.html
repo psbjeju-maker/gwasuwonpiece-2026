@@ -60,7 +60,7 @@ function alertBox(t){ $('pinBox').querySelector('b').textContent='스태프 PIN 
 function stat(s){ var p=s.prizes||{}, sl=s.sales||{};
   $('stat').innerHTML='매출 '+(s.won||0).toLocaleString()+'원 · 게임 '+(sl.game||0)+' · 보물상자 '+(sl.box||0)+' · 요원 무료 '+(sl.free||0)+
   '<br>간식 '+(p.snack||0)+' · 미니굿즈 '+(p.mini||0)+' · 피규어 '+(p.figure||0)+' (남음 '+s.figureLeft+')'+
-  '<br>20종 추첨 명단: '+(s.raffle.length?s.raffle.map(function(r){return esc(r.nick)+'('+r.short+')'}).join(', '):'없음'); }
+  '<br>스케일 피규어 남음 '+s.scaleLeft; }
 $('pinGo').onclick=function(){ PIN=$('pin').value.trim(); login(); };
 $('look').onclick=function(){ if(short().length!==4)return msg('번호 4자리'); api('agentPeek',{pin:PIN,short:short()}).then(function(v){who(v);msg('');}).catch(function(e){msg(e.message);}); };
 document.querySelectorAll('[data-k]').forEach(function(b){ b.onclick=function(){
