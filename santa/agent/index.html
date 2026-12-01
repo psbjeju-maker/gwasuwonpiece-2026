@@ -93,6 +93,7 @@ h2{font-size:18px;font-weight:900;margin:20px 0 8px}
 </style>
 </head>
 <body>
+<button id="bgmBtn" style="position:fixed;top:10px;right:10px;z-index:7;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:900;background:#16244a;color:#fff7e8;opacity:.85"></button>
 <div class="wrap">
   <h1>산타의 비밀 요원 찾기</h1>
   <div class="sub">숨은 요원을 찾아 카드를 모아요</div>
@@ -124,7 +125,7 @@ h2{font-size:18px;font-weight:900;margin:20px 0 8px}
 
 <div id="reveal"><div id="fx"></div><div id="rvDots"></div><div id="rvStage"></div></div>
 
-<script src="common.js?v=1203"></script>
+<script src="common.js?v=1204"></script>
 <script>
 var K='agent_me_v1', S={};
 try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){S={}}
@@ -257,5 +258,6 @@ setInterval(function(){ if(S.pid&&!document.hidden&&!$('reveal').classList.conta
 setInterval(function(){ if(S.pid&&!document.hidden) loadRoster(); },30000);
 boot();
 </script>
+<script>window.SFX_BGM=true;(function(){var b=document.getElementById('bgmBtn');function t(){b.textContent=BGM_ON?'음악 끄기':'음악 켜기';}t();b.onclick=function(e){e.stopPropagation();bgmToggle();t();};})();</script>
 </body>
 </html>

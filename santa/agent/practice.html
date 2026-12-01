@@ -100,6 +100,7 @@ h2{font-size:18px;font-weight:900;margin:20px 0 8px}
 </style>
 </head>
 <body>
+<button id="bgmBtn" style="position:fixed;top:10px;right:10px;z-index:7;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:900;background:#16244a;color:#fff7e8;opacity:.85"></button>
 <div class="wrap">
   <h1>산타의 비밀 요원 찾기 <span style="font-size:14px;background:#e9b44c;color:#14203d;border-radius:8px;padding:2px 8px;vertical-align:middle">연습</span></h1>
   <div class="sub">숨은 요원을 찾아 카드를 모아요</div>
@@ -132,7 +133,7 @@ h2{font-size:18px;font-weight:900;margin:20px 0 8px}
 <div id="tbar"><div class="r"><button onclick="buy('game')">게임 3,000원</button><button onclick="buy('box')">보물상자 5,000원</button><button class="g" onclick="claim()">선물 받기</button></div><div class="r" style="margin-top:6px"><button class="x" onclick="reroll()">요원 다시 뽑기</button><button class="x" onclick="resetAll()">처음부터</button></div><div id="tbInfo"></div></div>
 <div id="reveal"><div id="fx"></div><div id="rvDots"></div><div id="rvStage"></div></div>
 
-<script src="common.js?v=1203"></script>
+<script src="common.js?v=1204"></script>
 <script>
 /* ===== 연습 모드: 서버 안 씀, 이 폰 안에서만 ===== */
 var MK='agent_mock_db', DB={};
@@ -171,7 +172,7 @@ function buy(k){if(!DB.p)return;
   dbSave();msg('');refresh();tb();}
 function claim(){if(!DB.p)return;var v=view();if(!v.tier)return msg('아직 선물 단계가 아니에요 (3종부터)');
   DB.p.cards={};DB.p.last=[];DB.log=(DB.log||[]).concat([v.tier.name]);dbSave();total=0;refresh();msg('');
-  SFX.legend();alertTxt('🎁 '+v.tier.name+' 받음! 도감은 새로 시작');tb();}
+  SFX.gift();alertTxt('🎁 '+v.tier.name+' 받음! 도감은 새로 시작');tb();}
 function alertTxt(t){var m=$('msg');m.textContent=t;m.classList.add('show');m.style.background='#1f5a34';m.style.color='#d8ffe4';setTimeout(function(){m.style.background='';m.style.color='';},2500);}
 function tb(){var e=document.getElementById('tbInfo');if(e)e.textContent='쓴 돈 '+DB.spent.toLocaleString()+'원'+(DB.log&&DB.log.length?' · 받은 선물: '+DB.log.join(', '):'');}
 function resetAll(){try{localStorage.removeItem(MK);localStorage.removeItem('agent_practice')}catch(e){}location.href=location.pathname+'?r='+Date.now();}
@@ -314,5 +315,6 @@ if(!S.pid){ api('agentJoin',{nick:'연습'}).then(function(r){S={pid:r.pid,short
 else { boot(); if(DB.p&&!DB.p.game) setTimeout(function(){buy('game');},300); }
 tb();
 </script>
+<script>window.SFX_BGM=true;(function(){var b=document.getElementById('bgmBtn');function t(){b.textContent=BGM_ON?'음악 끄기':'음악 켜기';}t();b.onclick=function(e){e.stopPropagation();bgmToggle();t();};})();</script>
 </body>
 </html>

@@ -13,68 +13,60 @@ var RARE = function (i) { return i === 19 ? 'legend' : i <= 2 ? 'common' : 'rare
 var TIERS = [{ n: 3, name: '간식' }, { n: 5, name: '미니굿즈' }, { n: 10, name: '피규어' }, { n: 20, name: '스케일 피규어' }];
 function cardImg(i) { return 'cards/c' + i + '.webp'; }
 
-/* 효과음: 파일 없이 WebAudio. 울림(리버브)·잡음(휙 소리)·종소리를 섞고, 매번 음을 조금씩 바꿔서 똑같이 안 들리게 */
-var AC = null, BUS = null, NZ = null;
+/* 효과음: 실제 소리 파일(sfx/ 폴더, Pixabay·Kenney·쿠지 등급음)을 미리 불러 재생.
+   같은 장면도 파일 2~4개 중 랜덤 + 속도 ±4% 라서 매번 조금씩 다르게 들림. BGM은 작게 반복, 전설 때 잠깐 줄임 */
+var AC = null, BUF = {}, BGM = null, BGM_ON = true;
+var SND = {
+  appear: ['appear_1', 'appear_2'], flip: ['flip_1', 'flip_2', 'flip_3'],
+  common: ['common_1', 'common_2', 'common_3'], rare: ['rare_1', 'rare_2', 'rare_3', 'rare_4'], spark: ['spark_1', 'spark_2'],
+  charge: ['charge'], roll: ['roll_1', 'roll_2'], hit: ['legend_hit'], fan: ['legend_fan'], lspk: ['legend_spk'],
+  ding: ['new_1', 'new_2'], gift: ['gift'], bad: ['bad']
+};
 function ac() {
-  AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-  if (AC.state === 'suspended') AC.resume();
-  if (!BUS) {
-    BUS = AC.createGain(); BUS.gain.value = 0.9; BUS.connect(AC.destination);
-    var len = AC.sampleRate * 1.8, ir = AC.createBuffer(2, len, AC.sampleRate);
-    for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
-    var cv = AC.createConvolver(); cv.buffer = ir; BUS.rev = AC.createGain(); BUS.rev.gain.value = 0.32; BUS.rev.connect(cv); cv.connect(AC.destination);
-    NZ = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); var n = NZ.getChannelData(0); for (var j = 0; j < n.length; j++) n[j] = Math.random() * 2 - 1;
-  }
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { }
   return AC;
 }
-function _out(g, wet) { g.connect(BUS); if (wet) g.connect(BUS.rev); }
-function tone(freq, t0, dur, type, vol, o) {
-  try {
-    o = o || {}; var a = ac(), os = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
-    os.type = type || 'triangle'; os.frequency.setValueAtTime(freq, t);
-    if (o.to) os.frequency.exponentialRampToValueAtTime(o.to, t + dur);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + (o.att || 0.01)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    var last = g;
-    if (o.lp) { var f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; g.connect(f); last = f; }
-    os.connect(g); _out(last, o.wet); os.start(t); os.stop(t + dur + 0.05);
-  } catch (e) { }
+function sfxLoad() {
+  var a = ac(); if (!a || sfxLoad.done) return; sfxLoad.done = 1;
+  Object.keys(SND).forEach(function (k) { SND[k].forEach(function (n) {
+    fetch('sfx/' + n + '.mp3').then(function (r) { return r.arrayBuffer(); })
+      .then(function (b) { return new Promise(function (ok, no) { a.decodeAudioData(b, ok, no); }); })
+      .then(function (d) { BUF[n] = d; }).catch(function () { });
+  }); });
 }
-function noise(t0, dur, vol, f1, f2, q, wet) {
-  try {
-    var a = ac(), s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + t0;
-    s.buffer = NZ; f.type = 'bandpass'; f.Q.value = q || 1; f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + dur);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.03, dur / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(f); f.connect(g); _out(g, wet); s.start(t); s.stop(t + dur + 0.05);
-  } catch (e) { }
-}
-function bell(f, t0, vol) { tone(f, t0, 1.1, 'sine', vol, { wet: 1 }); tone(f * 2.76, t0, 0.5, 'sine', vol * 0.35, { wet: 1 }); tone(f * 5.4, t0, 0.25, 'sine', vol * 0.15, { wet: 1 }); }
 function _pk(a) { return a[Math.floor(Math.random() * a.length)]; }
+function play(key, o) {
+  o = o || {}; var a = ac(), b = a && BUF[_pk(SND[key])]; if (!b) return;
+  try {
+    var s = a.createBufferSource(), g = a.createGain(); s.buffer = b;
+    s.playbackRate.value = o.fixed ? 1 : 0.96 + Math.random() * 0.08;
+    g.gain.value = o.vol == null ? 0.8 : o.vol;
+    s.connect(g); g.connect(a.destination); s.start(a.currentTime + (o.at || 0));
+  } catch (e) { }
+}
+function bgmStart() {
+  if (!BGM_ON) return;
+  if (!BGM) { BGM = new Audio('sfx/bgm.mp3'); BGM.loop = true; BGM.volume = 0.12; }
+  var p = BGM.play(); if (p && p.catch) p.catch(function () { });
+}
+function bgmDuck(ms) { if (!BGM) return; BGM.volume = 0.02; clearTimeout(bgmDuck.t); bgmDuck.t = setTimeout(function () { BGM.volume = 0.12; }, ms || 3000); }
+function bgmToggle() { BGM_ON = !BGM_ON; try { localStorage.setItem('agent_bgm', BGM_ON ? '1' : '0'); } catch (e) { }
+  if (BGM_ON) bgmStart(); else if (BGM) BGM.pause(); return BGM_ON; }
+try { BGM_ON = localStorage.getItem('agent_bgm') !== '0'; } catch (e) { }
+/* 폰은 첫 터치 뒤에만 소리가 나서, 첫 터치 때 불러오기 + BGM 시작 */
+['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+  document.addEventListener(ev, function f() { sfxLoad(); if (window.SFX_BGM) bgmStart(); document.removeEventListener(ev, f, true); }, true);
+});
 var SFX = {
-  tap: function () { tone(_pk([620, 700, 780]), 0, 0.06, 'square', 0.05, { lp: 2500 }); },
-  flip: function () { noise(0, 0.28, 0.35, _pk([500, 700]), 3500, 0.8); },
-  common: function () { /* 통통 튀는 짧은 두 음 */
-    var p = _pk([[523, 659], [587, 784], [659, 880], [523, 784], [440, 659]]);
-    tone(p[0], 0, 0.14, 'triangle', 0.22); tone(p[1], 0.08, 0.2, 'triangle', 0.22); noise(0, 0.08, 0.15, 1800, 900, 2);
-  },
-  charge: function (d) { tone(220, 0, d, 'sawtooth', 0.06, { to: 880, lp: 1800, att: d * 0.8 }); noise(0, d, 0.12, 800, 6000, 1); },
-  rare: function () { /* 반짝이는 종소리 오름 + 쉬익 */
-    var s = _pk([[784, 988, 1175, 1568], [698, 880, 1047, 1397], [659, 831, 988, 1319]]);
-    s.forEach(function (f, i) { bell(f, i * 0.07, 0.16); });
-    noise(0, 0.9, 0.12, 5000, 9000, 1.5, 1);
-  },
-  roll: function (d) { /* 전설 직전 두구두구 + 올라가는 음 */
-    for (var t = 0; t < d; t += 0.055) noise(t, 0.05, 0.08 + 0.4 * t / d, 180, 120, 1.2);
-    tone(110, 0, d, 'sawtooth', 0.08, { to: 440, lp: 900, att: d * 0.9 });
-  },
-  legend: function () { /* 쿵 + 쨍 + 팡파르 + 종소리 */
-    tone(140, 0, 0.8, 'sine', 0.6, { to: 38 });
-    noise(0, 1.4, 0.4, 2500, 9000, 0.6, 1);
-    var c1 = _pk([[523, 659, 784], [587, 740, 880]]), up = c1.map(function (f) { return f * 1.5; });
-    c1.forEach(function (f) { tone(f, 0.05, 0.5, 'sawtooth', 0.07, { lp: 2600, wet: 1 }); });
-    up.forEach(function (f) { tone(f, 0.45, 1.2, 'sawtooth', 0.07, { lp: 3000, wet: 1 }); });
-    [1568, 1976, 2349, 3136].forEach(function (f, i) { bell(f, 0.5 + i * 0.09, 0.1); });
-  },
-  ding: function () { bell(_pk([1319, 1397, 1568]), 0, 0.12); },
-  bad: function () { tone(220, 0, 0.2, 'sawtooth', 0.08, { lp: 1200 }); },
+  tap: function () { play('appear', { vol: 0.6 }); },
+  flip: function () { play('flip', { vol: 0.9 }); },
+  common: function () { play('common'); },
+  charge: function () { play('charge', { vol: 0.7, fixed: 1 }); },
+  rare: function () { play('rare'); play('spark', { vol: 0.5, at: 0.08 }); },
+  roll: function () { bgmDuck(3500); play('roll', { vol: 0.9, fixed: 1 }); },
+  legend: function () { bgmDuck(3500); play('hit', { vol: 0.9, fixed: 1 }); play('fan', { vol: 0.85, fixed: 1, at: 0.12 }); play('lspk', { vol: 0.5, at: 0.6 }); },
+  ding: function () { play('ding', { vol: 0.6 }); },
+  gift: function () { bgmDuck(3000); play('gift', { vol: 0.9 }); },
+  bad: function () { play('bad', { vol: 0.6 }); },
 };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
