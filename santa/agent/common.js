@@ -28,7 +28,7 @@ var SFX = {
   tap: function () { tone(660, 0, 0.08, 'square', 0.08); },
   flip: function () { tone(520, 0, 0.09, 'triangle'); tone(780, 0.07, 0.12, 'triangle'); },
   rare: function () { [660, 880, 1100].forEach(function (f, i) { tone(f, i * 0.08, 0.18, 'triangle', 0.18); }); },
-  legend: function () { [523, 659, 784, 1046, 1318].forEach(function (f, i) { tone(f, i * 0.09, 0.3, 'sine', 0.22); }); },
+  legend: function () { tone(98, 0, 0.6, 'sine', 0.35); [523, 659, 784, 1046, 1318].forEach(function (f, i) { tone(f, i * 0.09, 0.3, 'sine', 0.22); }); },
   bad: function () { tone(220, 0, 0.2, 'sawtooth', 0.08); },
 };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
