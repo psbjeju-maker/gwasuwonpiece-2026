@@ -85,24 +85,9 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
   var FIREBASE={apiKey:"AIzaSyBqmT2UBPpbSixiyju8CCpONoNnov959Ts",authDomain:"psbjeju-kuji.firebaseapp.com",projectId:"psbjeju-kuji",storageBucket:"psbjeju-kuji.firebasestorage.app",messagingSenderId:"627012765686",appId:"1:627012765686:web:41178983d00eb37fd029d7"};
   var COL="gwasuwonpiece_applications",EVENT="산타왔수다 비밀 요원",CAP=20;
   var DEF={
-    pay:"[메이커앤하비 산타왔수다]
-{이름}님, 비밀 요원 신청이 접수되었습니다.
-
-{신청}
-
-당일 투입 시간에 인포 데스크에서 요원 QR을 받아 주세요.",
-    ok:"[메이커앤하비 산타왔수다]
-{이름}님, 비밀 요원으로 확정되었습니다.
-
-{신청}
-
-투입 시간에 인포 데스크로 와 주세요. 암호는 \"산타왔수다!\"입니다.",
-    no:"[메이커앤하비 산타왔수다]
-{이름}님, 아래 요원 신청이 취소되었습니다.
-
-{신청}
-
-문의는 이 번호로 답장 주세요."};
+    pay:"[메이커앤하비 산타왔수다]\n{이름}님, 비밀 요원 신청이 접수되었습니다.\n\n{신청}\n\n당일 투입 시간에 인포 데스크에서 요원 QR을 받아 주세요.",
+    ok:"[메이커앤하비 산타왔수다]\n{이름}님, 비밀 요원으로 확정되었습니다.\n\n{신청}\n\n투입 시간에 인포 데스크로 와 주세요. 암호는 \"산타왔수다!\"입니다.",
+    no:"[메이커앤하비 산타왔수다]\n{이름}님, 아래 요원 신청이 취소되었습니다.\n\n{신청}\n\n문의는 이 번호로 답장 주세요."};
   var BOX={pay:"msgPay",ok:"msgOk",no:"msgNo"},KIND={pending:"pay",accepted:"ok",rejected:"no"};
   var db=null;
   try{var app=firebase.apps.length?firebase.app():firebase.initializeApp(FIREBASE);db=firebase.firestore(app);}catch(e){}
