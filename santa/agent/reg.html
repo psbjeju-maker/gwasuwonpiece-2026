@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>요원 등록</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#eef2fb;color:#14203d;font-family:Pretendard,sans-serif}
+.wrap{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:22px;font-weight:900}
+.card{background:#fff;border-radius:16px;padding:14px;margin-top:12px}
+input,select{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid #c9d3ea;margin-top:8px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-size:18px;font-weight:900;color:#fff;background:#c8202f;margin-top:12px}
+.gray{background:#8a94ad}
+#prev{width:100%;max-height:320px;object-fit:contain;border-radius:12px;margin-top:10px;display:none;background:#f2f2f2}
+.msg{margin-top:10px;font-weight:800}
+.list{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.it{background:#f3f5fb;border-radius:10px;padding:4px;text-align:center;font-size:12px;font-weight:800}
+.it img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px}
+#qr{margin:10px auto 0;width:200px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>요원 등록 (당일)</h1>
+  <div class="card" id="pinBox"><b>스태프 PIN</b><input id="pin" type="password" inputmode="numeric"></div>
+  <div class="card">
+    <b>요원 번호 (명찰 번호)</b>
+    <select id="no"></select>
+    <input id="name" maxlength="30" placeholder="캐릭터 이름 (예: 귀멸 - 탄지로)">
+    <input id="photo" type="file" accept="image/*" capture="environment">
+    <img id="prev" alt="">
+    <button class="btn" id="save">등록</button>
+    <div class="msg" id="msg"></div>
+    <div id="done" style="display:none;text-align:center;margin-top:10px">
+      <b>요원 폰으로 아래 QR을 찍게 해 주세요</b><br><small>휴식 중 / 활동 중 버튼 페이지</small>
+      <div id="qr"></div>
+    </div>
+    <button class="btn gray" id="del">이 번호 등록 지우기</button>
+  </div>
+  <div class="card"><b>등록된 요원</b><div class="list" id="list"></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="common.js?v=1201"></script>
+<script>
+var $=function(i){return document.getElementById(i)}, KEY='agent_staff_pin', PHOTO='';
+try{$('pin').value=sessionStorage.getItem(KEY)||''}catch(e){}
+for(var i=1;i<=20;i++){var o=document.createElement('option');o.value=i;o.textContent=i+'번';$('no').appendChild(o);}
+function msg(t){$('msg').textContent=t;}
+$('photo').onchange=function(){
+  var f=this.files[0]; if(!f)return;
+  var img=new Image(); img.onload=function(){
+    var h=480, w=Math.round(img.width*h/img.height); if(w>360){w=360;h=Math.round(img.height*w/img.width);}
+    var c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h);
+    var q=0.75; PHOTO=c.toDataURL('image/jpeg',q); while(PHOTO.length>200000&&q>0.3){q-=0.1;PHOTO=c.toDataURL('image/jpeg',q);}
+    $('prev').src=PHOTO; $('prev').style.display='block';
+  }; img.src=URL.createObjectURL(f);
+};
+function list(){ api('agentRoster',{}).then(function(r){ $('list').innerHTML=r.agents.map(function(a){return '<div class="it">'+(a.photo?'<img src="'+a.photo+'">':'')+a.no+'. '+esc(a.name)+(a.active?'':' (휴식)')+'</div>';}).join('')||'없음'; }); }
+$('save').onclick=function(){
+  var pin=$('pin').value.trim(), name=$('name').value.trim();
+  if(!name)return msg('캐릭터 이름을 적어 주세요');
+  this.disabled=true; msg('등록 중…');
+  api('agentReg',{pin:pin,no:Number($('no').value),name:name,photo:PHOTO}).then(function(r){
+    try{sessionStorage.setItem(KEY,pin)}catch(e){}
+    msg(r.no+'번 '+r.name+' 등록 완료');
+    var url=location.href.replace(/reg\.html.*$/,'me.html')+'?no='+r.no+'&t='+r.token;
+    $('done').style.display='block'; $('qr').innerHTML=''; new QRCode($('qr'),{text:url,width:200,height:200});
+    $('name').value=''; PHOTO=''; $('prev').style.display='none'; $('photo').value=''; list();
+  }).catch(function(e){msg(e.message);}).then(function(){$('save').disabled=false;});
+};
+$('del').onclick=function(){
+  var b=this; if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent=$('no').value+'번 지우기 확인 (한 번 더)';return;}
+  b.dataset.c=''; b.textContent='이 번호 등록 지우기';
+  api('agentUnreg',{pin:$('pin').value.trim(),no:Number($('no').value)}).then(function(){msg('지웠어요');list();}).catch(function(e){msg(e.message);});
+};
+list();
+</script>
+</body>
+</html>
