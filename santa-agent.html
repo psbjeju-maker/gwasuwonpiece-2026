@@ -102,10 +102,16 @@ body{background:var(--navy-d)}
 .hero .price{font-size:19px;margin-top:14px;background:var(--red);color:#fff;padding:7px 16px}
 .hero .char{width:100%;display:block;margin-bottom:-4px}
 .road h2,.done h2{color:var(--navy)}
-.road li b{background:var(--navy)}
+
 .opts input:checked+span,.seg input:checked+span{background:var(--navy);border-color:var(--navy)}
 button{background:var(--red)}
-@media (max-width:380px){.hero h1{font-size:34px}}
+.road{padding:20px 20px}
+.road h2{font-size:23px;font-weight:900;margin-bottom:10px}
+.road li{font-size:21px;font-weight:800;padding:9px 0;align-items:center}
+.road li b{width:auto;height:auto;min-width:58px;padding:4px 10px;border-radius:8px;font-size:16px;background:var(--red)}
+.road li em{font-style:normal;color:var(--red);font-weight:900;font-size:1.12em}
+.road li small{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+@media (max-width:380px){.hero h1{font-size:34px}.road li{font-size:17px}}
 </style>
 </head>
 <body>
@@ -122,14 +128,14 @@ button{background:var(--red)}
     <img class="char" src="agent-santa.png" alt="산타 복장을 한 메이커앤하비 캐릭터">
   </header>
 
-  <section class="road"><h2>극비 임무 3가지</h2><ul>
-    <li><b>1</b>아침에 비밀 요원증 받기</li>
-    <li><b>2</b>관람객 사이에 숨어서 평소처럼 놀기 (쉬고 싶으면 휴식 버튼)</li>
-    <li><b>3</b>누군가 "산타왔수다!"를 외치면… 정체 공개!</li></ul></section>
+  <section class="road"><h2>관람객 속 숨은 요원, 해볼래?</h2><ul>
+    <li><b>잠입</b><span>12시 전 <em>요원증</em> 받기</span></li>
+    <li><b>위장</b><span>평소처럼 <em>놀기</em><small>쉬고 싶으면 휴식 버튼</small></span></li>
+    <li><b>발각</b><span>"산타왔수다!" 들으면 <em>QR 짠!</em></span></li></ul></section>
   <section class="road"><h2>요원 혜택</h2><ul>
-    <li><b>1</b>나도 요원 찾기 게임 무료 (원래 3,000원)</li>
-    <li><b>2</b>게임 카드 보너스</li>
-    <li><b>3</b>간식 제공</li></ul></section>
+    <li><b>무료</b><span>3,000원 게임 <em>공짜</em><small>나도 다른 요원 찾으러 다니기</small></span></li>
+    <li><b>보너스</b><span>게임 카드 <em>한 장 더</em></span></li>
+    <li><b>간식</b><span><em>요원 전용</em> 간식</span></li></ul></section>
 
   <div class="closed" id="closed">신청이 마감되었습니다.</div>
 
@@ -168,7 +174,7 @@ button{background:var(--red)}
       <p class="hint">닉네임·전화번호는 요원 안내에만 사용하고 행사 후 1개월 안에 파기합니다.</p>
       <p class="err">동의가 필요합니다.</p></div>
 
-    <button type="submit" id="btn">요원 신청하기</button>
+    <button type="submit" id="btn">나도 요원 할래!</button>
     <p class="note">정원이 차면 마감됩니다</p>
     <div class="msg" id="msg"></div>
   </form>
@@ -217,7 +223,7 @@ button{background:var(--red)}
   if(db)count().then(paint).catch(function(){});
 
   function digits(v){return String(v).replace(/\D/g,"");}
-  function fail(html){btn.disabled=false;btn.textContent="요원 신청하기";msg.innerHTML=html;msg.classList.add("show");}
+  function fail(html){btn.disabled=false;btn.textContent="나도 요원 할래!";msg.innerHTML=html;msg.classList.add("show");}
   var CONTACT="신청이 되지 않았습니다. 인터넷 연결을 확인하고 다시 눌러 주세요. 계속 안 되면 <a href='https://litt.ly/psb_jeju'>메이커앤하비 SNS</a>로 DM 주시거나 <a href='tel:064-742-0083'>064-742-0083</a>으로 전화 주세요.";
 
   f.addEventListener("submit",function(e){
