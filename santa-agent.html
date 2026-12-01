@@ -123,11 +123,11 @@ button{background:var(--red)}
   </header>
 
   <section class="road"><h2>요원이 하는 일</h2><ul>
-    <li><b>1</b>행사 당일 전용 요원 QR 받기</li>
-    <li><b>2</b>평소처럼 자유롭게 행사 즐기기 (쉬고 싶을 때는 앱에서 휴식 중으로 전환)</li>
-    <li><b>3</b>관람객이 암호 "산타왔수다!"를 외치면 QR 보여주기</li></ul></section>
+    <li><b>1</b>당일 요원 QR 받기</li>
+    <li><b>2</b>자유롭게 행사 즐기기 (쉴 때는 휴식 버튼)</li>
+    <li><b>3</b>"산타왔수다!" 들으면 QR 보여주기</li></ul></section>
   <section class="road"><h2>요원 혜택</h2><ul>
-    <li><b>1</b>나도 다른 요원을 찾으러 다닐 수 있어요 (요원 찾기 게임 3,000원 → 무료)</li>
+    <li><b>1</b>나도 요원 찾기 게임 무료 (원래 3,000원)</li>
     <li><b>2</b>게임 카드 보너스</li>
     <li><b>3</b>간식 제공</li></ul></section>
 
@@ -151,8 +151,8 @@ button{background:var(--red)}
       <p class="err">캐릭터를 입력해 주세요.</p></div>
 
     <div class="f"><label class="t" for="tm">임무 투입 시간 (도착 예정)<span class="req">*</span></label>
-      <select id="tm" name="tm"><option value="">시간 선택</option><option value="10:00">10:00</option><option value="10:30">10:30</option><option value="11:00">11:00</option><option value="11:30">11:30</option><option value="12:00">12:00</option><option value="12:30">12:30</option><option value="13:00">13:00</option><option value="13:30">13:30</option><option value="14:00">14:00</option></select>
-      <p class="hint">이 시간에 요원 QR을 받고 임무에 들어갑니다.</p>
+      <select id="tm" name="tm"><option value="">시간 선택</option><option value="10:00">10:00</option><option value="10:30">10:30</option><option value="11:00">11:00</option><option value="11:30">11:30</option><option value="12:00">12:00</option></select>
+      <p class="hint">12시 이후 투입은 신청 불가</p>
       <p class="err">투입 시간을 선택해 주세요.</p></div>
 
     <div class="f"><label class="t" for="phone">전화번호<span class="req">*</span></label>
