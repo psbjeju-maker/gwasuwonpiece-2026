@@ -89,6 +89,23 @@ button:disabled{opacity:.6}
 select{width:100%;font:inherit;font-size:17px;padding:13px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
 .f.bad select{border-color:var(--bad)}
 .agree input{width:20px;height:20px;flex:none}
+/* 비밀 요원 전용: 남색 요원 테마 */
+:root{--navy:#16244a;--navy-d:#0a1230}
+body{background:var(--navy-d)}
+.hero{background:linear-gradient(180deg,var(--navy) 0%,#1d2f5e 100%);border-bottom:6px solid var(--red);padding:26px 20px 0;text-align:left;display:grid;grid-template-columns:1fr 46%;align-items:end;gap:6px;overflow:hidden}
+.hero .logo{grid-column:1/-1;width:170px;margin:0 0 8px}
+.hero .txt{padding-bottom:30px}
+.hero .tag{display:inline-block;font-size:13px;font-weight:900;letter-spacing:.18em;color:var(--gold);margin-bottom:6px}
+.hero h1{font-size:40px;margin:0 0 10px}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero .sub{font-size:15px;color:#cfd8f0}
+.hero .price{font-size:19px;margin-top:14px;background:var(--red);color:#fff;padding:7px 16px}
+.hero .char{width:100%;display:block;margin-bottom:-4px}
+.road h2,.done h2{color:var(--navy)}
+.road li b{background:var(--navy)}
+.opts input:checked+span,.seg input:checked+span{background:var(--navy);border-color:var(--navy)}
+button{background:var(--red)}
+@media (max-width:380px){.hero h1{font-size:34px}}
 </style>
 </head>
 <body>
@@ -96,9 +113,13 @@ select{width:100%;font:inherit;font-size:17px;padding:13px 14px;border:1.5px sol
 
   <header class="hero">
     <img class="logo" src="mhlogo.png" alt="Maker&amp;Hobby 메이커앤하비">
-    <h1>산타의 비밀 요원<br>모집중</h1>
-    <div class="sub">12월 12일(토) · 13일(일) 중문 컨벤션 제2센터</div>
-    <div class="price">하루 선착순 20명</div>
+    <div class="txt">
+      <span class="tag">SANTA AGENT</span>
+      <h1>산타의<br>비밀 요원<br><em>모집중</em></h1>
+      <div class="sub">12월 12일(토) · 13일(일)<br>중문 컨벤션 제2센터</div>
+      <div class="price">하루 선착순 20명</div>
+    </div>
+    <img class="char" src="agent-santa.png" alt="산타 복장을 한 메이커앤하비 캐릭터">
   </header>
 
   <section class="road"><h2>요원이 하는 일</h2><ul>
@@ -106,9 +127,9 @@ select{width:100%;font:inherit;font-size:17px;padding:13px 14px;border:1.5px sol
     <li><b>2</b>평소처럼 자유롭게 행사 즐기기 (쉬고 싶을 때는 앱에서 휴식 중으로 전환)</li>
     <li><b>3</b>관람객이 암호 "산타왔수다!"를 외치면 QR 보여주기</li></ul></section>
   <section class="road"><h2>요원 혜택</h2><ul>
-    <li><b>1</b>비밀 요원 찾기 체험(3,000원) 무료 참여</li>
-    <li><b>2</b>디지털 보너스 카드 지급</li>
-    <li><b>3</b>요원 간식 제공</li></ul></section>
+    <li><b>1</b>나도 다른 요원을 찾으러 다닐 수 있어요 (요원 찾기 게임 3,000원 → 무료)</li>
+    <li><b>2</b>게임 카드 보너스</li>
+    <li><b>3</b>간식 제공</li></ul></section>
 
   <div class="closed" id="closed">신청이 마감되었습니다.</div>
 
