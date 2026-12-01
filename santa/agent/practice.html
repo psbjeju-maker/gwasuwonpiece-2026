@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>요원 찾기 연습</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--navy:#16244a;--navy-d:#0a1230;--red:#c8202f;--gold:#e9b44c;--cream:#fff7e8;--ink:#14203d;--mute:#6b7899}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--navy-d);color:var(--cream);font-family:Pretendard,-apple-system,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:480px;margin:0 auto;padding:16px 16px 170px}
+#tbar{position:fixed;left:0;right:0;bottom:0;background:#fff7e8;color:#14203d;padding:8px 10px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.4);z-index:8}
+#tbar .r{display:flex;gap:6px;max-width:480px;margin:0 auto}
+#tbar button{flex:1;border:0;border-radius:12px;padding:11px 4px;font:inherit;font-size:14px;font-weight:900;background:#16244a;color:#fff}
+#tbar .g{background:#e9b44c;color:#14203d}#tbar .x{background:#8a94ad}
+#tbInfo{max-width:480px;margin:6px auto 0;font-size:12px;font-weight:800;text-align:center}
+.ag{cursor:pointer}
+h1{font-size:28px;font-weight:900;line-height:1.15}
+.sub{color:#c7d0ea;font-weight:700;font-size:14px;margin-top:4px}
+.box{background:var(--cream);color:var(--ink);border-radius:18px;padding:16px;margin-top:14px}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:16px;font:inherit;font-size:19px;font-weight:900;background:var(--red);color:#fff;margin-top:12px}
+.btn:disabled{opacity:.5}
+input{width:100%;font:inherit;font-size:18px;padding:14px;border-radius:12px;border:2px solid #d9cdb7;margin-top:10px}
+.me{display:flex;justify-content:space-between;align-items:center;background:var(--navy);border-radius:16px;padding:12px 14px;margin-top:12px}
+.me b{font-size:30px;letter-spacing:.12em;color:var(--gold)}
+.me span{font-size:13px;color:#c7d0ea;font-weight:700}
+.prog{margin-top:14px}
+.bar{height:14px;border-radius:999px;background:#2a3a6a;overflow:hidden;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--gold);border-radius:999px;transition:width .5s}
+.steps{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;font-weight:800;color:#c7d0ea}
+.steps b{color:var(--gold)}
+.gift{background:var(--gold);color:var(--ink);border-radius:16px;padding:14px;margin-top:12px;font-weight:900;text-align:center;font-size:18px}
+.gift small{display:block;font-size:13px;font-weight:700;margin-top:4px}
+h2{font-size:18px;font-weight:900;margin:20px 0 8px}
+.agents{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.ag{background:var(--navy);border-radius:12px;padding:4px;text-align:center;position:relative}
+.ag img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:9px;background:#22305a;display:block}
+.ag p{font-size:11px;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag.found{outline:3px solid var(--gold)}
+.ag.found::after{content:'찾음';position:absolute;top:6px;left:6px;background:var(--gold);color:var(--ink);font-size:11px;font-weight:900;border-radius:6px;padding:1px 5px}
+.ag.rest img{filter:grayscale(1) brightness(.6)}
+.ag.rest::before{content:'휴식 중';position:absolute;top:40%;left:0;right:0;font-size:11px;font-weight:900;color:#fff}
+.hint{font-size:13px;color:#c7d0ea;font-weight:700;margin-top:8px;text-align:center}
+.dex{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.dc{background:var(--navy);border-radius:10px;padding:4px;position:relative;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center}
+.dc img{max-width:100%;max-height:100%}
+.dc.no img{filter:brightness(0) opacity(.35)}
+.dc em{position:absolute;right:3px;bottom:3px;font-style:normal;font-size:11px;font-weight:900;background:var(--red);color:#fff;border-radius:6px;padding:0 5px}
+.msg{margin-top:10px;padding:12px;border-radius:12px;background:#3a1420;color:#ffd6dc;font-weight:800;display:none}
+.msg.show{display:block}
+/* 카드 뽑기 연출 */
+#reveal{position:fixed;inset:0;background:rgba(5,9,25,.92);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:9}
+#reveal.on{display:flex}
+.card{width:220px;height:300px;perspective:900px;cursor:pointer}
+.card .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.card.open .in{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.card .b{background:linear-gradient(160deg,#c8202f,#7a1220);border:4px solid var(--gold);font-size:22px;font-weight:900}
+.card .f{background:var(--cream);color:var(--ink);transform:rotateY(180deg);border:4px solid #fff}
+.card .f img{max-width:80%;max-height:72%}
+.card .f p{font-weight:900;font-size:20px;margin-top:8px}
+.card.rare .f{border-color:#5aa0ff;box-shadow:0 0 30px #5aa0ff}
+.card.legend .f{border-color:var(--gold);box-shadow:0 0 50px var(--gold);background:linear-gradient(160deg,#fff7e8,#ffe7a8)}
+.tag{margin-top:6px;font-size:13px;font-weight:900;padding:2px 10px;border-radius:999px;background:#5aa0ff;color:#fff}
+.legend .tag{background:var(--gold);color:var(--ink)}
+#rvTxt{margin-top:18px;font-weight:900;font-size:18px;text-align:center;min-height:26px}
+#rvNext{max-width:260px}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
+.card{animation:pop .35s}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>산타의 비밀 요원 찾기 <span style="font-size:14px;background:#e9b44c;color:#14203d;border-radius:8px;padding:2px 8px;vertical-align:middle">연습</span></h1>
+  <div class="sub">숨은 요원을 찾아 카드를 모아요</div>
+
+  <div id="start" class="box" hidden>
+    <b style="font-size:18px">닉네임</b>
+    <input id="nick" maxlength="10" placeholder="10자 이내">
+    <button class="btn" id="go">시작</button>
+  </div>
+
+  <div id="main" hidden>
+    <div class="me"><div><span>내 번호 (부스에 보여주세요)</span><br><b id="short">----</b></div><div style="text-align:right"><span id="nickT"></span><br><b id="kinds" style="font-size:24px;letter-spacing:0">0/20</b></div></div>
+    <div class="prog"><div class="bar"><i id="barI"></i></div>
+      <div class="steps"><span>3종 간식</span><span>5종 미니굿즈</span><span>10종 피규어</span><span>20종 스케일</span></div></div>
+    <div id="gift" class="gift" hidden></div>
+
+    <div id="gameBox" hidden>
+      <h2>내가 찾을 요원 <span id="gcount"></span></h2>
+      <div class="agents" id="agents"></div>
+      <div class="hint">연습: 요원 사진을 누르면 찾은 걸로 쳐요</div>
+    </div>
+    <div id="noGame" class="hint" style="margin-top:16px" hidden>아래 [게임 3,000원]을 눌러 시작해요</div>
+
+    <h2>내 도감</h2>
+    <div class="dex" id="dex"></div>
+    <div class="msg" id="msg"></div>
+  </div>
+</div>
+
+<div id="tbar"><div class="r"><button onclick="buy('game')">게임 3,000원</button><button onclick="buy('box')">보물상자 5,000원</button><button class="g" onclick="claim()">선물 받기</button></div><div class="r" style="margin-top:6px"><button class="x" onclick="reroll()">요원 다시 뽑기</button><button class="x" onclick="resetAll()">처음부터</button></div><div id="tbInfo"></div></div>
+<div id="reveal"><div id="rvCard"></div><div id="rvTxt"></div><button class="btn" id="rvNext">다음</button></div>
+
+<script src="common.js?v=1201"></script>
+<script>
+/* ===== 연습 모드: 서버 안 씀, 이 폰 안에서만 ===== */
+var MK='agent_mock_db', DB={};
+try{DB=JSON.parse(localStorage.getItem(MK)||'{}')}catch(e){DB={}}
+function dbSave(){try{localStorage.setItem(MK,JSON.stringify(DB))}catch(e){}}
+var W=[10,10,10,.8,.8,.8,.8,.8,.8,.8,.8,.8,.8,.8,.8,.8,.8,.8,.8,.5];
+function draw(){var s=0,i;for(i=0;i<20;i++)s+=W[i];var r=Math.random()*s;for(i=0;i<20;i++){r-=W[i];if(r<0)return i;}return 19;}
+var NAMES=['탄지로','네즈코','고죠','이타도리','프리렌','페른','아냐','요르','마키마','덴지','루피','조로','나미','안야','히나타','카카시','미쿠','레이','아스카','칸나','보쿠','신짱','짱구','도라','피카'];
+function mkRoster(){var n=12+Math.floor(Math.random()*9),nos=[],i;for(i=1;i<=20;i++)nos.push(i);nos.sort(function(){return Math.random()-.5});nos=nos.slice(0,n).sort(function(a,b){return a-b});
+  var nm=NAMES.slice().sort(function(){return Math.random()-.5});
+  DB.roster=nos.map(function(no,k){return{no:no,name:nm[k],photo:cardImg((no*7)%20),active:Math.random()>.15};});}
+if(!DB.roster)mkRoster();
+DB.spent=DB.spent||0;
+function view(){var p=DB.p,kinds=0;for(var i=0;i<20;i++)if(p.cards[i])kinds++;var t=null;TIERS.forEach(function(x){if(kinds>=x.n)t=x;});
+  return{pid:'mock',short:p.short,nick:p.nick,kinds:kinds,cards:p.cards,game:p.game,tier:t,last:p.last||[]};}
+function err(m){return Promise.reject(new Error(m));}
+api=function(fn,d){
+  if(fn==='agentRoster')return Promise.resolve({agents:DB.roster});
+  if(fn==='agentJoin'){DB.p={nick:d.nick,short:String(1000+Math.floor(Math.random()*9000)),cards:{},game:null};dbSave();return Promise.resolve({pid:'mock',short:DB.p.short});}
+  if(!DB.p)return err('다시 시작해 주세요');
+  if(fn==='agentState')return Promise.resolve(view());
+  if(fn==='agentFind'){var g=DB.p.game,no=Number(d.code);
+    if(!g||g.done)return err('부스에서 게임을 먼저 시작해요');
+    if(g.list.indexOf(no)<0)return err('내 목록에 없는 요원이에요');
+    if(g.found.indexOf(no)>=0)return err('이미 찾은 요원이에요');
+    var c=draw();DB.p.cards[c]=(DB.p.cards[c]||0)+1;DB.p.last=[c];g.found.push(no);if(g.found.length>=g.need)g.done=true;dbSave();return Promise.resolve(view());}
+  return err('연습에서 안 되는 기능');
+};
+function buy(k){if(!DB.p)return;
+  if(k==='game'){if(DB.p.game&&!DB.p.game.done)return msg('진행 중인 게임이 있어요');
+    var act=DB.roster.filter(function(a){return a.active}).map(function(a){return a.no}).sort(function(){return Math.random()-.5});
+    var rest=DB.roster.filter(function(a){return !a.active}).map(function(a){return a.no}).sort(function(){return Math.random()-.5});
+    var list=act.concat(rest).slice(0,10).sort(function(a,b){return a-b});
+    DB.p.game={list:list,found:[],need:Math.min(5,list.length),done:false};DB.spent+=3000;}
+  else{var got=[];for(var i=0;i<5;i++){var c=draw();got.push(c);DB.p.cards[c]=(DB.p.cards[c]||0)+1;}DB.p.last=got;DB.spent+=5000;}
+  dbSave();msg('');refresh();tb();}
+function claim(){if(!DB.p)return;var v=view();if(!v.tier)return msg('아직 선물 단계가 아니에요 (3종부터)');
+  DB.p.cards={};DB.p.last=[];DB.log=(DB.log||[]).concat([v.tier.name]);dbSave();total=0;refresh();msg('');
+  SFX.legend();alertTxt('🎁 '+v.tier.name+' 받음! 도감은 새로 시작');tb();}
+function alertTxt(t){var m=$('msg');m.textContent=t;m.classList.add('show');m.style.background='#1f5a34';m.style.color='#d8ffe4';setTimeout(function(){m.style.background='';m.style.color='';},2500);}
+function tb(){var e=document.getElementById('tbInfo');if(e)e.textContent='쓴 돈 '+DB.spent.toLocaleString()+'원'+(DB.log&&DB.log.length?' · 받은 선물: '+DB.log.join(', '):'');}
+function resetAll(){try{localStorage.removeItem(MK);localStorage.removeItem('agent_practice')}catch(e){}location.reload();}
+function reroll(){mkRoster();if(DB.p)DB.p.game=null;dbSave();loadRoster().then(refresh);msg('요원 새로 뽑음 ('+DB.roster.length+'명)');}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.ag');if(!a)return;var no=parseInt(a.querySelector('p').textContent);if(no)find(String(no));});
+</script>
+
+<script>
+var K='agent_practice', S={};
+try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){S={}}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+var ROSTER={}, V=null, total=-1;
+
+function msg(t){var m=$('msg');m.textContent=t||'';m.classList.toggle('show',!!t);}
+function sum(c){var n=0;for(var k in c)n+=c[k];return n;}
+
+function render(v){
+  V=v; $('short').textContent=v.short; $('nickT').textContent=v.nick; $('kinds').textContent=v.kinds+'/20';
+  $('barI').style.width=Math.min(100,v.kinds/20*100)+'%';
+  var g=$('gift');
+  if(v.tier){g.hidden=false;g.innerHTML='🎁 '+esc(v.tier.name.replace(' + 피규어',''))+' 받을 수 있어요!<small>부스에서 번호를 보여주세요 · 받으면 도감은 새로 시작</small>';}else g.hidden=true;
+  var gm=v.game;
+  $('gameBox').hidden=!(gm&&!gm.done); $('noGame').hidden=!!(gm&&!gm.done);
+  if(gm&&!gm.done){
+    $('gcount').textContent=(gm.found.length)+'/'+gm.need;
+    $('agents').innerHTML=gm.list.map(function(no){var a=ROSTER[no]||{name:'요원 '+no};var f=gm.found.indexOf(no)>=0;
+      return '<div class="ag'+(f?' found':'')+(a.active===false?' rest':'')+'">'+(a.photo?'<img src="'+a.photo+'" alt="">':'<img alt="">')+'<p>'+no+'. '+esc(a.name)+'</p></div>';}).join('');
+  }
+  var h='';for(var i=0;i<20;i++){var c=v.cards[i]||0;h+='<div class="dc'+(c?'':' no')+'"><img src="'+cardImg(i)+'" alt="'+(c?CARDS[i]:'?')+'">'+(c>1?'<em>×'+c+'</em>':'')+'</div>';}
+  $('dex').innerHTML=h;
+}
+
+/* 새 카드 연출 */
+var queue=[];
+function showNext(){
+  if(!queue.length){$('reveal').classList.remove('on');return;}
+  var i=queue.shift(), r=RARE(i);
+  $('rvTxt').textContent='';
+  $('rvCard').innerHTML='<div class="card '+r+'"><div class="in"><div class="b">?</div><div class="f"><img src="'+cardImg(i)+'"><p>'+CARDS[i]+'</p>'+(r==='legend'?'<span class="tag">전설 카드!</span>':r==='rare'?'<span class="tag">요원 카드</span>':'')+'</div></div></div>';
+  $('rvNext').hidden=true; SFX.tap();
+  var card=$('rvCard').firstChild;
+  card.onclick=function(){ if(card.classList.contains('open'))return; card.classList.add('open');
+    (r==='legend'?SFX.legend:r==='rare'?SFX.rare:SFX.flip)();
+    var dup=V&&V.cards[i]>1; $('rvTxt').textContent=dup?'이미 있는 카드예요':'새 카드! 도감에 추가';
+    $('rvNext').hidden=false; $('rvNext').textContent=queue.length?'다음 카드 ('+queue.length+')':'확인'; };
+}
+$('rvNext').onclick=showNext;
+function reveal(list){ if(!list||!list.length)return; queue=queue.concat(list); $('reveal').classList.add('on'); showNext(); $('rvTxt').textContent='눌러서 뒤집기'; }
+
+function apply(v){ var t=sum(v.cards); var newCards=(total>=0&&t>total)?(v.last||[]):[]; total=t; render(v); if(newCards.length)reveal(newCards); }
+
+function loadRoster(){ return api('agentRoster',{}).then(function(r){ROSTER={};r.agents.forEach(function(a){ROSTER[a.no]=a;});}).catch(function(){}); }
+function refresh(){ return api('agentState',{pid:S.pid}).then(apply).catch(function(e){ if(/다시 시작/.test(e.message)){S={};save();boot();} }); }
+
+function find(code){
+  return api('agentFind',{pid:S.pid,code:code}).then(function(v){ msg(''); total=sum(v.cards)-1; apply(v); })
+    .catch(function(e){ SFX.bad(); msg(e.message); });
+}
+
+function boot(){
+  if(!S.pid){ $('start').hidden=false; $('main').hidden=true; return; }
+  $('start').hidden=true; $('main').hidden=false;
+  loadRoster().then(refresh).then(function(){
+    var m=location.search.match(/[?&]a=([A-Za-z0-9]+)/);
+    if(m){ history.replaceState(null,'',location.pathname); find(m[1]); }
+  });
+}
+$('go').onclick=function(){
+  var n=$('nick').value.trim(); if(!n){$('nick').focus();return;}
+  this.disabled=true;
+  api('agentJoin',{nick:n}).then(function(r){S={pid:r.pid,short:r.short};save();boot();})
+    .catch(function(e){var b=$('go');b.textContent=e.message+' · 다시 시작';}).then(function(){$('go').disabled=false;});
+};
+setInterval(function(){ if(S.pid&&!document.hidden&&!$('reveal').classList.contains('on')) refresh(); },6000);
+setInterval(function(){ if(S.pid&&!document.hidden) loadRoster(); },30000);
+boot(); tb();
+</script>
+</body>
+</html>
