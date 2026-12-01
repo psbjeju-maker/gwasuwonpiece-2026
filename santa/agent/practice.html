@@ -146,8 +146,8 @@ function claim(){if(!DB.p)return;var v=view();if(!v.tier)return msg('아직 선�
   SFX.legend();alertTxt('🎁 '+v.tier.name+' 받음! 도감은 새로 시작');tb();}
 function alertTxt(t){var m=$('msg');m.textContent=t;m.classList.add('show');m.style.background='#1f5a34';m.style.color='#d8ffe4';setTimeout(function(){m.style.background='';m.style.color='';},2500);}
 function tb(){var e=document.getElementById('tbInfo');if(e)e.textContent='쓴 돈 '+DB.spent.toLocaleString()+'원'+(DB.log&&DB.log.length?' · 받은 선물: '+DB.log.join(', '):'');}
-function resetAll(){try{localStorage.removeItem(MK);localStorage.removeItem('agent_practice')}catch(e){}location.reload();}
-function reroll(){mkRoster();if(DB.p)DB.p.game=null;dbSave();loadRoster().then(refresh);msg('요원 새로 뽑음 ('+DB.roster.length+'명)');}
+function resetAll(){try{localStorage.removeItem(MK);localStorage.removeItem('agent_practice')}catch(e){}location.href=location.pathname+'?r='+Date.now();}
+function reroll(){mkRoster();if(DB.p)DB.p.game=null;dbSave();loadRoster().then(function(){buy('game');DB.spent-=3000;dbSave();tb();msg('요원 새로 뽑음 ('+DB.roster.length+'명)');});}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.ag');if(!a)return;var no=parseInt(a.querySelector('p').textContent);if(no)find(String(no));});
 </script>
 
@@ -220,7 +220,10 @@ $('go').onclick=function(){
 };
 setInterval(function(){ if(S.pid&&!document.hidden&&!$('reveal').classList.contains('on')) refresh(); },6000);
 setInterval(function(){ if(S.pid&&!document.hidden) loadRoster(); },30000);
-boot(); tb();
+/* 연습: 닉네임 없이 바로 시작 + 첫 게임 자동 */
+if(!S.pid){ api('agentJoin',{nick:'연습'}).then(function(r){S={pid:r.pid,short:r.short};save();boot();setTimeout(function(){buy('game');},300);}); }
+else { boot(); if(DB.p&&!DB.p.game) setTimeout(function(){buy('game');},300); }
+tb();
 </script>
 </body>
 </html>
