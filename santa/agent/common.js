@@ -10,7 +10,7 @@ function api(fn, data) {
 var CARDS = ['슬라임', '개구리', '해골', '고블린', '오우거', '뱀파이어', '궁수', '기사', '검사', '선비', '멍멍 도령', '모험가', '마법사',
   '한복 아씨', '철갑 전사', '왕자님', '고양이 아가씨', '근위병', '물약 소년', '평범한 소년'];
 var RARE = function (i) { return i === 19 ? 'legend' : i <= 2 ? 'common' : 'rare'; };
-var TIERS = [{ n: 3, name: '간식' }, { n: 5, name: '미니굿즈' }, { n: 10, name: '피규어' }, { n: 20, name: '특별 피규어 추첨' }];
+var TIERS = [{ n: 3, name: '간식' }, { n: 5, name: '미니굿즈' }, { n: 10, name: '피규어' }, { n: 20, name: '스케일 피규어' }];
 function cardImg(i) { return 'cards/c' + i + '.webp'; }
 
 /* 효과음: 파일 없이 WebAudio로 */
