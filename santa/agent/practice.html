@@ -270,9 +270,9 @@ function flip(card,g){
       spray(30,P,110,250,6,13,'mix',30); twinkle(14,P,1200);},850);
     return 1300;
   }
-  if(g==='plat'){  /* 플래티넘: 은빛 충전 → 2바퀴 → 하얀 섬광 + 무지개빛 반짝 */
+  if(g==='plat'){  /* 플래티넘: 은빛 충전 → 2바퀴 반(앞면에서 멈추려면 180+360배수) → 하얀 섬광 + 무지개빛 반짝 */
     card.classList.add('charge'); SFX.charge(.6);
-    setTimeout(function(){card.classList.remove('charge'); SFX.flip(); spin(card,720,950,'cubic-bezier(.18,.9,.28,1)'); card.classList.add('open');},600);
+    setTimeout(function(){card.classList.remove('charge'); SFX.flip(); spin(card,900,1000,'cubic-bezier(.18,.9,.28,1)'); card.classList.add('open');},600);
     setTimeout(function(){SFX.plat(); R.classList.add('plat'); flash('#ffffff',.85,600); ring(P[0],8,3,0,800); ring(P[2],5,3.4,160,800); ring(P[3],4,2.8,300,800);
       spray(48,P,120,300,6,14,'mix',40); twinkle(24,P,1600);},1100);
     return 1800;
