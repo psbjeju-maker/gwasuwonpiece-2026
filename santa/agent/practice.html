@@ -34,7 +34,8 @@ input:focus{outline:none;border-color:var(--red)}
 .prog{margin-top:14px}
 .bar{height:12px;background:#E6DFCF;overflow:hidden;position:relative}
 .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--red);transition:width .5s}
-.steps{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;font-weight:800;color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);margin-top:6px;font-size:12px;font-weight:800;color:var(--mute)}.steps span{text-align:right}
+.bar::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(25% - 1px),var(--cream) calc(25% - 1px) calc(25% + 1px),transparent calc(25% + 1px) calc(50% - 1px),var(--cream) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px) calc(75% - 1px),var(--cream) calc(75% - 1px) calc(75% + 1px),transparent calc(75% + 1px))}
 .steps b{color:var(--red)}
 .gift{background:var(--red);color:#fff;padding:14px;margin-top:12px;font-weight:900;text-align:center;font-size:18px}
 .gift small{display:block;font-size:13px;font-weight:700;margin-top:4px}
@@ -206,7 +207,8 @@ function sum(c){var n=0;for(var k in c)n+=c[k];return n;}
 
 function render(v){
   V=v; $('short').textContent=v.short; $('nickT').textContent=v.nick; $('kinds').textContent=v.kinds+'/20';
-  $('barI').style.width=Math.min(100,v.kinds/20*100)+'%';
+  /* 선물 단계(3·5·10·20종)를 4칸으로 똑같이 나눠 채움: 10종이면 정확히 3칸 */
+  $('barI').style.width=(function(k){var P=[0,3,5,10,20];for(var j=1;j<5;j++)if(k<=P[j])return ((j-1)+(k-P[j-1])/(P[j]-P[j-1]))*25;return 100;})(v.kinds)+'%';
   var g=$('gift');
   if(v.tier){g.hidden=false;g.innerHTML='🎁 '+esc(v.tier.name.replace(' + 피규어',''))+' 받을 수 있어요!<small>부스에서 번호를 보여주세요 · 받으면 도감은 새로 시작</small>';}else g.hidden=true;
   var gm=v.game;
