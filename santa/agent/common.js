@@ -7,8 +7,8 @@ function api(fn, data) {
       function (e) { if (e && e.message && !/fetch/i.test(e.message)) throw e; throw new Error('인터넷 연결을 확인해 주세요'); });
 }
 /* 카드 20종 (agent_cfg.json weights 순서와 같음). 등급: 일반 < 레어 < 플래티넘 < 전설 (12-02 사장님 확정) */
-var CARDS = ['슬라임', '개구리', '해골', '고블린', '회색 오우거', '뱀파이어', '궁수', '기사', '검사', '도령', '강아지', '모험가',
-  '마법사', '귤한복', '돌하르방탱커', '왕', '고양이', '탱커', '초보연금술사', '난닝구'];
+var CARDS = ['흐물흐물몽', '볼빵빵개굴', '해골딸깍이', '몽둥이배달원', '도끼든순둥이', '피대신딸기우유', '활쏘는뽀짝이', '철컹철컹기사', '방패가본체', '조선힙합도령',
+  '댕댕무사님', '모험하다길잃음', '마법쓰는척몽', '귤나라최종보스', '돌하르방철벽왕', '왕관이본체', '냥냥제국황제', '방패가내친구', '빨간물약박사', '맨몸으로우주정복'];
 var GRADE = ['common', 'common', 'common', 'common', 'common', 'rare', 'rare', 'common', 'common', 'rare', 'rare', 'common',
   'rare', 'legend', 'plat', 'plat', 'plat', 'rare', 'rare', 'legend'];
 var RARE = function (i) { return GRADE[i] || 'common'; };
