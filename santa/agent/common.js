@@ -11,7 +11,10 @@ var CARDS = ['슬라임', '개구리', '해골', '고블린', '회색 오우거'
   '마법사', '노란 아씨', '망치 전사', '왕자님', '고양이 아가씨', '방패 병사', '수상한 소년', '그냥 소년'];
 var RARE = function (i) { return i === 19 ? 'legend' : i <= 2 ? 'common' : 'rare'; };
 var TIERS = [{ n: 3, name: '간식' }, { n: 5, name: '미니굿즈' }, { n: 10, name: '피규어' }, { n: 20, name: '스케일 피규어' }];
-function cardImg(i) { return 'cards/c' + i + '.webp'; }
+/* 행사 당일(index.html, CARD_FROM_AGENT=true)은 카드 i = 요원 i+1번의 등록 사진·이름. 사진이 없거나 연습 페이지면 우리 카드 그림 */
+function _cardAgent(i) { return window.CARD_FROM_AGENT && typeof ROSTER === 'object' && ROSTER && ROSTER[i + 1]; }
+function cardImg(i) { var a = _cardAgent(i); return a && a.photo ? a.photo : 'cards/c' + i + '.webp'; }
+function cardName(i) { var a = _cardAgent(i); return a && a.photo && a.name ? a.name : CARDS[i]; }
 
 /* 효과음: 실제 소리 파일(sfx/ 폴더, Pixabay·Kenney·쿠지 등급음)을 미리 불러 재생.
    같은 장면도 파일 2~4개 중 랜덤 + 속도 ±4% 라서 매번 조금씩 다르게 들림. BGM은 작게 반복, 전설 때 잠깐 줄임 */

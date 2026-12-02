@@ -51,7 +51,7 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 .dex{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .dc{background:#fff;border:1px solid var(--line);padding:4px;position:relative;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center}
 .dc img{max-width:100%;max-height:100%}
-.dc.no{background:#EFE8DA;border-color:#EFE8DA}.dc.no img{filter:brightness(0) opacity(.18)}
+.dc.no{background:#EFE8DA;border-color:#EFE8DA}.dc .q{font-size:26px;font-weight:900;color:#c9bfa9}.dc.no img{filter:brightness(0) opacity(.18)}
 .msg{margin-top:10px;padding:12px;background:#FDE8EA;color:var(--red);font-weight:800;display:none}
 .msg.show{display:block}
 .chk{height:30px;margin:30px -18px 0;background:conic-gradient(var(--navy) 25%,#fff 0 50%,var(--navy) 0 75%,#fff 0) 0 0/30px 30px}
@@ -138,13 +138,13 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 
 <div id="reveal"><div id="fx"></div><div id="rvDots"></div><div id="rvStage"></div></div>
 
-<script src="common.js?v=1207"></script>
+<script src="common.js?v=1208"></script>
 <script>
 var K='agent_me_v1', S={};
 try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){S={}}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 var $=function(i){return document.getElementById(i)};
-var ROSTER={}, V=null, total=-1;
+var ROSTER={}, V=null, total=-1; window.CARD_FROM_AGENT=true;
 
 function msg(t){var m=$('msg');m.textContent=t||'';m.classList.toggle('show',!!t);}
 function sum(c){var n=0;for(var k in c)n+=c[k];return n;}
@@ -161,7 +161,7 @@ function render(v){
     $('agents').innerHTML=gm.list.map(function(no){var a=ROSTER[no]||{name:'요원 '+no};var f=gm.found.indexOf(no)>=0;
       return '<div class="ag'+(f?' found':'')+(a.active===false?' rest':'')+'">'+(a.photo?'<img src="'+a.photo+'" alt="">':'<img alt="">')+'<p>'+no+'. '+esc(a.name)+'</p></div>';}).join('');
   }
-  var h='';for(var i=0;i<20;i++){var c=v.cards[i]||0;h+='<div class="dc'+(c?'':' no')+'"><img src="'+cardImg(i)+'" alt="'+(c?CARDS[i]:'?')+'">'+'</div>';}
+  var h='';for(var i=0;i<20;i++){var c=v.cards[i]||0;var ph=_cardAgent(i)&&_cardAgent(i).photo; h+='<div class="dc'+(c?'':' no')+'">'+(!c&&ph?'<b class="q">?</b>':'<img src="'+cardImg(i)+'" alt="'+(c?cardName(i):'?')+'">')+'</div>';}
   $('dex').innerHTML=h;
 }
 
@@ -226,7 +226,7 @@ function showNext(){
   if(!queue.length){closeRv();return;}
   var it=queue.shift(), g=RARE(it.i); qi++; st=0; cur=it; dots();
   $('reveal').classList.remove('gold','blue','gray','dim','shake');
-  $('rvStage').innerHTML='<div class="bob"><div class="card t-'+g+'"><div class="in"><div class="b"><span>?</span></div><div class="f"><span class="gr">'+GN[g]+'</span>'+(it.n?'<span class="new">NEW</span>':'')+'<img src="'+cardImg(it.i)+'" alt=""><p>'+CARDS[it.i]+'</p></div></div></div></div>';
+  $('rvStage').innerHTML='<div class="bob"><div class="card t-'+g+'"><div class="in"><div class="b"><span>?</span></div><div class="f"><span class="gr">'+GN[g]+'</span>'+(it.n?'<span class="new">NEW</span>':'')+'<img src="'+cardImg(it.i)+'" alt=""><p>'+cardName(it.i)+'</p></div></div></div></div>';
   $('rvStage').dataset.g=g; SFX.tap(); lock=true; setTimeout(function(){lock=false;},350);
 }
 $('reveal').onclick=function(){
