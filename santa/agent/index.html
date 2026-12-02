@@ -124,6 +124,8 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 #rvMs .p{font-size:clamp(40px,13vw,58px);line-height:1.05;margin:10px 0 12px;letter-spacing:-1.5px;animation:newp .6s cubic-bezier(.2,2,.4,1) both}
 #reveal.shake{animation:sk .55s}
 @keyframes sk{10%,50%,90%{transform:translate(-8px,3px)}30%,70%{transform:translate(8px,-3px)}}
+.pity{display:flex;align-items:center;gap:8px;margin:8px 2px 0;font-size:13px;font-weight:800;opacity:.85}
+.pity .pbar{flex:1;height:8px;border-radius:4px;background:rgba(0,0,0,.12);overflow:hidden}.pity .pbar i{display:block;height:100%;width:0;background:#e9b44c;transition:width .4s}
 </style>
 </head>
 <body>
@@ -142,6 +144,7 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
     <div class="me"><div><span>내 번호 (부스에 보여주세요)</span><br><b id="short">----</b></div><div style="text-align:right"><span id="nickT"></span><br><b id="kinds" style="font-size:24px;letter-spacing:0">0/40</b></div></div>
     <div class="prog"><div class="bar"><i id="barI"></i></div>
       <div class="steps"><span>6종 간식</span><span>12종 미니굿즈</span><span>25종 피규어</span><span>40종 스페셜</span></div></div>
+    <div class="pity" id="pity" hidden><div class="pbar"><i id="pityI"></i></div><span id="pityT"></span></div>
     <div id="gift" class="gift" hidden></div>
 
     <div id="gameBox" hidden>
@@ -173,6 +176,7 @@ function sum(c){var n=0;for(var k in c)n+=c[k];return n;}
 
 function render(v){
   V=v; $('short').textContent=v.short; $('nickT').textContent=v.nick; $('kinds').textContent=v.kinds+'/'+NCARD;
+  if(v.pity&&v.kinds<NCARD){ $('pity').hidden=false; $('pityI').style.width=(Math.min(v.dup||0,v.pity)/v.pity*100)+'%'; $('pityT').textContent='중복 '+(v.dup||0)+'/'+v.pity+' · 다 차면 새 카드 확정'; } else $('pity').hidden=true;
   /* 선물 단계(6·12·25·40종)를 4칸으로 똑같이 나눠 채움: 25종이면 정확히 3칸 */
   $('barI').style.width=(function(k){var P=[0,6,12,25,40];for(var j=1;j<5;j++)if(k<=P[j])return ((j-1)+(k-P[j-1])/(P[j]-P[j-1]))*25;return 100;})(v.kinds)+'%';
   var g=$('gift');

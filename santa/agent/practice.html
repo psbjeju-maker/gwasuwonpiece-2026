@@ -132,6 +132,8 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 #rvMs .p{font-size:clamp(40px,13vw,58px);line-height:1.05;margin:10px 0 12px;letter-spacing:-1.5px;animation:newp .6s cubic-bezier(.2,2,.4,1) both}
 #reveal.shake{animation:sk .55s}
 @keyframes sk{10%,50%,90%{transform:translate(-8px,3px)}30%,70%{transform:translate(8px,-3px)}}
+.pity{display:flex;align-items:center;gap:8px;margin:8px 2px 0;font-size:13px;font-weight:800;opacity:.85}
+.pity .pbar{flex:1;height:8px;border-radius:4px;background:rgba(0,0,0,.12);overflow:hidden}.pity .pbar i{display:block;height:100%;width:0;background:#e9b44c;transition:width .4s}
 </style>
 </head>
 <body>
@@ -150,6 +152,7 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
     <div class="me"><div><span>내 번호 (부스에 보여주세요)</span><br><b id="short">----</b></div><div style="text-align:right"><span id="nickT"></span><br><b id="kinds" style="font-size:24px;letter-spacing:0">0/40</b></div></div>
     <div class="prog"><div class="bar"><i id="barI"></i></div>
       <div class="steps"><span>6종 간식</span><span>12종 미니굿즈</span><span>25종 피규어</span><span>40종 스페셜</span></div></div>
+    <div class="pity" id="pity" hidden><div class="pbar"><i id="pityI"></i></div><span id="pityT"></span></div>
     <div id="gift" class="gift" hidden></div>
 
     <div id="gameBox" hidden>
@@ -183,8 +186,11 @@ function mkRoster(){var n=12+Math.floor(Math.random()*9),nos=[],i;for(i=1;i<=20;
   DB.roster=nos.map(function(no,k){return{no:no,name:nm[k],photo:cardImg((no*7)%20),active:Math.random()>.15};});}
 if(!DB.roster)mkRoster();
 DB.spent=DB.spent||0;
+var PITY=20;
+function give(){var p=DB.p,c;if((p.dup||0)>=PITY){var m=W.map(function(w,i){return p.cards[i]?0:w;}),s=0,i;for(i=0;i<NCARD;i++)s+=m[i];if(s>0){var r=Math.random()*s;for(i=0;i<NCARD;i++){r-=m[i];if(r<0&&m[i]>0){c=i;break;}}p.dup=0;}}
+  if(c==null){c=draw();if(p.cards[c])p.dup=(p.dup||0)+1;}p.cards[c]=(p.cards[c]||0)+1;return c;}
 function view(){var p=DB.p,kinds=0;for(var i=0;i<NCARD;i++)if(p.cards[i])kinds++;var cl=p.claimed||[],t=null;TIERS.forEach(function(x){if(!t&&kinds>=x.n&&cl.indexOf(x.id)<0)t=x;});
-  return{pid:'mock',short:p.short,nick:p.nick,kinds:kinds,cards:p.cards,game:p.game,tier:t,last:p.last||[]};}
+  return{pid:'mock',short:p.short,nick:p.nick,kinds:kinds,cards:p.cards,game:p.game,tier:t,last:p.last||[],dup:p.dup||0,pity:PITY};}
 function err(m){return Promise.reject(new Error(m));}
 api=function(fn,d){
   if(fn==='agentRoster')return Promise.resolve({agents:DB.roster});
@@ -195,7 +201,7 @@ api=function(fn,d){
     if(!g||g.done)return err('부스에서 게임을 먼저 시작해요');
     if(g.list.indexOf(no)<0)return err('내 목록에 없는 요원이에요');
     if(g.found.indexOf(no)>=0)return err('이미 찾은 요원이에요');
-    var c=draw();DB.p.cards[c]=(DB.p.cards[c]||0)+1;DB.p.last=[c];g.found.push(no);if(g.found.length>=g.need)g.done=true;dbSave();return Promise.resolve(view());}
+    var c=give();DB.p.last=[c];g.found.push(no);if(g.found.length>=g.need)g.done=true;dbSave();return Promise.resolve(view());}
   return err('연습에서 안 되는 기능');
 };
 var PACK={p5:[5,5000],p10:[10,10000],p30:[30,30000]};
@@ -205,7 +211,7 @@ function buy(k){if(!DB.p)return;
     var rest=DB.roster.filter(function(a){return !a.active}).map(function(a){return a.no}).sort(function(){return Math.random()-.5});
     var list=act.concat(rest).slice(0,20).sort(function(a,b){return a-b});
     DB.p.game={list:list,found:[],need:Math.min(10,list.length),done:false};DB.spent+=(k==='pass'?10000:35000);if(k==='figpass')DB.log=(DB.log||[]).concat(['피규어 구매']);}
-  else{var pk=PACK[k],got=[];for(var i=0;i<pk[0];i++){var c=draw();got.push(c);DB.p.cards[c]=(DB.p.cards[c]||0)+1;}DB.p.last=got;DB.spent+=pk[1];}
+  else{var pk=PACK[k],got=[];for(var i=0;i<pk[0];i++){got.push(give());}DB.p.last=got;DB.spent+=pk[1];}
   dbSave();msg('');refresh();tb();}
 function claim(){if(!DB.p)return;var v=view();if(!v.tier)return msg('받을 선물이 없어요 (6·12·25·40종)');
   DB.p.claimed=(DB.p.claimed||[]).concat([v.tier.id]);DB.p.last=[];DB.log=(DB.log||[]).concat([v.tier.name]);dbSave();refresh();msg('');
@@ -229,6 +235,7 @@ function sum(c){var n=0;for(var k in c)n+=c[k];return n;}
 
 function render(v){
   V=v; $('short').textContent=v.short; $('nickT').textContent=v.nick; $('kinds').textContent=v.kinds+'/'+NCARD;
+  if(v.pity&&v.kinds<NCARD){ $('pity').hidden=false; $('pityI').style.width=(Math.min(v.dup||0,v.pity)/v.pity*100)+'%'; $('pityT').textContent='중복 '+(v.dup||0)+'/'+v.pity+' · 다 차면 새 카드 확정'; } else $('pity').hidden=true;
   /* 선물 단계(6·12·25·40종)를 4칸으로 똑같이 나눠 채움: 25종이면 정확히 3칸 */
   $('barI').style.width=(function(k){var P=[0,6,12,25,40];for(var j=1;j<5;j++)if(k<=P[j])return ((j-1)+(k-P[j-1])/(P[j]-P[j-1]))*25;return 100;})(v.kinds)+'%';
   var g=$('gift');
