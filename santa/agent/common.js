@@ -74,7 +74,7 @@ function snowStart() {
     w.appendChild(f); }
   document.body.appendChild(w);
 }
-document.addEventListener('DOMContentLoaded', function () { if (window.SFX_BGM) snowStart(); });
+/* 크림 바탕(귤 자르기 디자인)으로 바꾸면서 눈은 끔 */
 var SFX = {
   tap: function () { play('appear', { vol: 0.5 }); play('bell', { vol: 0.45 }); },
   flip: function () { play('flip', { vol: 0.9 }); },

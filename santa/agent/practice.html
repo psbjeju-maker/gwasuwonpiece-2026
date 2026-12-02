@@ -7,53 +7,62 @@
 <title>요원 찾기 연습</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-:root{--navy:#17583a;--navy-d:#0f4429;--red:#c8202f;--gold:#e9b44c;--cream:#fff7e8;--ink:#14203d;--mute:#6b7899}
+:root{--navy:#0F4A2E;--navy-d:#0F4A2E;--red:#C8102E;--gold:#F2C14E;--cream:#FBF6EC;--ink:#0F4A2E;--mute:#6B7186;--line:#D9DCE6}
+/* 귤 자르기·보물찾기와 같은 매거진 스타일: 크림 바탕·진초록/빨강·각진 모서리·체크 띠 */
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:linear-gradient(180deg,#1e6b45 0,#0d3a23 100%) fixed #0f4429;color:var(--cream);font-family:Pretendard,-apple-system,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}
-.wrap{max-width:480px;margin:0 auto;padding:16px 16px 170px}
-#tbar{position:fixed;left:0;right:0;bottom:0;background:#fff7e8;color:#14203d;padding:8px 10px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.4);z-index:8}
-#tbar .r{display:flex;gap:6px;max-width:480px;margin:0 auto}
-#tbar button{flex:1;border:0;border-radius:12px;padding:11px 4px;font:inherit;font-size:14px;font-weight:900;background:#17583a;color:#fff}
-#tbar .g{background:#e9b44c;color:#14203d}#tbar .x{background:#6f8a7b}
-#tbInfo{max-width:480px;margin:6px auto 0;font-size:12px;font-weight:800;text-align:center}
-.ag{cursor:pointer}
-h1{font-size:34px;font-weight:900;line-height:1.12;letter-spacing:-.02em;margin-top:6px}
-.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:4px}
-.hd .lg{height:30px;display:block}
-.hd .kick{color:var(--gold);font-weight:900;font-size:16px;margin-top:12px}
-.hd .masc{width:112px;flex:none;margin-bottom:-6px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
-.sub{color:#d3e8da;font-weight:700;font-size:14px;margin-top:4px}
-.box{background:var(--cream);color:var(--ink);border-radius:18px;padding:16px;margin-top:14px}
-.btn{display:block;width:100%;border:0;border-radius:999px;padding:16px;font:inherit;font-size:19px;font-weight:900;background:var(--red);color:#fff;margin-top:12px}
-.btn:disabled{opacity:.5}
-input{width:100%;font:inherit;font-size:18px;padding:14px;border-radius:12px;border:2px solid #d9cdb7;margin-top:10px}
-.me{display:flex;justify-content:space-between;align-items:center;background:var(--cream);color:var(--ink);border-radius:16px;padding:12px 14px;margin-top:12px}
-.me b{font-size:30px;letter-spacing:.12em;color:var(--red)}
-.me span{font-size:13px;color:#4b6355;font-weight:700}
+body{background:var(--cream);color:var(--navy);font-family:Pretendard,-apple-system,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:7;background:var(--navy);color:#fff;padding:calc(9px + env(safe-area-inset-top,0px)) 18px 9px}
+header .in{max-width:480px;margin:0 auto;display:flex;align-items:center;gap:10px}
+header img{height:24px}
+header .t{font-weight:800;font-size:15px;flex:1}
+#bgmBtn{border:0;background:none;color:#fff;font:inherit;font-size:13px;font-weight:700;opacity:.85}
+.wrap{max-width:480px;margin:0 auto;padding:0 18px 40px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:18px}
+.top .xtag{display:inline-block;background:var(--red);color:#fff;font-weight:900;font-size:12px;letter-spacing:1.5px;padding:5px 9px}
+.ptitle{font-weight:900;font-size:clamp(40px,12.5vw,54px);line-height:.9;letter-spacing:-2.4px;margin-top:10px}
+.ptitle em{font-style:normal;color:var(--red)}
+.top .masc{width:104px;flex:none;margin-bottom:-4px}
+.sub{color:var(--mute);font-weight:800;font-size:15px;margin-top:12px}
+.box{background:#fff;color:var(--navy);border:2px solid var(--navy);padding:16px;margin-top:16px}
+.btn{display:block;width:100%;border:0;border-radius:0;padding:17px;font:inherit;font-size:19px;font-weight:900;letter-spacing:1px;background:var(--red);color:#fff;margin-top:12px}
+.btn:disabled{opacity:.4}
+input{width:100%;font:inherit;font-size:17px;padding:15px 14px;border-radius:0;border:2px solid var(--navy);background:#fff;color:var(--navy);margin-top:10px}
+input:focus{outline:none;border-color:var(--red)}
+.me{display:flex;border:2px solid var(--navy);margin-top:16px;background:var(--navy);color:#fff;justify-content:space-between;align-items:center;padding:12px 15px}
+.me b{font-size:32px;font-weight:900;letter-spacing:.08em;color:var(--gold);font-variant-numeric:tabular-nums}
+.me span{font-size:13px;color:#cfe3d7;font-weight:700}
 .prog{margin-top:14px}
-.bar{height:14px;border-radius:999px;background:#0b3320;overflow:hidden;position:relative}
-.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--gold);border-radius:999px;transition:width .5s}
-.steps{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;font-weight:800;color:#d3e8da}
-.steps b{color:var(--gold)}
-.gift{background:var(--gold);color:var(--ink);border-radius:16px;padding:14px;margin-top:12px;font-weight:900;text-align:center;font-size:18px}
+.bar{height:12px;background:#E6DFCF;overflow:hidden;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--red);transition:width .5s}
+.steps{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;font-weight:800;color:var(--mute)}
+.steps b{color:var(--red)}
+.gift{background:var(--red);color:#fff;padding:14px;margin-top:12px;font-weight:900;text-align:center;font-size:18px}
 .gift small{display:block;font-size:13px;font-weight:700;margin-top:4px}
-h2{font-size:19px;font-weight:900;margin:20px 0 0;background:var(--red);color:#fff;text-align:center;padding:10px;border-radius:18px 18px 0 0}
-.agents{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;background:var(--cream);padding:10px;border-radius:0 0 18px 18px}
-.ag{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12);border-radius:12px;padding:4px;text-align:center;position:relative}
-.ag img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:9px;background:#e8e1d2;display:block}
+h2{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:900;margin:28px 0 10px}
+h2:after{content:'';flex:1;height:2px;background:var(--navy)}
+.agents{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.ag{background:#fff;border:2px solid var(--navy);padding:3px;text-align:center;position:relative}
+.ag img{width:100%;aspect-ratio:3/4;object-fit:cover;background:#EFE8DA;display:block}
 .ag p{font-size:11px;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ag.found{outline:3px solid var(--gold)}
-.ag.found::after{content:'찾음';position:absolute;top:6px;left:6px;background:var(--gold);color:var(--ink);font-size:11px;font-weight:900;border-radius:6px;padding:1px 5px}
+.ag.found{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.ag.found::after{content:'찾음';position:absolute;top:5px;left:5px;background:var(--red);color:#fff;font-size:11px;font-weight:900;padding:1px 5px}
 .ag.rest img{filter:grayscale(1) brightness(.6)}
 .ag.rest::before{content:'휴식 중';position:absolute;top:40%;left:0;right:0;font-size:11px;font-weight:900;color:#fff}
-.hint{font-size:13px;color:#d3e8da;font-weight:700;margin-top:8px;text-align:center}
-.dex{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:var(--gold);padding:10px;border-radius:0 0 18px 18px}
-.dc{background:#fff;border-radius:10px;padding:4px;position:relative;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center}
+.hint{font-size:13px;color:var(--mute);font-weight:700;margin-top:10px;text-align:center}
+.dex{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.dc{background:#fff;border:1px solid var(--line);padding:4px;position:relative;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center}
 .dc img{max-width:100%;max-height:100%}
-.dc.no{background:#d8cfbe}.dc.no img{filter:brightness(0) opacity(.22)}
-.dc em{position:absolute;right:3px;bottom:3px;font-style:normal;font-size:11px;font-weight:900;background:var(--red);color:#fff;border-radius:6px;padding:0 5px}
-.msg{margin-top:10px;padding:12px;border-radius:12px;background:#3a1420;color:#ffd6dc;font-weight:800;display:none}
+.dc.no{background:#EFE8DA;border-color:#EFE8DA}.dc.no img{filter:brightness(0) opacity(.18)}
+.msg{margin-top:10px;padding:12px;background:#FDE8EA;color:var(--red);font-weight:800;display:none}
 .msg.show{display:block}
+.chk{height:30px;margin:30px -18px 0;background:conic-gradient(var(--navy) 25%,#fff 0 50%,var(--navy) 0 75%,#fff 0) 0 0/30px 30px}
+#tbar{position:fixed;left:0;right:0;bottom:0;background:#fff;color:var(--navy);border-top:2px solid var(--navy);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:8}
+#tbar .r{display:flex;gap:6px;max-width:480px;margin:0 auto}
+#tbar button{flex:1;border:0;border-radius:0;padding:11px 4px;font:inherit;font-size:14px;font-weight:900;background:var(--navy);color:#fff}
+#tbar .g{background:var(--red);color:#fff}#tbar .x{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+#tbInfo{max-width:480px;margin:6px auto 0;font-size:12px;font-weight:800;text-align:center}
+.ag{cursor:pointer}
+.wrap{padding-bottom:170px}
 /* 카드 뽑기 연출 */
 #reveal{position:fixed;inset:0;background:radial-gradient(circle at 50% 45%,#1d6b45 0,#04190d 70%);display:none;align-items:center;justify-content:center;z-index:9;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .4s}
 #reveal.on{display:flex}
@@ -104,9 +113,9 @@ h2{font-size:19px;font-weight:900;margin:20px 0 0;background:var(--red);color:#f
 </style>
 </head>
 <body>
-<button id="bgmBtn" style="position:fixed;top:10px;right:10px;z-index:7;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:900;background:#0b3320;color:#fff7e8;opacity:.85"></button>
+<header><div class="in"><img src="mhlogo.png" alt="메이커앤하비"><div class="t">산타왔수다 비밀 요원 찾기</div><button id="bgmBtn"></button></div></header>
 <div class="wrap">
-  <div class="hd"><div><img class="lg" src="mhlogo.png" alt="Maker&amp;Hobby"><div class="kick">산타왔수다 · 연습</div><h1>산타의<br>비밀 요원 찾기</h1></div><img class="masc" src="mascot.png" alt=""></div>
+  <div class="top"><div><div class="xtag">산타왔수다 · 연습</div><div class="ptitle">산타의<br><em>비밀 요원</em><br>찾기</div></div><img class="masc" src="mascot.png" alt=""></div>
   <div class="sub">행사장에 숨은 요원(코스어)을 찾아라!</div>
 
   <div id="start" class="box" hidden>
@@ -132,12 +141,13 @@ h2{font-size:19px;font-weight:900;margin:20px 0 0;background:var(--red);color:#f
     <div class="dex" id="dex"></div>
     <div class="msg" id="msg"></div>
   </div>
+  <div class="chk"></div>
 </div>
 
 <div id="tbar"><div class="r"><button onclick="buy('game')">게임 3,000원</button><button onclick="buy('box')">보물상자 5,000원</button><button class="g" onclick="claim()">선물 받기</button></div><div class="r" style="margin-top:6px"><button class="x" onclick="reroll()">요원 다시 뽑기</button><button class="x" onclick="resetAll()">처음부터</button></div><div id="tbInfo"></div></div>
 <div id="reveal"><div id="fx"></div><div id="rvDots"></div><div id="rvStage"></div></div>
 
-<script src="common.js?v=1206"></script>
+<script src="common.js?v=1207"></script>
 <script>
 /* ===== 연습 모드: 서버 안 씀, 이 폰 안에서만 ===== */
 var MK='agent_mock_db', DB={};
