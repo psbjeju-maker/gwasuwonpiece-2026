@@ -144,7 +144,7 @@ var K='agent_me_v1', S={};
 try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){S={}}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 var $=function(i){return document.getElementById(i)};
-var ROSTER={}, V=null, total=-1; window.CARD_FROM_AGENT=true;
+var ROSTER={}, V=null, total=-1;
 
 function msg(t){var m=$('msg');m.textContent=t||'';m.classList.toggle('show',!!t);}
 function sum(c){var n=0;for(var k in c)n+=c[k];return n;}
