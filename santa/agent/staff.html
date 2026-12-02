@@ -36,8 +36,9 @@ input{width:100%;font:inherit;font-size:22px;padding:12px;border-radius:12px;bor
       <div id="who" class="stat" style="margin-top:8px"></div>
     </div>
     <div class="card">
-      <div class="row"><button class="btn" data-k="game">게임 3,000원</button><button class="btn" data-k="box">보물상자 5,000원</button></div>
-      <button class="btn gray" data-k="free">요원(코스어) 무료 게임</button>
+      <div class="row"><button class="btn" data-k="pass">하루 패스 10,000원</button><button class="btn red" data-k="figpass">피규어 구매 → 패스 무료</button></div>
+      <div class="row"><button class="btn" data-k="p5">5장 5,000</button><button class="btn" data-k="p10">10장 10,000</button><button class="btn" data-k="p30">30장 30,000</button></div>
+      <button class="btn gray" data-k="free">요원(코스어) 무료 패스</button>
       <button class="btn gold" id="claim">선물 주기</button>
       <div id="confirm"></div>
       <div class="msg" id="msg"></div>
@@ -45,35 +46,36 @@ input{width:100%;font:inherit;font-size:22px;padding:12px;border-radius:12px;bor
     <div class="card"><b>오늘 현황</b> <button id="st" style="float:right;border:0;background:none;font-weight:800;color:#16244a">새로고침</button><div class="stat" id="stat"></div></div>
   </div>
 </div>
-<script src="common.js?v=1210"></script>
+<script src="common.js?v=1211"></script>
 <script>
 var $=function(i){return document.getElementById(i)}, KEY='agent_staff_pin', PIN='';
 try{PIN=sessionStorage.getItem(KEY)||''}catch(e){}
 function msg(t,ok){var m=$('msg');m.textContent=t;m.className='msg '+(ok?'ok':'no');}
 function short(){return $('short').value.trim().toUpperCase();}
-function who(v){ $('who').innerHTML='<span class="big">'+esc(v.nick)+'</span> · 도감 <b>'+v.kinds+'/20</b>'+(v.tier?' · <b style="color:#c8202f">'+esc(v.tier.name)+' 가능</b>':'')+
+function who(v){ $('who').innerHTML='<span class="big">'+esc(v.nick)+'</span> · 도감 <b>'+v.kinds+'/40</b>'+(v.claimed&&v.claimed.length?' · 받은 선물 '+v.claimed.length+'개':'')+(v.tier?' · <b style="color:#c8202f">'+esc(v.tier.name)+' 가능</b>':'')+
   (v.game&&!v.game.done?'<br>게임 중: '+v.game.found.length+'/'+v.game.need+'명 찾음':'')+(v.figureLeft!=null?'<br>오늘 피규어 남음 '+v.figureLeft+'개':''); }
 function tid(){return 'T'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function login(){ api('agentStats',{pin:PIN}).then(function(s){ try{sessionStorage.setItem(KEY,PIN)}catch(e){} $('pinBox').hidden=true; $('main').hidden=false; stat(s); })
   .catch(function(e){ $('pinBox').hidden=false; $('main').hidden=true; if(PIN) alertBox(e.message); }); }
 function alertBox(t){ $('pinBox').querySelector('b').textContent='스태프 PIN · '+t; }
 function stat(s){ var p=s.prizes||{}, sl=s.sales||{};
-  $('stat').innerHTML='매출 '+(s.won||0).toLocaleString()+'원 · 게임 '+(sl.game||0)+' · 보물상자 '+(sl.box||0)+' · 요원 무료 '+(sl.free||0)+
+  $('stat').innerHTML='매출 '+(s.won||0).toLocaleString()+'원 · 패스 '+(sl.pass||0)+' · 피규어패스 '+(sl.figpass||0)+' · 요원 '+(sl.free||0)+
+  '<br>5장 '+(sl.p5||0)+' · 10장 '+(sl.p10||0)+' · 30장 '+(sl.p30||0)+
   '<br>간식 '+(p.snack||0)+' · 미니굿즈 '+(p.mini||0)+' · 피규어 '+(p.figure||0)+' (남음 '+s.figureLeft+')'+
-  '<br>스케일 피규어 남음 '+s.scaleLeft; }
+  '<br>스페셜 피규어 남음 '+s.scaleLeft; }
 $('pinGo').onclick=function(){ PIN=$('pin').value.trim(); login(); };
 $('look').onclick=function(){ if(short().length!==4)return msg('번호 4자리'); api('agentPeek',{pin:PIN,short:short()}).then(function(v){who(v);msg('');}).catch(function(e){msg(e.message);}); };
 document.querySelectorAll('[data-k]').forEach(function(b){ b.onclick=function(){
   if(short().length!==4)return msg('번호 4자리');
   var k=b.dataset.k; b.disabled=true;
-  api('agentBuy',{pin:PIN,short:short(),kind:k,tid:tid()}).then(function(v){ who(v); msg(k==='box'?'카드 5장 지급! 손님 폰에서 뒤집기':'게임 시작! 손님 폰에 요원 10명이 떠요',true); $('st').click(); })
+  api('agentBuy',{pin:PIN,short:short(),kind:k,tid:tid()}).then(function(v){ who(v); msg(/^p\d/.test(k)?'카드 '+k.slice(1)+'장 지급! 손님 폰에서 뒤집기':'패스 시작! 요원 10명 찾기',true); $('st').click(); })
     .catch(function(e){msg(e.message);}).then(function(){b.disabled=false;}); }; });
 $('claim').onclick=function(){
   if(short().length!==4)return msg('번호 4자리');
   api('agentPeek',{pin:PIN,short:short()}).then(function(v){ who(v);
-    if(!v.tier) return msg('아직 선물 단계가 아니에요 (3종부터)');
+    if(!v.tier) return msg('받을 선물이 없어요 (6·12·25·40종)');
     var c=$('confirm'); c.style.display='block';
-    c.innerHTML=esc(v.nick)+' · '+v.kinds+'종 → <b>'+esc(v.tier.name)+'</b><br>주면 도감이 초기화돼요.<div class="row"><button class="btn red" id="cy">줌</button><button class="btn gray" id="cn">취소</button></div>';
+    c.innerHTML=esc(v.nick)+' · '+v.kinds+'종 → <b>'+esc(v.tier.name)+'</b><br>도감은 그대로 유지돼요.<div class="row"><button class="btn red" id="cy">줌</button><button class="btn gray" id="cn">취소</button></div>';
     $('cn').onclick=function(){c.style.display='none';};
     $('cy').onclick=function(){ this.disabled=true; api('agentClaim',{pin:PIN,short:short()}).then(function(r){ c.style.display='none'; who(r); msg('지급 완료: '+r.given.name+(r.given.note?' ('+r.given.note+')':''),true); $('st').click(); }).catch(function(e){msg(e.message);}); };
   }).catch(function(e){msg(e.message);});

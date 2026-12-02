@@ -106,6 +106,22 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 .new{position:absolute;top:10px;right:10px;font-size:12px;font-weight:900;padding:2px 8px;border-radius:999px;background:var(--red);color:#fff;z-index:3}
 .open .new{animation:newp .4s .5s cubic-bezier(.2,2,.4,1) both}
 @keyframes newp{from{transform:scale(0)}}
+#rvAll{position:absolute;right:14px;top:calc(16px + env(safe-area-inset-top,0px));z-index:5;border:2px solid var(--gold);background:rgba(0,0,0,.35);color:var(--gold);font:inherit;font-weight:900;font-size:15px;padding:8px 14px;display:none}
+#reveal.multi #rvAll{display:block}
+#rvGrid{position:absolute;left:12px;right:12px;top:calc(56px + env(safe-area-inset-top,0px));bottom:56px;overflow:auto;display:none;grid-template-columns:repeat(5,1fr);gap:7px;align-content:start;max-width:520px;margin:0 auto}
+#rvGridT,#rvMs{position:absolute;left:0;right:0;text-align:center;color:#fff;font-weight:900;display:none}
+#rvGridT{top:calc(18px + env(safe-area-inset-top,0px));font-size:17px}
+#rvGridT small,#rvMs small{display:block;font-size:13px;opacity:.75;margin-top:4px}
+#reveal.grid #rvGrid{display:grid}#reveal.grid #rvGridT{display:block}
+#reveal.grid #rvStage,#reveal.grid #rvDots,#reveal.grid #rvAll,#reveal.ms #rvStage,#reveal.ms #rvDots,#reveal.ms #rvAll{display:none}
+.mc{background:var(--cream);border:3px solid #cfd5e6;border-radius:8px;padding:3px;position:relative;text-align:center;animation:enter .35s cubic-bezier(.2,1.5,.4,1) both}
+.mc img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.mc p{font-size:9px;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px}
+.mc.t-rare{border-color:#5aa0ff;box-shadow:0 0 10px #5aa0ff;background:#eef4ff}.mc.t-plat{border-color:#d7dcea;box-shadow:0 0 14px #e6ecff;background:#f6f7fc}.mc.t-legend{border-color:#ffd36b;box-shadow:0 0 16px #ffcf5a;background:#fff3d4}
+.mc .nw{position:absolute;top:-6px;right:-5px;background:var(--red);color:#fff;font-size:9px;font-weight:900;padding:1px 4px;border-radius:6px}
+#reveal.ms #rvMs{display:block;top:50%;transform:translateY(-50%);padding:0 20px}
+#rvMs .n{font-size:20px;color:var(--gold)}
+#rvMs .p{font-size:clamp(40px,13vw,58px);line-height:1.05;margin:10px 0 12px;letter-spacing:-1.5px;animation:newp .6s cubic-bezier(.2,2,.4,1) both}
 #reveal.shake{animation:sk .55s}
 @keyframes sk{10%,50%,90%{transform:translate(-8px,3px)}30%,70%{transform:translate(8px,-3px)}}
 </style>
@@ -123,9 +139,9 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
   </div>
 
   <div id="main" hidden>
-    <div class="me"><div><span>내 번호 (부스에 보여주세요)</span><br><b id="short">----</b></div><div style="text-align:right"><span id="nickT"></span><br><b id="kinds" style="font-size:24px;letter-spacing:0">0/20</b></div></div>
+    <div class="me"><div><span>내 번호 (부스에 보여주세요)</span><br><b id="short">----</b></div><div style="text-align:right"><span id="nickT"></span><br><b id="kinds" style="font-size:24px;letter-spacing:0">0/40</b></div></div>
     <div class="prog"><div class="bar"><i id="barI"></i></div>
-      <div class="steps"><span>3종 간식</span><span>5종 미니굿즈</span><span>10종 피규어</span><span>20종 스케일</span></div></div>
+      <div class="steps"><span>6종 간식</span><span>12종 미니굿즈</span><span>25종 피규어</span><span>40종 스페셜</span></div></div>
     <div id="gift" class="gift" hidden></div>
 
     <div id="gameBox" hidden>
@@ -133,7 +149,7 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
       <div class="agents" id="agents"></div>
       <div class="hint">요원에게 "산타왔수다!" 외치고 요원 QR을 폰 카메라로 찍어요</div>
     </div>
-    <div id="noGame" class="hint" style="margin-top:16px" hidden>부스에서 게임(요원 찾기)이나 보물상자를 시작해요</div>
+    <div id="noGame" class="hint" style="margin-top:16px" hidden>부스에서 하루 패스(10,000원 · 피규어 사면 무료)나 바로 뽑기를 시작해요</div>
 
     <h2>내 도감</h2>
     <div class="dex" id="dex"></div>
@@ -142,9 +158,9 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
   <div class="chk"></div>
 </div>
 
-<div id="reveal"><div id="fx"></div><div id="rvDots"></div><div id="rvStage"></div></div>
+<div id="reveal"><div id="fx"></div><div id="rvDots"></div><button id="rvAll">전부 열기</button><div id="rvGridT"></div><div id="rvGrid"></div><div id="rvMs"></div><div id="rvStage"></div></div>
 
-<script src="common.js?v=1210"></script>
+<script src="common.js?v=1211"></script>
 <script>
 var K='agent_me_v1', S={};
 try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){S={}}
@@ -156,11 +172,11 @@ function msg(t){var m=$('msg');m.textContent=t||'';m.classList.toggle('show',!!t
 function sum(c){var n=0;for(var k in c)n+=c[k];return n;}
 
 function render(v){
-  V=v; $('short').textContent=v.short; $('nickT').textContent=v.nick; $('kinds').textContent=v.kinds+'/20';
-  /* 선물 단계(3·5·10·20종)를 4칸으로 똑같이 나눠 채움: 10종이면 정확히 3칸 */
-  $('barI').style.width=(function(k){var P=[0,3,5,10,20];for(var j=1;j<5;j++)if(k<=P[j])return ((j-1)+(k-P[j-1])/(P[j]-P[j-1]))*25;return 100;})(v.kinds)+'%';
+  V=v; $('short').textContent=v.short; $('nickT').textContent=v.nick; $('kinds').textContent=v.kinds+'/'+NCARD;
+  /* 선물 단계(6·12·25·40종)를 4칸으로 똑같이 나눠 채움: 25종이면 정확히 3칸 */
+  $('barI').style.width=(function(k){var P=[0,6,12,25,40];for(var j=1;j<5;j++)if(k<=P[j])return ((j-1)+(k-P[j-1])/(P[j]-P[j-1]))*25;return 100;})(v.kinds)+'%';
   var g=$('gift');
-  if(v.tier){g.hidden=false;g.innerHTML='🎁 '+esc(v.tier.name.replace(' + 피규어',''))+' 받을 수 있어요!<small>부스에서 번호를 보여주세요 · 받으면 도감은 새로 시작</small>';}else g.hidden=true;
+  if(v.tier){g.hidden=false;g.innerHTML='🎁 '+esc(v.tier.name.replace(' + 피규어',''))+' 받을 수 있어요!<small>부스에서 번호를 보여주세요</small>';}else g.hidden=true;
   var gm=v.game;
   $('gameBox').hidden=!(gm&&!gm.done); $('noGame').hidden=!!(gm&&!gm.done);
   if(gm&&!gm.done){
@@ -168,7 +184,7 @@ function render(v){
     $('agents').innerHTML=gm.list.map(function(no){var a=ROSTER[no]||{name:'요원 '+no};var f=gm.found.indexOf(no)>=0;
       return '<div class="ag'+(f?' found':'')+(a.active===false?' rest':'')+'">'+(a.photo?'<img src="'+a.photo+'" alt="">':'<img alt="">')+'<p>'+no+'. '+esc(a.name)+'</p></div>';}).join('');
   }
-  var h='';for(var i=0;i<20;i++){var c=v.cards[i]||0;var ph=_cardAgent(i)&&_cardAgent(i).photo; h+='<div class="dc'+(c?'':' no')+'">'+(!c&&ph?'<b class="q">?</b>':'<img src="'+cardImg(i)+'" alt="'+(c?cardName(i):'?')+'">')+'</div>';}
+  var h='';for(var i=0;i<NCARD;i++){var c=v.cards[i]||0;var ph=_cardAgent(i)&&_cardAgent(i).photo; h+='<div class="dc'+(c?'':' no')+'">'+(!c&&ph?'<b class="q">?</b>':'<img src="'+cardImg(i)+'" alt="'+(c?cardName(i):'?')+'">')+'</div>';}
   $('dex').innerHTML=h;
 }
 
@@ -235,17 +251,41 @@ function flip(card,g){
 }
 function dots(){var h='';if(qn>1)for(var k=1;k<=qn;k++)h+='<b'+(k<=qi?' class="on"':'')+'></b>';$('rvDots').innerHTML=h;}
 function stopRain(){if(rain){clearInterval(rain);rain=null;}}
-function closeRv(){stopRain();var R=$('reveal');R.classList.remove('on','gold','blue','gray','dim','shake','plat');$('fx').innerHTML='';$('rvStage').innerHTML='';qn=qi=0;}
+/* 전부 열기: 남은 카드를 한 화면에 쫙 펼침, 제일 높은 등급 소리·연출 한 번 */
+var ORD={common:0,rare:1,plat:2,legend:3};
+function openAll(){
+  var R=$('reveal'), items=(cur?[cur]:[]).concat(queue); queue=[]; stopRain(); if(!items.length)return closeRv();
+  var best='common';
+  $('rvGrid').innerHTML=items.map(function(it,k){var g=RARE(it.i);if(ORD[g]>ORD[best])best=g;
+    return '<div class="mc t-'+g+'" style="animation-delay:'+(k*45)+'ms">'+(it.n?'<span class="nw">NEW</span>':'')+'<img src="'+cardImg(it.i)+'" alt=""><p>'+cardName(it.i)+'</p></div>';}).join('');
+  var nw=items.filter(function(it){return it.n;}).length;
+  $('rvGridT').innerHTML=items.length+'장 열었어요'+(nw?' · 새 카드 '+nw+'장':'')+'<small>화면을 누르면 닫혀요</small>';
+  $('rvStage').innerHTML=''; R.classList.remove('gold','blue','gray','dim','shake','plat','multi'); R.classList.add('grid');
+  var P=pick(PAL[best]); lock=true; setTimeout(function(){lock=false;},items.length*45+400);
+  if(best==='legend'){SFX.legend(); R.classList.add('gold'); flash('#fffbe8',.9,700); confetti(60,P); rain=setInterval(function(){confetti(8,P);},700);}
+  else if(best==='plat'){SFX.plat(); R.classList.add('plat'); flash('#ffffff',.8,500); confetti(40,P);}
+  else if(best==='rare'){SFX.rare(); R.classList.add('blue'); confetti(24,P);}
+  else {SFX.common(); R.classList.add('gray');}
+}
+/* 선물 단계 도달(6·12·25·40종): 카드 연출이 끝나면 크게 축하 */
+var MS=[];
+function showMs(t){ var R=$('reveal'); R.classList.add('on','ms','gold'); stopRain();
+  $('rvMs').innerHTML='<div class="n">'+t.n+'종 달성!</div><div class="p">'+t.name+'<br>획득!</div><small>부스에서 내 번호를 보여주세요 · 화면을 누르면 닫혀요</small>';
+  var P=PAL.legend[0]; SFX.gift(); flash('#fffbe8',.9,700); ring(P[0],9,3.8,0,900); ring(P[2],6,3.2,150,900); spray(60,P,140,360,7,16,'mix',60); confetti(60,P);
+  rain=setInterval(function(){confetti(10,P);twinkle(6,P,600);},700); lock=true; setTimeout(function(){lock=false;},900); }
+function closeRv(){stopRain();var R=$('reveal');R.classList.remove('on','gold','blue','gray','dim','shake','plat','grid','ms','multi');$('fx').innerHTML='';$('rvStage').innerHTML='';$('rvGrid').innerHTML='';qn=qi=0;cur=null;queue=[];
+  if(MS.length)showMs(MS.shift());}
 function showNext(){
   stopRain();
   if(!queue.length){closeRv();return;}
-  var it=queue.shift(), g=RARE(it.i); qi++; st=0; cur=it; dots();
+  var it=queue.shift(), g=RARE(it.i); qi++; st=0; cur=it; dots(); $('reveal').classList.toggle('multi',queue.length>0);
   $('reveal').classList.remove('gold','blue','gray','dim','shake','plat');
   $('rvStage').innerHTML='<div class="bob"><div class="card t-'+g+'"><div class="in"><div class="b"><span>?</span></div><div class="f"><span class="gr">'+GN[g]+'</span>'+(it.n?'<span class="new">NEW</span>':'')+'<img src="'+cardImg(it.i)+'" alt=""><p>'+cardName(it.i)+'</p></div></div></div></div>';
   $('rvStage').dataset.g=g; SFX.tap(); lock=true; setTimeout(function(){lock=false;},350);
 }
+$('rvAll').onclick=function(e){e.stopPropagation(); if(!lock)openAll();};
 $('reveal').onclick=function(){
-  if(lock)return; var card=$('rvStage').querySelector('.card'); if(!card)return closeRv();
+  if(lock)return; var R0=$('reveal'); if(R0.classList.contains('grid')||R0.classList.contains('ms')){closeRv();return;} var card=$('rvStage').querySelector('.card'); if(!card)return closeRv();
   var g=$('rvStage').dataset.g;
   if(st===0){ st=1; lock=true; var ms=flip(card,g);
     if(cur&&cur.n)setTimeout(SFX.ding,ms-150);
@@ -258,7 +298,9 @@ function reveal(list){ if(!list||!list.length)return;
   var busy=$('reveal').classList.contains('on'); queue=queue.concat(items); qn+=items.length;
   if(!busy){$('reveal').classList.add('on');showNext();} else dots(); }
 
-function apply(v){ var t=sum(v.cards); var newCards=(total>=0&&t>total)?(v.last||[]):[]; total=t; render(v); if(newCards.length)reveal(newCards); }
+function apply(v){ var t=sum(v.cards); var newCards=(total>=0&&t>total)?(v.last||[]):[]; var oldK=(V&&total>=0)?V.kinds:null; total=t; render(v);
+  if(oldK!=null){ var cr=TIERS.filter(function(x){return oldK<x.n&&v.kinds>=x.n;}); MS=MS.concat(cr); }
+  if(newCards.length)reveal(newCards); else if(MS.length&&!$('reveal').classList.contains('on'))showMs(MS.shift()); }
 
 function loadRoster(){ return api('agentRoster',{}).then(function(r){ROSTER={};r.agents.forEach(function(a){ROSTER[a.no]=a;});}).catch(function(){}); }
 function refresh(){ return api('agentState',{pid:S.pid}).then(apply).catch(function(e){ if(/다시 시작/.test(e.message)){S={};save();boot();} }); }

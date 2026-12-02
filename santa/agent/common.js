@@ -6,13 +6,15 @@ function api(fn, data) {
     .then(function (j) { if (j.error) { var e = new Error(j.error.message || '다시 해 주세요'); e.status = j.error.status; throw e; } return j.result; },
       function (e) { if (e && e.message && !/fetch/i.test(e.message)) throw e; throw new Error('인터넷 연결을 확인해 주세요'); });
 }
-/* 카드 20종 (agent_cfg.json weights 순서와 같음). 등급: 일반 < 레어 < 플래티넘 < 전설 (12-02 사장님 확정) */
-var CARDS = ['흐물흐물몽', '볼빵빵개굴', '해골딸깍이', '몽둥이배달원', '도끼든순둥이', '피대신딸기우유', '활쏘는뽀짝이', '철컹철컹기사', '방패가본체', '조선힙합도령',
-  '댕댕무사님', '모험하다길잃음', '마법쓰는척몽', '귤나라최종보스', '돌하르방철벽왕', '왕관이본체', '냥냥제국황제', '방패가내친구', '빨간물약박사', '맨몸으로우주정복'];
-var GRADE = ['common', 'common', 'common', 'common', 'common', 'rare', 'rare', 'common', 'common', 'rare', 'rare', 'common',
-  'rare', 'legend', 'plat', 'plat', 'plat', 'rare', 'rare', 'legend'];
+/* 카드 40종 (agent_cfg.json weights 순서와 같음). 등급: 일반 < 레어 < 플래티넘 < 전설. 20~33 동물 이모티콘, 34~39 마스코트 의상 (12-02) */
+var CARDS = ['말랑말랑젤리', '볼빵빵개굴', '해골딸깍이', '몽둥이배달원', '덩치큰순둥이', '딸기우유백작', '활쏘는뽀짝이', '철컹철컹기사', '방패가본체', '조선힙합도령',
+  '댕댕무사님', '모험하다길잃음', '주문까먹은법사', '귤나라최종보스', '돌하르방철벽왕', '왕관이본체', '냥냥제국황제', '방패들고돌격', '빨간물약박사', '맨몸으로우주정복',
+  '당근도둑토끼', '겨울잠포기곰', '삐약대장', '꿀꿀간식왕', '찹쌀떡물범', '해바라기씨부자', '뒤뚱뒤뚱펭귄', '잠꾸러기코알라', '썰매끄는시바', '꾀돌이여우',
+  '라면아닌너구리', '대나무부자판다', '어흥산타호랑이', '갈기뽀글사자', '산타알바중', '코빨간신입', '녹을까봐걱정', '눈부신비밀요원', '가게간판스타', '눈사람위장요원'];
+var GRADE = (function (g) { var m = { C: 'common', R: 'rare', P: 'plat', L: 'legend' }; return g.split('').map(function (c) { return m[c]; }); })('CCCCCRRCCRRCRLPPPRRLCCCCCCCCRRRRRPPPPPLL');
+var NCARD = CARDS.length;
 var RARE = function (i) { return GRADE[i] || 'common'; };
-var TIERS = [{ n: 3, name: '간식' }, { n: 5, name: '미니굿즈' }, { n: 10, name: '피규어' }, { n: 20, name: '스케일 피규어' }];
+var TIERS = [{ n: 6, id: 'snack', name: '간식' }, { n: 12, id: 'mini', name: '미니굿즈' }, { n: 25, id: 'figure', name: '피규어' }, { n: 40, id: 'scale', name: '스페셜 피규어' }];
 /* 행사 당일(index.html, CARD_FROM_AGENT=true)은 카드 i = 요원 i+1번의 등록 사진·이름. 사진이 없거나 연습 페이지면 우리 카드 그림 */
 function _cardAgent(i) { return window.CARD_FROM_AGENT && typeof ROSTER === 'object' && ROSTER && ROSTER[i + 1]; }
 function cardImg(i) { var a = _cardAgent(i); return a && a.photo ? a.photo : 'cards/c' + i + '.webp'; }
