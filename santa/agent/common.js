@@ -20,7 +20,9 @@ var SND = {
   appear: ['appear_1', 'appear_2'], flip: ['flip_1', 'flip_2', 'flip_3'],
   common: ['common_1', 'common_2', 'common_3'], rare: ['rare_1', 'rare_2', 'rare_3', 'rare_4'], spark: ['spark_1', 'spark_2'],
   charge: ['charge'], roll: ['roll_1', 'roll_2'], hit: ['legend_hit'], fan: ['legend_fan'], lspk: ['legend_spk'],
-  ding: ['new_1', 'new_2'], gift: ['gift'], bad: ['bad']
+  ding: ['new_1', 'new_2'], gift: ['gift'], bad: ['bad'],
+  bell: ['bell_1', 'bell_2', 'bell_3'], xbell: ['xbell', 'xbell_2'], hoho: ['hoho_1', 'hoho_2', 'hoho_3'],
+  jingle: ['legend_jingle'], giftx: ['gift_x']
 };
 function ac() {
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { }
@@ -46,10 +48,13 @@ function play(key, o) {
 }
 function bgmStart() {
   if (!BGM_ON) return;
-  if (!BGM) { BGM = new Audio('sfx/bgm.mp3'); BGM.loop = true; BGM.volume = 0.12; }
+  /* 캐럴 3곡(징글벨 → 위 위시 유 어 메리 크리스마스 → Snowfall) 차례로 반복 */
+  if (!BGM) { BGM = new Audio(); BGM.volume = 0.16; bgmStart.i = Math.floor(Math.random() * 3);
+    BGM.src = 'sfx/bgm_' + (bgmStart.i + 1) + '.mp3';
+    BGM.addEventListener('ended', function () { bgmStart.i = (bgmStart.i + 1) % 3; BGM.src = 'sfx/bgm_' + (bgmStart.i + 1) + '.mp3'; if (BGM_ON) BGM.play().catch(function () { }); }); }
   var p = BGM.play(); if (p && p.catch) p.catch(function () { });
 }
-function bgmDuck(ms) { if (!BGM) return; BGM.volume = 0.02; clearTimeout(bgmDuck.t); bgmDuck.t = setTimeout(function () { BGM.volume = 0.12; }, ms || 3000); }
+function bgmDuck(ms) { if (!BGM) return; BGM.volume = 0.02; clearTimeout(bgmDuck.t); bgmDuck.t = setTimeout(function () { BGM.volume = 0.16; }, ms || 3000); }
 function bgmToggle() { BGM_ON = !BGM_ON; try { localStorage.setItem('agent_bgm', BGM_ON ? '1' : '0'); } catch (e) { }
   if (BGM_ON) bgmStart(); else if (BGM) BGM.pause(); return BGM_ON; }
 try { BGM_ON = localStorage.getItem('agent_bgm') !== '0'; } catch (e) { }
@@ -57,16 +62,29 @@ try { BGM_ON = localStorage.getItem('agent_bgm') !== '0'; } catch (e) { }
 ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
   document.addEventListener(ev, function f() { sfxLoad(); if (window.SFX_BGM) bgmStart(); document.removeEventListener(ev, f, true); }, true);
 });
+/* 눈 내리기: 게임 화면(SFX_BGM 켠 페이지)에만, 작고 흐린 흰 점이 천천히 떨어짐 */
+function snowStart() {
+  if (snowStart.done || !document.body) return; snowStart.done = 1;
+  var st = document.createElement('style');
+  st.textContent = '#snow{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}#snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:snowf linear infinite}@keyframes snowf{to{transform:translate3d(var(--dx),110vh,0)}}';
+  document.head.appendChild(st);
+  var w = document.createElement('div'); w.id = 'snow';
+  for (var k = 0; k < 34; k++) { var f = document.createElement('i'), z = 2 + Math.random() * 4;
+    f.style.cssText = 'left:' + (Math.random() * 100) + '%;width:' + z + 'px;height:' + z + 'px;opacity:' + (0.25 + Math.random() * 0.45) + ';--dx:' + (Math.random() * 60 - 30) + 'px;animation-duration:' + (8 + Math.random() * 10) + 's;animation-delay:' + (-Math.random() * 18) + 's';
+    w.appendChild(f); }
+  document.body.appendChild(w);
+}
+document.addEventListener('DOMContentLoaded', function () { if (window.SFX_BGM) snowStart(); });
 var SFX = {
-  tap: function () { play('appear', { vol: 0.6 }); },
+  tap: function () { play('appear', { vol: 0.5 }); play('bell', { vol: 0.45 }); },
   flip: function () { play('flip', { vol: 0.9 }); },
-  common: function () { play('common'); },
-  charge: function () { play('charge', { vol: 0.7, fixed: 1 }); },
-  rare: function () { play('rare'); play('spark', { vol: 0.5, at: 0.08 }); },
-  roll: function () { bgmDuck(3500); play('roll', { vol: 0.9, fixed: 1 }); },
-  legend: function () { bgmDuck(3500); play('hit', { vol: 0.9, fixed: 1 }); play('fan', { vol: 0.85, fixed: 1, at: 0.12 }); play('lspk', { vol: 0.5, at: 0.6 }); },
-  ding: function () { play('ding', { vol: 0.6 }); },
-  gift: function () { bgmDuck(3000); play('gift', { vol: 0.9 }); },
+  common: function () { play('common', { vol: 0.7 }); play('xbell', { vol: 0.5, at: 0.05 }); },
+  charge: function () { play('charge', { vol: 0.7, fixed: 1 }); play('bell', { vol: 0.5 }); },
+  rare: function () { play('rare'); play('bell', { vol: 0.6, at: 0.05 }); play('spark', { vol: 0.45, at: 0.15 }); },
+  roll: function () { bgmDuck(5000); play('roll', { vol: 0.9, fixed: 1 }); play('bell', { vol: 0.4 }); },
+  legend: function () { bgmDuck(5000); play('hit', { vol: 0.85, fixed: 1 }); play('jingle', { vol: 0.85, fixed: 1, at: 0.1 }); play('hoho', { vol: 0.9, fixed: 1, at: 1.0 }); play('lspk', { vol: 0.45, at: 0.5 }); },
+  ding: function () { play('ding', { vol: 0.5 }); play('xbell', { vol: 0.5 }); },
+  gift: function () { bgmDuck(4500); play('giftx', { vol: 0.85, fixed: 1 }); play('hoho', { vol: 0.85, fixed: 1, at: 0.6 }); },
   bad: function () { play('bad', { vol: 0.6 }); },
 };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

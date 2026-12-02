@@ -125,7 +125,7 @@ h2{font-size:18px;font-weight:900;margin:20px 0 8px}
 
 <div id="reveal"><div id="fx"></div><div id="rvDots"></div><div id="rvStage"></div></div>
 
-<script src="common.js?v=1204"></script>
+<script src="common.js?v=1205"></script>
 <script>
 var K='agent_me_v1', S={};
 try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){S={}}
@@ -175,9 +175,9 @@ function confetti(n,cols){
     anim(c,[{transform:'translate(0,0) rotate(0)'},{transform:'translate('+rnd(-60,60)+'px,'+(innerHeight+60)+'px) rotate('+rnd(-720,720)+'deg)'}],{duration:rnd(2000,3400),delay:rnd(0,500),easing:'linear',fill:'backwards'});}
 }
 var PAL={
-  common:[['#ffffff','#dfe6f5','#b9c4dd'],['#ffffff','#fff1c9','#ffe08a'],['#ffffff','#d8f5e1','#a8e6bd']],
+  common:[['#ffffff','#dfe6f5','#b9c4dd'],['#ffffff','#fff1c9','#c8202f'],['#ffffff','#d8f5e1','#1f8a4c']],
   rare:[['#5aa0ff','#bcd8ff','#ffffff'],['#7d6bff','#c9c0ff','#ffffff'],['#38c6e8','#b8f0ff','#ffffff']],
-  legend:[['#ffd36b','#fff1b8','#c8202f','#ffffff'],['#ffd36b','#ffb347','#fff7e0','#e9b44c']]
+  legend:[['#ffd36b','#fff1b8','#c8202f','#ffffff','#1f8a4c'],['#ffd36b','#c8202f','#1f8a4c','#ffffff']]
 };
 function spin(card,deg,ms,ease){var inr=card.querySelector('.in');inr.style.transition='transform '+ms+'ms '+ease;inr.style.transform='rotateY('+deg+'deg) scale(1.05)';}
 function flip(card,g){
