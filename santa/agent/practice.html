@@ -7,60 +7,64 @@
 <title>요원 찾기 연습</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-:root{--navy:#16244a;--navy-d:#0a1230;--red:#c8202f;--gold:#e9b44c;--cream:#fff7e8;--ink:#14203d;--mute:#6b7899}
+:root{--navy:#17583a;--navy-d:#0f4429;--red:#c8202f;--gold:#e9b44c;--cream:#fff7e8;--ink:#14203d;--mute:#6b7899}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--navy-d);color:var(--cream);font-family:Pretendard,-apple-system,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}
+body{background:linear-gradient(180deg,#1e6b45 0,#0d3a23 100%) fixed #0f4429;color:var(--cream);font-family:Pretendard,-apple-system,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:480px;margin:0 auto;padding:16px 16px 170px}
 #tbar{position:fixed;left:0;right:0;bottom:0;background:#fff7e8;color:#14203d;padding:8px 10px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.4);z-index:8}
 #tbar .r{display:flex;gap:6px;max-width:480px;margin:0 auto}
-#tbar button{flex:1;border:0;border-radius:12px;padding:11px 4px;font:inherit;font-size:14px;font-weight:900;background:#16244a;color:#fff}
+#tbar button{flex:1;border:0;border-radius:12px;padding:11px 4px;font:inherit;font-size:14px;font-weight:900;background:#17583a;color:#fff}
 #tbar .g{background:#e9b44c;color:#14203d}#tbar .x{background:#8a94ad}
 #tbInfo{max-width:480px;margin:6px auto 0;font-size:12px;font-weight:800;text-align:center}
 .ag{cursor:pointer}
-h1{font-size:28px;font-weight:900;line-height:1.15}
-.sub{color:#c7d0ea;font-weight:700;font-size:14px;margin-top:4px}
+h1{font-size:34px;font-weight:900;line-height:1.12;letter-spacing:-.02em;margin-top:6px}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:4px}
+.hd .lg{height:30px;display:block}
+.hd .kick{color:var(--gold);font-weight:900;font-size:16px;margin-top:12px}
+.hd .masc{width:112px;flex:none;margin-bottom:-6px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.sub{color:#d3e8da;font-weight:700;font-size:14px;margin-top:4px}
 .box{background:var(--cream);color:var(--ink);border-radius:18px;padding:16px;margin-top:14px}
 .btn{display:block;width:100%;border:0;border-radius:999px;padding:16px;font:inherit;font-size:19px;font-weight:900;background:var(--red);color:#fff;margin-top:12px}
 .btn:disabled{opacity:.5}
 input{width:100%;font:inherit;font-size:18px;padding:14px;border-radius:12px;border:2px solid #d9cdb7;margin-top:10px}
-.me{display:flex;justify-content:space-between;align-items:center;background:var(--navy);border-radius:16px;padding:12px 14px;margin-top:12px}
-.me b{font-size:30px;letter-spacing:.12em;color:var(--gold)}
-.me span{font-size:13px;color:#c7d0ea;font-weight:700}
+.me{display:flex;justify-content:space-between;align-items:center;background:var(--cream);color:var(--ink);border-radius:16px;padding:12px 14px;margin-top:12px}
+.me b{font-size:30px;letter-spacing:.12em;color:var(--red)}
+.me span{font-size:13px;color:#4b6355;font-weight:700}
 .prog{margin-top:14px}
-.bar{height:14px;border-radius:999px;background:#2a3a6a;overflow:hidden;position:relative}
+.bar{height:14px;border-radius:999px;background:#0b3320;overflow:hidden;position:relative}
 .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--gold);border-radius:999px;transition:width .5s}
-.steps{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;font-weight:800;color:#c7d0ea}
+.steps{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;font-weight:800;color:#d3e8da}
 .steps b{color:var(--gold)}
 .gift{background:var(--gold);color:var(--ink);border-radius:16px;padding:14px;margin-top:12px;font-weight:900;text-align:center;font-size:18px}
 .gift small{display:block;font-size:13px;font-weight:700;margin-top:4px}
-h2{font-size:18px;font-weight:900;margin:20px 0 8px}
-.agents{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.ag{background:var(--navy);border-radius:12px;padding:4px;text-align:center;position:relative}
-.ag img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:9px;background:#22305a;display:block}
+h2{font-size:19px;font-weight:900;margin:20px 0 0;background:var(--red);color:#fff;text-align:center;padding:10px;border-radius:18px 18px 0 0}
+.agents{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;background:var(--cream);padding:10px;border-radius:0 0 18px 18px}
+.ag{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12);border-radius:12px;padding:4px;text-align:center;position:relative}
+.ag img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:9px;background:#e8e1d2;display:block}
 .ag p{font-size:11px;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ag.found{outline:3px solid var(--gold)}
 .ag.found::after{content:'찾음';position:absolute;top:6px;left:6px;background:var(--gold);color:var(--ink);font-size:11px;font-weight:900;border-radius:6px;padding:1px 5px}
 .ag.rest img{filter:grayscale(1) brightness(.6)}
 .ag.rest::before{content:'휴식 중';position:absolute;top:40%;left:0;right:0;font-size:11px;font-weight:900;color:#fff}
-.hint{font-size:13px;color:#c7d0ea;font-weight:700;margin-top:8px;text-align:center}
-.dex{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.dc{background:var(--navy);border-radius:10px;padding:4px;position:relative;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center}
+.hint{font-size:13px;color:#d3e8da;font-weight:700;margin-top:8px;text-align:center}
+.dex{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:var(--gold);padding:10px;border-radius:0 0 18px 18px}
+.dc{background:#fff;border-radius:10px;padding:4px;position:relative;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center}
 .dc img{max-width:100%;max-height:100%}
-.dc.no img{filter:brightness(0) opacity(.35)}
+.dc.no{background:#d8cfbe}.dc.no img{filter:brightness(0) opacity(.22)}
 .dc em{position:absolute;right:3px;bottom:3px;font-style:normal;font-size:11px;font-weight:900;background:var(--red);color:#fff;border-radius:6px;padding:0 5px}
 .msg{margin-top:10px;padding:12px;border-radius:12px;background:#3a1420;color:#ffd6dc;font-weight:800;display:none}
 .msg.show{display:block}
 /* 카드 뽑기 연출 */
-#reveal{position:fixed;inset:0;background:radial-gradient(circle at 50% 45%,#1d2c5e 0,#050919 70%);display:none;align-items:center;justify-content:center;z-index:9;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .4s}
+#reveal{position:fixed;inset:0;background:radial-gradient(circle at 50% 45%,#1d6b45 0,#04190d 70%);display:none;align-items:center;justify-content:center;z-index:9;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .4s}
 #reveal.on{display:flex}
 #reveal.dim{background:#000}
 #reveal.gold{background:radial-gradient(circle at 50% 45%,#6b4a0c 0,#140b02 72%)}
 #reveal.blue{background:radial-gradient(circle at 50% 45%,#173f7c 0,#040a1c 72%)}
-#reveal.gray{background:radial-gradient(circle at 50% 45%,#2a3350 0,#080c1a 72%)}
+#reveal.gray{background:radial-gradient(circle at 50% 45%,#2c4a3b 0,#06140c 72%)}
 #fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #fx i{position:absolute;left:50%;top:50%;display:block}
 #rvDots{position:absolute;top:28px;left:0;right:0;text-align:center}
-#rvDots b{display:inline-block;width:9px;height:9px;border-radius:50%;background:#33406a;margin:0 4px}
+#rvDots b{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2f5a44;margin:0 4px}
 #rvDots b.on{background:var(--gold)}
 #rvStage{position:relative;width:230px;height:316px;perspective:1100px}
 .bob{position:absolute;inset:0;animation:bob 2.2s ease-in-out infinite}
@@ -100,10 +104,10 @@ h2{font-size:18px;font-weight:900;margin:20px 0 8px}
 </style>
 </head>
 <body>
-<button id="bgmBtn" style="position:fixed;top:10px;right:10px;z-index:7;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:900;background:#16244a;color:#fff7e8;opacity:.85"></button>
+<button id="bgmBtn" style="position:fixed;top:10px;right:10px;z-index:7;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:900;background:#0b3320;color:#fff7e8;opacity:.85"></button>
 <div class="wrap">
-  <h1>산타의 비밀 요원 찾기 <span style="font-size:14px;background:#e9b44c;color:#14203d;border-radius:8px;padding:2px 8px;vertical-align:middle">연습</span></h1>
-  <div class="sub">숨은 요원을 찾아 카드를 모아요</div>
+  <div class="hd"><div><img class="lg" src="mhlogo.png" alt="Maker&amp;Hobby"><div class="kick">산타왔수다 · 연습</div><h1>산타의<br>비밀 요원 찾기</h1></div><img class="masc" src="mascot.png" alt=""></div>
+  <div class="sub">행사장에 숨은 요원(코스어)을 찾아라!</div>
 
   <div id="start" class="box" hidden>
     <b style="font-size:18px">닉네임</b>
