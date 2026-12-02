@@ -6,10 +6,12 @@ function api(fn, data) {
     .then(function (j) { if (j.error) { var e = new Error(j.error.message || '다시 해 주세요'); e.status = j.error.status; throw e; } return j.result; },
       function (e) { if (e && e.message && !/fetch/i.test(e.message)) throw e; throw new Error('인터넷 연결을 확인해 주세요'); });
 }
-/* 카드 20종 (agent_cfg.json cards 순서와 같음). 0~2 흔함, 19 전설 */
-var CARDS = ['슬라임', '개구리', '해골', '고블린', '회색 오우거', '뱀파이어', '궁수', '은빛 기사', '붉은 검사', '어린 선비', '강아지 도령', '빨간 망토',
-  '마법사', '노란 아씨', '망치 전사', '왕자님', '고양이 아가씨', '방패 병사', '수상한 소년', '그냥 소년'];
-var RARE = function (i) { return i === 19 ? 'legend' : i <= 2 ? 'common' : 'rare'; };
+/* 카드 20종 (agent_cfg.json weights 순서와 같음). 등급: 일반 < 레어 < 플래티넘 < 전설 (12-02 사장님 확정) */
+var CARDS = ['슬라임', '개구리', '해골', '고블린', '회색 오우거', '뱀파이어', '궁수', '기사', '검사', '도령', '강아지', '모험가',
+  '마법사', '귤한복', '돌하르방탱커', '왕', '고양이', '탱커', '초보연금술사', '난닝구'];
+var GRADE = ['common', 'common', 'common', 'common', 'common', 'rare', 'rare', 'common', 'common', 'rare', 'rare', 'common',
+  'rare', 'legend', 'plat', 'plat', 'plat', 'rare', 'rare', 'legend'];
+var RARE = function (i) { return GRADE[i] || 'common'; };
 var TIERS = [{ n: 3, name: '간식' }, { n: 5, name: '미니굿즈' }, { n: 10, name: '피규어' }, { n: 20, name: '스케일 피규어' }];
 /* 행사 당일(index.html, CARD_FROM_AGENT=true)은 카드 i = 요원 i+1번의 등록 사진·이름. 사진이 없거나 연습 페이지면 우리 카드 그림 */
 function _cardAgent(i) { return window.CARD_FROM_AGENT && typeof ROSTER === 'object' && ROSTER && ROSTER[i + 1]; }
@@ -88,6 +90,7 @@ var SFX = {
   legend: function () { bgmDuck(5000); play('hit', { vol: 0.85, fixed: 1 }); play('jingle', { vol: 0.85, fixed: 1, at: 0.1 }); play('hoho', { vol: 0.9, fixed: 1, at: 1.0 }); play('lspk', { vol: 0.45, at: 0.5 }); },
   ding: function () { play('ding', { vol: 0.5 }); play('xbell', { vol: 0.5 }); },
   gift: function () { bgmDuck(4500); play('giftx', { vol: 0.85, fixed: 1 }); play('hoho', { vol: 0.85, fixed: 1, at: 0.6 }); },
+  plat: function () { bgmDuck(3500); play('hit', { vol: 0.55, fixed: 1 }); play('rare', { at: 0.05 }); play('spark', { vol: 0.6, at: 0.12 }); play('xbell', { vol: 0.6, at: 0.25 }); },
   bad: function () { play('bad', { vol: 0.6 }); },
 };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

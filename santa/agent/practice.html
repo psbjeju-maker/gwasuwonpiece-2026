@@ -70,6 +70,7 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 #reveal.dim{background:#000}
 #reveal.gold{background:radial-gradient(circle at 50% 45%,#6b4a0c 0,#140b02 72%)}
 #reveal.blue{background:radial-gradient(circle at 50% 45%,#173f7c 0,#040a1c 72%)}
+#reveal.plat{background:radial-gradient(circle at 50% 45%,#55597a 0,#0b0d1a 72%)}
 #reveal.gray{background:radial-gradient(circle at 50% 45%,#2c4a3b 0,#06140c 72%)}
 #fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #fx i{position:absolute;left:50%;top:50%;display:block}
@@ -91,6 +92,10 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 .card.charge .b{animation:shk .12s linear infinite}
 .card.charge.t-legend .b{animation:shk .07s linear infinite;box-shadow:0 0 60px 16px #ffd36b}
 .card.charge.t-rare .b{box-shadow:0 0 40px 10px #5aa0ff}
+.card.charge.t-plat .b{animation:shk .1s linear infinite;box-shadow:0 0 50px 14px #e6ecff}
+.open.t-plat .f::after{animation:sheen 1.1s .7s ease-out infinite}
+.t-plat .f{border:5px solid transparent;background:linear-gradient(170deg,#ffffff,#eef0f8) padding-box,linear-gradient(120deg,#c9cfe0,#ffffff,#b9a7ff,#9fe3ff,#ffffff,#c9cfe0) border-box;background-size:100% 100%,300% 300%;animation:holo 2.4s linear infinite;box-shadow:0 0 44px #dfe6ff}
+.t-plat .gr{background:linear-gradient(90deg,#8e96b0,#c9cfe0);color:#1b1f33}
 @keyframes shk{0%,100%{transform:translate(0)}25%{transform:translate(-4px,2px) rotate(-1.5deg)}75%{transform:translate(4px,-2px) rotate(1.5deg)}}
 .card .f{background:var(--cream);color:var(--ink);transform:rotateY(180deg);border:4px solid #fff}
 .card .f img{max-width:80%;max-height:70%;position:relative;z-index:1}
@@ -148,13 +153,13 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 <div id="tbar"><div class="r"><button onclick="buy('game')">게임 3,000원</button><button onclick="buy('box')">보물상자 5,000원</button><button class="g" onclick="claim()">선물 받기</button></div><div class="r" style="margin-top:6px"><button class="x" onclick="reroll()">요원 다시 뽑기</button><button class="x" onclick="resetAll()">처음부터</button></div><div id="tbInfo"></div></div>
 <div id="reveal"><div id="fx"></div><div id="rvDots"></div><div id="rvStage"></div></div>
 
-<script src="common.js?v=1208"></script>
+<script src="common.js?v=1209"></script>
 <script>
 /* ===== 연습 모드: 서버 안 씀, 이 폰 안에서만 ===== */
 var MK='agent_mock_db', DB={};
 try{DB=JSON.parse(localStorage.getItem(MK)||'{}')}catch(e){DB={}}
 function dbSave(){try{localStorage.setItem(MK,JSON.stringify(DB))}catch(e){}}
-var W=[10,10,10,.8,.8,.8,.8,.8,.8,.8,.8,.8,.8,.8,.8,.8,.8,.8,.8,.5];
+var W=[8.125,8.125,8.125,8.125,8.125,3.571,3.571,8.125,8.125,3.571,3.571,8.125,3.571,1,2.667,2.667,2.667,3.571,3.571,1];  /* 일반 65%·레어 25%·플래티넘 8%·전설 2% (서버 agent_cfg와 같음) */
 function draw(){var s=0,i;for(i=0;i<20;i++)s+=W[i];var r=Math.random()*s;for(i=0;i<20;i++){r-=W[i];if(r<0)return i;}return 19;}
 var NAMES=['탄지로','네즈코','고죠','이타도리','프리렌','페른','아냐','요르','마키마','덴지','루피','조로','나미','안야','히나타','카카시','미쿠','레이','아스카','칸나','보쿠','신짱','짱구','도라','피카'];
 function mkRoster(){var n=12+Math.floor(Math.random()*9),nos=[],i;for(i=1;i<=20;i++)nos.push(i);nos.sort(function(){return Math.random()-.5});nos=nos.slice(0,n).sort(function(a,b){return a-b});
@@ -223,7 +228,7 @@ function render(v){
 }
 
 /* 새 카드 연출: 화면 누르면 뒤집기, 한 번 더 누르면 다음. 등급마다 흐름이 다름 */
-var queue=[], qn=0, qi=0, st=0, lock=false, cur=null, rain=null, GN={common:'일반',rare:'레어',legend:'전설'};
+var queue=[], qn=0, qi=0, st=0, lock=false, cur=null, rain=null, GN={common:'일반',rare:'레어',plat:'플래티넘',legend:'전설'};
 function rnd(a,b){return a+Math.random()*(b-a);}
 function pick(a){return a[Math.floor(Math.random()*a.length)];}
 function fxEl(css){var e=document.createElement('i');e.style.cssText=css;$('fx').appendChild(e);return e;}
@@ -247,6 +252,7 @@ function confetti(n,cols){
 var PAL={
   common:[['#ffffff','#dfe6f5','#b9c4dd'],['#ffffff','#fff1c9','#c8202f'],['#ffffff','#d8f5e1','#1f8a4c']],
   rare:[['#5aa0ff','#bcd8ff','#ffffff'],['#7d6bff','#c9c0ff','#ffffff'],['#38c6e8','#b8f0ff','#ffffff']],
+  plat:[['#e9ecf5','#ffffff','#b9a7ff','#9fe3ff'],['#d7dcea','#ffffff','#ffb3e6','#a8f0ff']],
   legend:[['#ffd36b','#fff1b8','#c8202f','#ffffff','#1f8a4c'],['#ffd36b','#c8202f','#1f8a4c','#ffffff']]
 };
 function spin(card,deg,ms,ease){var inr=card.querySelector('.in');inr.style.transition='transform '+ms+'ms '+ease;inr.style.transform='rotateY('+deg+'deg) scale(1.05)';}
@@ -264,6 +270,13 @@ function flip(card,g){
       spray(30,P,110,250,6,13,'mix',30); twinkle(14,P,1200);},850);
     return 1300;
   }
+  if(g==='plat'){  /* 플래티넘: 은빛 충전 → 2바퀴 → 하얀 섬광 + 무지개빛 반짝 */
+    card.classList.add('charge'); SFX.charge(.6);
+    setTimeout(function(){card.classList.remove('charge'); SFX.flip(); spin(card,720,950,'cubic-bezier(.18,.9,.28,1)'); card.classList.add('open');},600);
+    setTimeout(function(){SFX.plat(); R.classList.add('plat'); flash('#ffffff',.85,600); ring(P[0],8,3,0,800); ring(P[2],5,3.4,160,800); ring(P[3],4,2.8,300,800);
+      spray(48,P,120,300,6,14,'mix',40); twinkle(24,P,1600);},1100);
+    return 1800;
+  }
   /* 전설: 어두워짐 → 북소리 → 폭발 → 2바퀴 반 */
   R.classList.add('dim'); card.classList.add('charge'); SFX.roll(1.1);
   setTimeout(function(){card.classList.remove('charge'); spin(card,900,1100,'cubic-bezier(.15,.9,.25,1)'); card.classList.add('open');
@@ -277,12 +290,12 @@ function flip(card,g){
 }
 function dots(){var h='';if(qn>1)for(var k=1;k<=qn;k++)h+='<b'+(k<=qi?' class="on"':'')+'></b>';$('rvDots').innerHTML=h;}
 function stopRain(){if(rain){clearInterval(rain);rain=null;}}
-function closeRv(){stopRain();var R=$('reveal');R.classList.remove('on','gold','blue','gray','dim','shake');$('fx').innerHTML='';$('rvStage').innerHTML='';qn=qi=0;}
+function closeRv(){stopRain();var R=$('reveal');R.classList.remove('on','gold','blue','gray','dim','shake','plat');$('fx').innerHTML='';$('rvStage').innerHTML='';qn=qi=0;}
 function showNext(){
   stopRain();
   if(!queue.length){closeRv();return;}
   var it=queue.shift(), g=RARE(it.i); qi++; st=0; cur=it; dots();
-  $('reveal').classList.remove('gold','blue','gray','dim','shake');
+  $('reveal').classList.remove('gold','blue','gray','dim','shake','plat');
   $('rvStage').innerHTML='<div class="bob"><div class="card t-'+g+'"><div class="in"><div class="b"><span>?</span></div><div class="f"><span class="gr">'+GN[g]+'</span>'+(it.n?'<span class="new">NEW</span>':'')+'<img src="'+cardImg(it.i)+'" alt=""><p>'+CARDS[it.i]+'</p></div></div></div></div>';
   $('rvStage').dataset.g=g; SFX.tap(); lock=true; setTimeout(function(){lock=false;},350);
 }
