@@ -133,7 +133,7 @@ h2{font-size:18px;font-weight:900;margin:20px 0 8px}
 <div id="tbar"><div class="r"><button onclick="buy('game')">게임 3,000원</button><button onclick="buy('box')">보물상자 5,000원</button><button class="g" onclick="claim()">선물 받기</button></div><div class="r" style="margin-top:6px"><button class="x" onclick="reroll()">요원 다시 뽑기</button><button class="x" onclick="resetAll()">처음부터</button></div><div id="tbInfo"></div></div>
 <div id="reveal"><div id="fx"></div><div id="rvDots"></div><div id="rvStage"></div></div>
 
-<script src="common.js?v=1205"></script>
+<script src="common.js?v=1206"></script>
 <script>
 /* ===== 연습 모드: 서버 안 씀, 이 폰 안에서만 ===== */
 var MK='agent_mock_db', DB={};
@@ -202,7 +202,7 @@ function render(v){
     $('agents').innerHTML=gm.list.map(function(no){var a=ROSTER[no]||{name:'요원 '+no};var f=gm.found.indexOf(no)>=0;
       return '<div class="ag'+(f?' found':'')+(a.active===false?' rest':'')+'">'+(a.photo?'<img src="'+a.photo+'" alt="">':'<img alt="">')+'<p>'+no+'. '+esc(a.name)+'</p></div>';}).join('');
   }
-  var h='';for(var i=0;i<20;i++){var c=v.cards[i]||0;h+='<div class="dc'+(c?'':' no')+'"><img src="'+cardImg(i)+'" alt="'+(c?CARDS[i]:'?')+'">'+(c>1?'<em>×'+c+'</em>':'')+'</div>';}
+  var h='';for(var i=0;i<20;i++){var c=v.cards[i]||0;h+='<div class="dc'+(c?'':' no')+'"><img src="'+cardImg(i)+'" alt="'+(c?CARDS[i]:'?')+'">'+'</div>';}
   $('dex').innerHTML=h;
 }
 

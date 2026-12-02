@@ -48,10 +48,10 @@ function play(key, o) {
 }
 function bgmStart() {
   if (!BGM_ON) return;
-  /* 캐럴 3곡(징글벨 → 위 위시 유 어 메리 크리스마스 → Snowfall) 차례로 반복 */
-  if (!BGM) { BGM = new Audio(); BGM.volume = 0.16; bgmStart.i = Math.floor(Math.random() * 3);
-    BGM.src = 'sfx/bgm_' + (bgmStart.i + 1) + '.mp3';
-    BGM.addEventListener('ended', function () { bgmStart.i = (bgmStart.i + 1) % 3; BGM.src = 'sfx/bgm_' + (bgmStart.i + 1) + '.mp3'; if (BGM_ON) BGM.play().catch(function () { }); }); }
+  /* 신나는 캐럴 4곡(징글벨·위 위시 유·징글벨 락·위 위시 유) 차례로 반복 */
+  if (!BGM) { BGM = new Audio(); BGM.volume = 0.16; bgmStart.i = Math.floor(Math.random() * 4);
+    BGM.src = 'sfx/bgm_' + (bgmStart.i + 1) + '.mp3?v=1206';
+    BGM.addEventListener('ended', function () { bgmStart.i = (bgmStart.i + 1) % 4; BGM.src = 'sfx/bgm_' + (bgmStart.i + 1) + '.mp3?v=1206'; if (BGM_ON) BGM.play().catch(function () { }); }); }
   var p = BGM.play(); if (p && p.catch) p.catch(function () { });
 }
 function bgmDuck(ms) { if (!BGM) return; BGM.volume = 0.02; clearTimeout(bgmDuck.t); bgmDuck.t = setTimeout(function () { BGM.volume = 0.16; }, ms || 3000); }
