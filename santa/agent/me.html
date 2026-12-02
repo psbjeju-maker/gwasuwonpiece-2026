@@ -38,7 +38,7 @@ function show(a){ A=a; $('nm').textContent=a.no+'번 '+a.name; if(a.photo)$('ph'
 function load(active){ var d={no:no,t:t}; if(typeof active==='boolean')d.active=active;
   return api('agentSelf',d).then(show).catch(function(e){$('msg').textContent=e.message;}); }
 $('tg').onclick=function(){ if(A) load(!A.active); };
-load();
+if(!no||!t){ $('msg').textContent='요원 등록 때 받은 QR을 찍어서 여세요'; $('tg').style.display='none'; } else load();
 </script>
 </body>
 </html>
