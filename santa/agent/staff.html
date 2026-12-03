@@ -22,6 +22,7 @@ input{width:100%;font:inherit;font-size:22px;padding:12px;border-radius:12px;bor
 .stat{font-size:14px;font-weight:700;line-height:1.7}
 #confirm{display:none;margin-top:10px;background:#fff4d6;border-radius:12px;padding:12px;font-weight:800}
 </style>
+<style>.boxes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.boxes .btn{width:100%;min-width:0;margin:0}</style>
 </head>
 <body>
 <div class="wrap">
@@ -37,7 +38,7 @@ input{width:100%;font:inherit;font-size:22px;padding:12px;border-radius:12px;bor
     </div>
     <div class="card">
       <div class="row"><button class="btn" data-k="pass">하루 패스 10,000원</button><button class="btn red" data-k="figpass">피규어 구매 → 패스 무료</button></div>
-      <b style="display:block;margin:10px 0 4px">도감 상자 (1개 1,000원)</b><div class="row"><button class="btn" data-k="p1">1개 1,000</button><button class="btn" data-k="p5">5개 5,000</button><button class="btn" data-k="p10">10개 10,000</button><button class="btn" data-k="p30">30개 30,000</button></div>
+      <b style="display:block;margin:10px 0 4px">도감 상자 (1개 1,000원)</b><div class="boxes"><button class="btn" data-k="p1">1개 1,000</button><button class="btn" data-k="p5">5개 5,000</button><button class="btn" data-k="p10">10개 10,000</button><button class="btn" data-k="p30">30개 30,000</button></div>
       <button class="btn gray" data-k="free">요원(코스어) 무료 패스</button>
       <button class="btn gold" id="claim">선물 주기</button>
       <div id="confirm"></div>
