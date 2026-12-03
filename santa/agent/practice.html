@@ -169,7 +169,7 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
   <div class="chk"></div>
 </div>
 
-<div id="tbar"><div class="r"><button onclick="buy('pass')">하루 패스 1만</button><button onclick="buy('figpass')">피규어 사고 패스</button><button class="g" onclick="claim()">선물 받기</button></div><div class="r" style="margin-top:6px"><button onclick="buy('p5')">5장 5천</button><button onclick="buy('p10')">10장 1만</button><button onclick="buy('p30')">30장 3만</button></div><div class="r" style="margin-top:6px"><button class="x" onclick="reroll()">요원 다시 뽑기</button><button class="x" onclick="resetAll()">처음부터</button></div><div id="tbInfo"></div></div>
+<div id="tbar"><div class="r"><button onclick="buy('pass')">하루 패스 1만</button><button onclick="buy('figpass')">피규어 사고 패스</button><button class="g" onclick="claim()">선물 받기</button></div><div class="r" style="margin-top:6px"><button onclick="buy('p1')">상자 1개 1천</button><button onclick="buy('p5')">5개 5천</button><button onclick="buy('p10')">10개 1만</button><button onclick="buy('p30')">30개 3만</button></div><div class="r" style="margin-top:6px"><button class="x" onclick="reroll()">요원 다시 뽑기</button><button class="x" onclick="resetAll()">처음부터</button></div><div id="tbInfo"></div></div>
 <div id="reveal"><div id="fx"></div><div id="rvDots"></div><button id="rvAll">전부 열기</button><div id="rvGridT"></div><div id="rvGrid"></div><div id="rvMs"></div><div id="rvStage"></div></div>
 
 <script src="common.js?v=1211"></script>
@@ -204,7 +204,7 @@ api=function(fn,d){
     var c=give();DB.p.last=[c];g.found.push(no);if(g.found.length>=g.need)g.done=true;dbSave();return Promise.resolve(view());}
   return err('연습에서 안 되는 기능');
 };
-var PACK={p5:[5,5000],p10:[10,10000],p30:[30,30000]};
+var PACK={p1:[1,1000],p5:[5,5000],p10:[10,10000],p30:[30,30000]};
 function buy(k){if(!DB.p)return;
   if(k==='pass'||k==='figpass'){if(DB.p.game&&!DB.p.game.done)return msg('진행 중인 게임이 있어요');
     var act=DB.roster.filter(function(a){return a.active}).map(function(a){return a.no}).sort(function(){return Math.random()-.5});
@@ -322,7 +322,7 @@ function openAll(){
   $('rvGrid').innerHTML=items.map(function(it,k){var g=RARE(it.i);if(ORD[g]>ORD[best])best=g;
     return '<div class="mc t-'+g+'" style="animation-delay:'+(k*45)+'ms">'+(it.n?'<span class="nw">NEW</span>':'')+'<img src="'+cardImg(it.i)+'" alt=""><p>'+cardName(it.i)+'</p></div>';}).join('');
   var nw=items.filter(function(it){return it.n;}).length;
-  $('rvGridT').innerHTML=items.length+'장 열었어요'+(nw?' · 새 카드 '+nw+'장':'')+'<small>화면을 누르면 닫혀요</small>';
+  $('rvGridT').innerHTML='상자 '+items.length+'개 열었어요'+(nw?' · 새 카드 '+nw+'장':'')+'<small>화면을 누르면 닫혀요</small>';
   $('rvStage').innerHTML=''; R.classList.remove('gold','blue','gray','dim','shake','plat','multi'); R.classList.add('grid');
   var P=pick(PAL[best]); lock=true; setTimeout(function(){lock=false;},items.length*45+400);
   if(best==='legend'){SFX.legend(); R.classList.add('gold'); flash('#fffbe8',.9,700); confetti(60,P); rain=setInterval(function(){confetti(8,P);},700);}

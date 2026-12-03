@@ -37,7 +37,7 @@ input{width:100%;font:inherit;font-size:22px;padding:12px;border-radius:12px;bor
     </div>
     <div class="card">
       <div class="row"><button class="btn" data-k="pass">하루 패스 10,000원</button><button class="btn red" data-k="figpass">피규어 구매 → 패스 무료</button></div>
-      <div class="row"><button class="btn" data-k="p5">5장 5,000</button><button class="btn" data-k="p10">10장 10,000</button><button class="btn" data-k="p30">30장 30,000</button></div>
+      <b style="display:block;margin:10px 0 4px">도감 상자 (1개 1,000원)</b><div class="row"><button class="btn" data-k="p1">1개 1,000</button><button class="btn" data-k="p5">5개 5,000</button><button class="btn" data-k="p10">10개 10,000</button><button class="btn" data-k="p30">30개 30,000</button></div>
       <button class="btn gray" data-k="free">요원(코스어) 무료 패스</button>
       <button class="btn gold" id="claim">선물 주기</button>
       <div id="confirm"></div>
@@ -60,7 +60,7 @@ function login(){ api('agentStats',{pin:PIN}).then(function(s){ try{sessionStora
 function alertBox(t){ $('pinBox').querySelector('b').textContent='스태프 PIN · '+t; }
 function stat(s){ var p=s.prizes||{}, sl=s.sales||{};
   $('stat').innerHTML='매출 '+(s.won||0).toLocaleString()+'원 · 패스 '+(sl.pass||0)+' · 피규어패스 '+(sl.figpass||0)+' · 요원 '+(sl.free||0)+
-  '<br>5장 '+(sl.p5||0)+' · 10장 '+(sl.p10||0)+' · 30장 '+(sl.p30||0)+
+  '<br>상자 1개 '+(sl.p1||0)+' · 5개 '+(sl.p5||0)+' · 10개 '+(sl.p10||0)+' · 30개 '+(sl.p30||0)+
   '<br>간식 '+(p.snack||0)+' · 미니굿즈 '+(p.mini||0)+' · 피규어 '+(p.figure||0)+' (남음 '+s.figureLeft+')'+
   '<br>스페셜 피규어 남음 '+s.scaleLeft; }
 $('pinGo').onclick=function(){ PIN=$('pin').value.trim(); login(); };
@@ -68,7 +68,7 @@ $('look').onclick=function(){ if(short().length!==4)return msg('번호 4자리')
 document.querySelectorAll('[data-k]').forEach(function(b){ b.onclick=function(){
   if(short().length!==4)return msg('번호 4자리');
   var k=b.dataset.k; b.disabled=true;
-  api('agentBuy',{pin:PIN,short:short(),kind:k,tid:tid()}).then(function(v){ who(v); msg(/^p\d/.test(k)?'카드 '+k.slice(1)+'장 지급! 손님 폰에서 뒤집기':'패스 시작! 요원 10명 찾기',true); $('st').click(); })
+  api('agentBuy',{pin:PIN,short:short(),kind:k,tid:tid()}).then(function(v){ who(v); msg(/^p\d/.test(k)?'도감 상자 '+k.slice(1)+'개 지급! 손님 폰에서 열기':'패스 시작! 요원 10명 찾기',true); $('st').click(); })
     .catch(function(e){msg(e.message);}).then(function(){b.disabled=false;}); }; });
 $('claim').onclick=function(){
   if(short().length!==4)return msg('번호 4자리');
