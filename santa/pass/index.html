@@ -1,0 +1,66 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>산타 게임패스</title>
+<style>
+:root{--g:#17402b;--g2:#1f6b45;--r:#c8252c;--soft:#eef4ef;--line:#d6e4d9;--sub:#5c6b62}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:var(--g);font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;max-width:560px;margin:0 auto;padding:22px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--sub)}
+.top img{height:30px;background:var(--g);padding:5px 10px;border-radius:8px}
+h1{font-size:44px;font-weight:900;letter-spacing:-1px;margin-top:14px;line-height:1.1}
+.lead{margin-top:8px;font-size:16px;font-weight:700;color:var(--r)}
+h2{font-size:22px;font-weight:900;margin:34px 0 12px;padding-bottom:8px;border-bottom:3px solid var(--g)}
+.games{display:grid;gap:8px}
+.gm{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:13px 16px}
+.gm b{display:block;font-size:19px;font-weight:800;line-height:1.3}
+.gm span{display:block;margin-top:3px;font-size:15px;font-weight:700;color:var(--r);line-height:1.4}
+.tk{display:grid;gap:12px}
+.t{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 128px;background:var(--soft);border-radius:12px;min-height:84px}
+.t::before,.t::after{content:"";position:absolute;left:calc(100% - 128px - 9px);width:18px;height:18px;border-radius:50%;background:#fff}
+.t::before{top:-9px}.t::after{bottom:-9px}
+.t .l{padding:14px 16px;display:flex;flex-direction:column;justify-content:center}
+.t .n{font-size:18px;font-weight:800;line-height:1.3}
+.t .s{font-size:12.5px;font-weight:600;color:var(--sub);margin-top:5px;line-height:1.4}
+.t .r{border-left:2px dashed #a9c4b0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 6px}
+.t .r s{font-size:13px;color:var(--sub);font-weight:600;line-height:1;margin-bottom:3px}
+.t .r em{font-style:normal;font-size:24px;font-weight:900;line-height:1}
+.t .r i{font-style:normal;font-size:12px;font-weight:800;background:var(--r);color:#fff;border-radius:6px;padding:3px 8px;margin-top:9px;line-height:1.3}
+.t.g1{background:var(--g2)}.t.g2{background:var(--r)}
+.t.g1 *,.t.g2 *{color:#fff}
+.t.g1 .s,.t.g1 .r s{color:#cfe5d6}.t.g2 .s,.t.g2 .r s{color:#f6cfd0}
+.t.g1 .r{border-left-color:#7fb092}.t.g2 .r{border-left-color:#ec9a9d}
+.t.g2 .r i{background:#fff;color:var(--r)}
+.cap{font-size:14px;font-weight:700;color:var(--sub);margin:-4px 0 12px;line-height:1.5}
+.figs{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.figs li{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.figs img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:var(--soft)}
+.figs span{word-break:keep-all;overflow-wrap:anywhere;font-size:13.5px;font-weight:700;line-height:1.4;padding:9px 10px 4px}
+.figs .pr{font-size:15px;font-weight:900;color:var(--r);padding:0 10px 10px}
+.special li{grid-column:1/-1}.special img{aspect-ratio:4/3;object-fit:contain;background:#fff}
+.foot{margin-top:34px;text-align:center;background:var(--g);color:#fff;border-radius:12px;padding:16px;font-size:17px;font-weight:800;line-height:1.5}
+</style></head><body>
+<div class="top"><span>산타왔수다 12.12 – 12.13</span><img src="mhlogo.png" alt=""></div>
+<h1>산타 게임패스</h1>
+<p class="lead">게임하고 피규어 받아 가세요!</p>
+<h2>게임 4가지</h2>
+<div class="games">
+<div class="gm"><b>귤 자르기 랭킹 도전</b><span>1, 2등 피규어!</span></div>
+<div class="gm"><b>산타의 비밀 요원 찾기</b><span>요원 찾고 피규어 득템!</span></div>
+<div class="gm"><b>무대 투표</b><span>1등 무대는 내 손으로 뽑자</span></div>
+<div class="gm"><b>포토카드 만들기</b><span>코스어랑 사진 찍고 인생 프레임 만들기</span></div>
+</div>
+<h2>가격</h2>
+<div class="tk">
+<div class="t"><div class="l"><div class="n">산타 게임패스</div><div class="s">게임 4종</div></div><div class="r"><em>10,000원</em></div></div>
+<div class="t"><div class="l"><div class="n">코스프레 체험</div></div><div class="r"><em>5,000원</em></div></div>
+<div class="t g1"><div class="l"><div class="n">게임패스 + 코스프레 체험</div><div class="s">패스 10,000원 + 체험 5,000원</div></div><div class="r"><s>15,000원</s><em>13,000원</em><i>2,000원 할인</i></div></div>
+<div class="t g2"><div class="l"><div class="n">게임패스 + 피규어 + 코스프레</div><div class="s">패스 + 피규어 26,000원 + 체험</div></div><div class="r"><s>41,000원</s><em>33,000원</em><i>8,000원 할인</i></div></div>
+</div>
+<h2>스페셜 피규어</h2>
+<ul class="figs special"><li><img src="fig/4573102717672.jpg" alt="" loading="lazy"><span>원피스 PREMIUM THE BRUSH 몽키 D 루피</span></li></ul>
+<h2>피규어 A</h2>
+<p class="cap">게임패스 세트에서 고를 수 있어요</p>
+<ul class="figs"><li><img src="fig/4573102742384.jpg" alt="" loading="lazy"><span>귀멸의 칼날 MAXIMATIC 아가츠마 젠이츠</span><b class="pr">26,000원</b></li><li><img src="fig/4573102716804.jpg" alt="" loading="lazy"><span>귀멸의 칼날 Vibration Stars 아카자</span><b class="pr">26,000원</b></li><li><img src="fig/4573102716811.jpg" alt="" loading="lazy"><span>귀멸의 칼날 Vibration Stars 하쿠지</span><b class="pr">26,000원</b></li><li><img src="fig/4573102742360.jpg" alt="" loading="lazy"><span>귀멸의 칼날 유대의 장 하쿠지</span><b class="pr">26,000원</b></li><li><img src="fig/4573102742377.jpg" alt="" loading="lazy"><span>귀멸의 칼날 유대의 장 코유키</span><b class="pr">26,000원</b></li><li><img src="fig/4573102719737.jpg" alt="" loading="lazy"><span>나의 히어로 아카데미아 GLITTER & GLAMOURS 아스이 츠유</span><b class="pr">26,000원</b></li><li><img src="fig/4573102719744.jpg" alt="" loading="lazy"><span>나의 히어로 아카데미아 GLITTER & GLAMOURS 지로 쿄카</span><b class="pr">26,000원</b></li><li><img src="fig/4573102717474.jpg" alt="" loading="lazy"><span>나의 히어로 아카데미아 GLITTER & GLAMOURS 토가 히미코 Ⅱ</span><b class="pr">26,000원</b></li><li><img src="fig/4573102718747.jpg" alt="" loading="lazy"><span>나의 히어로 아카데미아 MAXIMATIC 바쿠고 카츠키 Ⅲ</span><b class="pr">26,000원</b></li><li><img src="fig/4573102717795.jpg" alt="" loading="lazy"><span>나의 히어로 아카데미아 GRANDISTA 토도로키 쇼토</span><b class="pr">26,000원</b></li><li><img src="fig/4573102715845.jpg" alt="" loading="lazy"><span>나의 히어로 아카데미아 GRANDISTA 올마이트</span><b class="pr">26,000원</b></li><li><img src="fig/4573102719560.jpg" alt="" loading="lazy"><span>원피스 CROSS POSING 몽키 D 루피</span><b class="pr">26,000원</b></li><li><img src="fig/4573102719140.jpg" alt="" loading="lazy"><span>원피스 GRANDISTA 몽키 D 루피 기어5 Ⅲ</span><b class="pr">26,000원</b></li><li><img src="fig/4573102744593.jpg" alt="" loading="lazy"><span>원피스 MAXIMATIC PLUS 롤로노아 조로</span><b class="pr">26,000원</b></li><li><img src="fig/4573102744609.jpg" alt="" loading="lazy"><span>원피스 MAXIMATIC PLUS 상디</span><b class="pr">26,000원</b></li><li><img src="fig/4573102713575.jpg" alt="" loading="lazy"><span>원피스 ROMANCE DAWN 몽키 D 루피 Vol.1</span><b class="pr">26,000원</b></li><li><img src="fig/4573102713582.jpg" alt="" loading="lazy"><span>원피스 ROMANCE DAWN 몽키 D 루피 Vol.2</span><b class="pr">26,000원</b></li><li><img src="fig/4573102718891.jpg" alt="" loading="lazy"><span>원피스 THEORAMA SOUL 롤로노아 조로</span><b class="pr">26,000원</b></li><li><img src="fig/4573102713162.jpg" alt="" loading="lazy"><span>나루토 VIBRATION STARS 데이다라</span><b class="pr">26,000원</b></li><li><img src="fig/4573102713179.jpg" alt="" loading="lazy"><span>나루토 VIBRATION STARS 우치하 사스케</span><b class="pr">26,000원</b></li><li><img src="fig/4573102719126.jpg" alt="" loading="lazy"><span>나루토 질풍전 GRANDISTA 우치하 이타치 Ⅱ</span><b class="pr">26,000원</b></li><li><img src="fig/4573102716798.jpg" alt="" loading="lazy"><span>나루토 질풍전 GRANDISTA 하타케 카카시 Ⅱ</span><b class="pr">26,000원</b></li><li><img src="fig/4573102718556.jpg" alt="" loading="lazy"><span>나루토 질풍전 인계조형열전 우즈마키 나루토</span><b class="pr">26,000원</b></li><li><img src="fig/4983164298697.jpg" alt="" loading="lazy"><span>비스크돌은 사랑을 한다 GLITTER & GLAMOURS 키타가와 마린 할로윈 바니</span><b class="pr">26,000원</b></li><li><img src="fig/4573102744050.jpg" alt="" loading="lazy"><span>Re:제로 GLITTER & GLAMOURS 렘 트레이닝복 메이드</span><b class="pr">26,000원</b></li><li><img src="fig/4983164300109.jpg" alt="" loading="lazy"><span>하츠네 미쿠 EVOLVE Clearluxe 해파리</span><b class="pr">26,000원</b></li><li><img src="fig/4573102744432.jpg" alt="" loading="lazy"><span>주술회전 King of Artist 고죠 사토루</span><b class="pr">26,000원</b></li><li><img src="fig/4573102744449.jpg" alt="" loading="lazy"><span>주술회전 King of Artist 게토 스구루</span><b class="pr">26,000원</b></li><li><img src="fig/4573102743534.jpg" alt="" loading="lazy"><span>블리치 GRANDISTA 아이젠 소스케</span><b class="pr">26,000원</b></li><li><img src="fig/4573102719614.jpg" alt="" loading="lazy"><span>블리치 MAXIMATIC 자라키 켄파치</span><b class="pr">26,000원</b></li><li><img src="fig/4573102718518.jpg" alt="" loading="lazy"><span>블리치 MAXIMATIC 히츠가야 토시로</span><b class="pr">26,000원</b></li></ul>
+<h2>피규어 B</h2>
+<ul class="figs"><li><img src="fig/4573628560929.jpg" alt="" loading="lazy"><span>Re:제로 YUMEMIRIZE 렘 자이언트 판다</span><b class="pr">39,000원</b></li><li><img src="fig/4573628565283.jpg" alt="" loading="lazy"><span>하츠네 미쿠 FIGURIZMα 세일러</span><b class="pr">39,000원</b></li><li><img src="fig/4571623513773.jpg" alt="" loading="lazy"><span>하츠네 미쿠 뮤츄트 레이싱 미쿠 2025</span><b class="pr">35,000원</b></li><li><img src="fig/4571623512554.jpg" alt="" loading="lazy"><span>하츠네 미쿠 누들 스토퍼 BLOOMING</span><b class="pr">33,000원</b></li><li><img src="fig/4571623515104.jpg" alt="" loading="lazy"><span>하츠네 미쿠 누들 스토퍼 빌런</span></li><li><img src="fig/4571623513766.jpg" alt="" loading="lazy"><span>하츠네 미쿠 누들 스토퍼 도라지꽃</span><b class="pr">31,000원</b></li><li><img src="fig/4571623515098.jpg" alt="" loading="lazy"><span>주술회전 Trio-Try-iT 옷코츠 유타</span></li><li><img src="fig/4573628567706.jpg" alt="" loading="lazy"><span>귀멸의 칼날 Xross Link 카마도 네즈코</span><b class="pr">39,000원</b></li><li><img src="fig/4573628565146.jpg" alt="" loading="lazy"><span>주술회전 Luminasta 이누마키 토게</span><b class="pr">39,000원</b></li><li><img src="fig/4582733468471.jpg" alt="" loading="lazy"><span>주술회전 FIGURIZMα 후시구로 메구미</span><b class="pr">39,000원</b></li><li><img src="fig/4571623512974.jpg" alt="" loading="lazy"><span>하츠네 미쿠 뮤츄트 페인트 걸</span><b class="pr">35,000원</b></li><li><img src="fig/4573628567690.jpg" alt="" loading="lazy"><span>귀멸의 칼날 Xross Link 카마도 탄지로</span><b class="pr">39,000원</b></li><li><img src="fig/4573628562473.jpg" alt="" loading="lazy"><span>귀멸의 칼날 Luminasta 카마도 탄지로 히노카미 카구라</span><b class="pr">39,000원</b></li><li><img src="fig/4573628570218.jpg" alt="" loading="lazy"><span>귀멸의 칼날 네즈코 혈귀</span><b class="pr">39,000원</b></li><li><img src="fig/4573628563630.jpg" alt="" loading="lazy"><span>귀멸의 칼날 Luminasta 코쵸우 시노부</span><b class="pr">39,000원</b></li></ul>
+<div class="foot">결제는 메이커앤하비 부스에서</div>
+</body></html>
