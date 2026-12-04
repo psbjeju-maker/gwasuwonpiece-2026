@@ -14,7 +14,7 @@ var CARDS = ['말랑말랑젤리', '볼빵빵개굴', '해골딸깍이', '몽둥
 var GRADE = (function (g) { var m = { C: 'common', R: 'rare', P: 'plat', L: 'legend' }; return g.split('').map(function (c) { return m[c]; }); })('CCCCCRRCCRRCRLPPPRRLCCCCCCCCRRRRRPPPPPLL');
 var NCARD = CARDS.length;
 var RARE = function (i) { return GRADE[i] || 'common'; };
-var TIERS = [{ n: 6, id: 'snack', name: '간식' }, { n: 12, id: 'mini', name: '미니굿즈' }, { n: 25, id: 'figure', name: '피규어' }, { n: 40, id: 'scale', name: '스페셜 피규어' }];
+var TIERS = [{ n: 5, id: 'snack', name: '간식' }, { n: 10, id: 'mini', name: '미니굿즈' }, { n: 21, id: 'figure', name: '피규어 A' }, { n: 31, id: 'figB', name: '피규어 B' }, { n: 40, id: 'scale', name: '스페셜 피규어' }];
 /* 행사 당일(index.html, CARD_FROM_AGENT=true)은 카드 i = 요원 i+1번의 등록 사진·이름. 사진이 없거나 연습 페이지면 우리 카드 그림 */
 function _cardAgent(i) { return window.CARD_FROM_AGENT && typeof ROSTER === 'object' && ROSTER && ROSTER[i + 1]; }
 function cardImg(i) { var a = _cardAgent(i); return a && a.photo ? a.photo : 'cards/c' + i + '.webp'; }
@@ -96,3 +96,4 @@ var SFX = {
   bad: function () { play('bad', { vol: 0.6 }); },
 };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+var TRADE = [['common', '일반', 5], ['rare', '레어', 10], ['plat', '플래티넘', 20], ['legend', '전설', 30]];
