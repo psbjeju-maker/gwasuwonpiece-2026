@@ -2,88 +2,206 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>요원 찾기 · 부스</title>
+<title>요원 찾기 · 운영</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#eef2fb;color:#14203d;font-family:Pretendard,sans-serif}
-.wrap{max-width:480px;margin:0 auto;padding:16px}
-h1{font-size:22px;font-weight:900}
-input{width:100%;font:inherit;font-size:22px;padding:12px;border-radius:12px;border:2px solid #c9d3ea;text-transform:uppercase;letter-spacing:.15em;text-align:center}
-.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-size:18px;font-weight:900;color:#fff;background:#16244a;margin-top:10px}
-.red{background:#c8202f}.gold{background:#e9b44c;color:#14203d}.gray{background:#8a94ad}
-.row{display:flex;gap:8px}.row .btn{flex:1}
-.card{background:#fff;border-radius:16px;padding:14px;margin-top:12px}
-.big{font-size:26px;font-weight:900}
-.msg{margin-top:10px;font-weight:800;min-height:22px}
-.ok{color:#1f8a4c}.no{color:#c8202f}
-.stat{font-size:14px;font-weight:700;line-height:1.7}
-#confirm{display:none;margin-top:10px;background:#fff4d6;border-radius:12px;padding:12px;font-weight:800}
+/* 12-04 운영 화면: QR 하나 찍으면 손님이든 요원이든 알아서 열림. 스태프 = 운영자 */
+:root{--bg:#FBF6EC;--ink:#14231b;--green:#0F4A2E;--red:#C8102E;--gold:#E9B44C;--line:#e2d9c6;--mute:#6b7a70}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font-family:Pretendard,system-ui,sans-serif;font-size:16px;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;gap:10px}
+header b{flex:1;font-size:18px;font-weight:900}
+header button{border:1px solid rgba(255,255,255,.5);background:none;color:#fff;font:inherit;font-weight:800;font-size:14px;padding:7px 12px}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.scan{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:200px;border:0;background:var(--green);color:#fff;font:inherit;cursor:pointer}
+.scan b{font-size:34px;font-weight:900}.scan span{font-size:15px;opacity:.85}
+.scan.sm{min-height:64px;flex-direction:row;gap:10px}.scan.sm b{font-size:20px}
+.alt{display:flex;gap:8px;margin-top:10px}
+.alt input{flex:1;font:inherit;font-size:20px;padding:11px;border:2px solid var(--line);background:#fff;text-align:center;letter-spacing:.12em;text-transform:uppercase}
+.alt button,.gbtn{border:0;background:var(--ink);color:#fff;font:inherit;font-weight:800;font-size:16px;padding:0 16px;min-height:50px}
+.card{background:#fff;border:1px solid var(--line);padding:16px;margin-top:14px}
+.who{display:flex;align-items:center;gap:12px}
+.who .nm{font-size:26px;font-weight:900;line-height:1.15}
+.who .sub{color:var(--mute);font-size:14px;font-weight:700}
+.kinds{margin-left:auto;text-align:right}.kinds b{font-size:30px;font-weight:900;color:var(--green)}.kinds span{display:block;font-size:12px;color:var(--mute)}
+.gift{margin-top:14px;background:#fff4d6;border:2px solid var(--gold);padding:14px}
+.gift .t{font-size:14px;font-weight:800;color:#8a6410}
+.gift .p{font-size:24px;font-weight:900;margin:2px 0 6px}
+.gift .say{font-size:15px;font-weight:700;margin-bottom:10px}
+h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.k{border:0;min-height:64px;font:inherit;font-weight:900;font-size:16px;line-height:1.25;color:#fff;background:var(--green);padding:8px}
+.k small{display:block;font-size:13px;font-weight:700;opacity:.85}
+.k.box{background:#2b5a43}.k.red,.gbtn.red{background:var(--red)}.k.gray{background:#8a94ad}
+.k.arm,.gbtn.arm{background:var(--gold)!important;color:var(--ink)}
+.k:disabled{background:#d6cfbf;color:#fff}
+.wide{grid-column:1/-1}
+.next{margin-top:16px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:9;padding:16px;font-weight:900;font-size:17px;text-align:center;color:#fff;background:var(--green);box-shadow:0 6px 24px rgba(0,0,0,.2)}
+.toast.bad{background:var(--red)}.toast[hidden]{display:none}
+.ag{display:flex;gap:14px;align-items:center}
+.ag img{width:84px;height:84px;object-fit:cover;background:#eee;flex:none}
+.pill{display:inline-block;font-size:13px;font-weight:900;padding:3px 10px;color:#fff;background:var(--green)}.pill.off{background:#8a94ad}
+.f{display:grid;gap:8px;margin-top:12px}
+.f input[type=text]{font:inherit;font-size:18px;padding:11px;border:2px solid var(--line)}
+.f label{display:flex;align-items:center;justify-content:center;min-height:50px;border:2px dashed var(--line);font-weight:800;color:var(--mute)}
+.f label input{display:none}
+.prev{width:100%;max-height:220px;object-fit:contain;background:#f4efe4}
+.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1}
+.myq{text-align:center;margin-top:12px}.myq img{width:200px;image-rendering:pixelated}.myq p{font-size:14px;font-weight:700;color:var(--mute)}
+.stat{font-size:15px;line-height:1.8}
+.stat b{font-variant-numeric:tabular-nums}
+.big{font-size:34px;font-weight:900;color:var(--green)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:10px}
+.it{border:1px solid var(--line);background:#fff;font:inherit;padding:6px;text-align:left;font-size:13px;font-weight:700;line-height:1.3}
+.it img{width:100%;aspect-ratio:1;object-fit:cover;background:#eee;display:block;margin-bottom:4px}
+.it.off{opacity:.45}.it .q{width:100%;aspect-ratio:1;display:grid;place-items:center;background:#f4efe4;color:#b7ab92;font-size:22px;margin-bottom:4px}
+[hidden]{display:none!important}
 </style>
-<style>.boxes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.boxes .btn{width:100%;min-width:0;margin:0}</style>
 </head>
 <body>
+<header><b>요원 찾기 · 운영</b><button id="hStat" hidden>현황</button></header>
 <div class="wrap">
-  <h1>요원 찾기 · 부스</h1>
-  <div id="pinBox" class="card"><b>스태프 PIN</b><input id="pin" type="password" inputmode="numeric" style="letter-spacing:.3em"><button class="btn" id="pinGo">확인</button></div>
+  <div id="pinBox" class="card"><b style="font-size:18px">운영 PIN</b><div class="alt"><input id="pin" type="password" inputmode="numeric" autocomplete="off"><button id="pinGo">시작</button></div><p id="pinMsg" style="margin-top:8px;color:var(--red);font-weight:800"></p></div>
 
-  <div id="main" hidden>
+  <div id="home" hidden>
+    <button class="scan" id="scanBig"><b>QR 찍기</b><span>손님 폰 QR · 요원 명찰 QR</span></button>
+    <div class="alt"><input id="code" maxlength="4" placeholder="손님 번호 / 요원 1~20" autocomplete="off"><button id="codeGo">열기</button></div>
+  </div>
+
+  <div id="cust" hidden>
     <div class="card">
-      <b>손님 번호 4자리</b>
-      <input id="short" maxlength="4" autocomplete="off">
-      <button class="btn gray" id="look">불러오기</button>
-      <div id="who" class="stat" style="margin-top:8px"></div>
+      <div class="who"><div><div class="nm" id="cNick"></div><div class="sub" id="cSub"></div></div><div class="kinds"><b id="cKinds"></b><span>도감</span></div></div>
+      <div id="cGift" class="gift" hidden></div>
+      <h3>결제</h3>
+      <div class="grid" id="cPay"></div>
+      <h3>도감 상자 (1장 1,000원)</h3>
+      <div class="grid" id="cBox"></div>
     </div>
+    <button class="scan sm next" id="next1"><b>다음 QR 찍기</b></button>
+  </div>
+
+  <div id="agent" hidden>
     <div class="card">
-      <div class="row"><button class="btn" data-k="pass">하루 패스 10,000원</button><button class="btn red" data-k="figpass">피규어 구매 → 패스 무료</button></div>
-      <b style="display:block;margin:10px 0 4px">도감 상자 (1개 1,000원)</b><div class="boxes"><button class="btn" data-k="p1">1개 1,000</button><button class="btn" data-k="p5">5개 5,000</button><button class="btn" data-k="p10">10개 10,000</button><button class="btn" data-k="p30">30개 30,000</button></div>
-      <button class="btn gray" data-k="free">요원(코스어) 무료 패스</button>
-      <button class="btn gold" id="claim">선물 주기</button>
-      <div id="confirm"></div>
-      <div class="msg" id="msg"></div>
+      <div class="ag"><img id="aPh" alt=""><div><div class="nm" style="font-size:24px;font-weight:900" id="aNo"></div><div id="aSt"></div></div></div>
+      <div class="f" id="aForm">
+        <input type="text" id="aName" maxlength="30" placeholder="캐릭터 이름 (예: 리바이)">
+        <label><input type="file" id="aFile" accept="image/*" capture="environment">사진 찍기</label>
+        <img id="aPrev" class="prev" alt="" hidden>
+        <button class="k red" id="aSave">등록</button>
+      </div>
+      <div id="aOn" hidden>
+        <div class="row"><button class="k" id="aTog"></button><button class="k gray" id="aEdit">이름·사진 바꾸기</button></div>
+        <div class="myq"><img id="aQr" alt=""><p>요원 본인 폰으로 찍으면 활동·휴식을 직접 바꿀 수 있어요</p></div>
+        <button class="k gray wide" id="aDel" style="width:100%;margin-top:10px">등록 해제</button>
+      </div>
     </div>
-    <div class="card"><b>오늘 현황</b> <button id="st" style="float:right;border:0;background:none;font-weight:800;color:#16244a">새로고침</button><div class="stat" id="stat"></div></div>
+    <button class="scan sm next" id="next2"><b>다음 QR 찍기</b></button>
+  </div>
+
+  <div id="stats" hidden>
+    <div class="card"><div class="big" id="sWon"></div><div class="stat" id="sTxt"></div></div>
+    <div class="card"><b>요원 20명</b> <span style="color:var(--mute);font-size:14px">누르면 등록·수정</span><div class="list" id="sList"></div></div>
+    <button class="scan sm next" id="next3"><b>QR 찍기로 돌아가기</b></button>
   </div>
 </div>
-<script src="common.js?v=1220"></script>
-<script>
-var $=function(i){return document.getElementById(i)}, KEY='agent_staff_pin', PIN='';
-try{PIN=sessionStorage.getItem(KEY)||''}catch(e){}
-function msg(t,ok){var m=$('msg');m.textContent=t;m.className='msg '+(ok?'ok':'no');}
-function short(){return $('short').value.trim().toUpperCase();}
-function who(v){ $('who').innerHTML='<span class="big">'+esc(v.nick)+'</span> · 도감 <b>'+v.kinds+'/40</b>'+(v.claimed&&v.claimed.length?' · 받은 선물 '+v.claimed.length+'개':'')+(v.tier?' · <b style="color:#c8202f">'+esc(v.tier.name)+' 가능</b>':'')+
-  (v.game&&!v.game.done?'<br>게임 중: '+v.game.found.length+'/'+v.game.need+'명 찾음':'')+(v.figureLeft!=null?'<br>오늘 피규어A 남음 '+v.figureLeft+'개 · B '+v.figBLeft+'개':''); }
+<div class="toast" id="toast" hidden></div>
+<script src="../../mqscan.js?v=1120b"></script>
+<script src="../../qr.js"></script>
+<script src="common.js?v=1221"></script>
+<script>{
+const $=i=>document.getElementById(i), KEY='agent_op_pin';
+let PIN='', CUR=null, AG=null, PHOTO='';
+try{PIN=localStorage.getItem(KEY)||sessionStorage.getItem('agent_staff_pin')||''}catch(e){}
+const PAY=[['pass','게임패스',10000],['passcos','패스+코스프레',13000],['setA','피규어 A 세트',33000],['setB','피규어 B 세트',44000]];
+const BOX=[['p1',1],['p5',5],['p10',10],['p30',30]];
+function toast(t,bad){const m=$('toast');m.textContent=t;m.className='toast'+(bad?' bad':'');m.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>m.hidden=true,bad?3500:2600);}
+function view(id){['home','cust','agent','stats'].forEach(k=>$(k).hidden=k!==id);window.scrollTo(0,0);}
 function tid(){return 'T'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
-function login(){ api('agentStats',{pin:PIN}).then(function(s){ try{sessionStorage.setItem(KEY,PIN)}catch(e){} $('pinBox').hidden=true; $('main').hidden=false; stat(s); })
-  .catch(function(e){ $('pinBox').hidden=false; $('main').hidden=true; if(PIN) alertBox(e.message); }); }
-function alertBox(t){ $('pinBox').querySelector('b').textContent='스태프 PIN · '+t; }
-function stat(s){ var p=s.prizes||{}, sl=s.sales||{};
-  $('stat').innerHTML='매출 '+(s.won||0).toLocaleString()+'원 · 패스 '+(sl.pass||0)+' · 피규어패스 '+(sl.figpass||0)+' · 요원 '+(sl.free||0)+
-  '<br>상자 1개 '+(sl.p1||0)+' · 5개 '+(sl.p5||0)+' · 10개 '+(sl.p10||0)+' · 30개 '+(sl.p30||0)+
-  '<br>간식 '+(p.snack||0)+' · 미니굿즈 '+(p.mini||0)+' · 피규어A '+(p.figure||0)+' (남음 '+s.figureLeft+') · 피규어B '+(p.figB||0)+' (남음 '+s.figBLeft+')'+
-  '<br>스페셜 피규어 남음 '+s.scaleLeft; }
-$('pinGo').onclick=function(){ PIN=$('pin').value.trim(); login(); };
-$('look').onclick=function(){ if(short().length!==4)return msg('번호 4자리'); api('agentPeek',{pin:PIN,short:short()}).then(function(v){who(v);msg('');}).catch(function(e){msg(e.message);}); };
-document.querySelectorAll('[data-k]').forEach(function(b){ b.onclick=function(){
-  if(short().length!==4)return msg('번호 4자리');
-  var k=b.dataset.k; b.disabled=true;
-  api('agentBuy',{pin:PIN,short:short(),kind:k,tid:tid()}).then(function(v){ who(v); msg(/^p\d/.test(k)?'도감 상자 '+k.slice(1)+'개 지급! 손님 폰에서 열기':'패스 시작! 요원 10명 찾기',true); $('st').click(); })
-    .catch(function(e){msg(e.message);}).then(function(){b.disabled=false;}); }; });
-function nextT(k){var n=null;TIERS.forEach(function(x){if(!n&&x.n>k)n=x;});return n?(n.n-k)+'종 더 → '+n.name:'';}
-$('claim').onclick=function(){
-  if(short().length!==4)return msg('번호 4자리');
-  api('agentPeek',{pin:PIN,short:short()}).then(function(v){ who(v);
-    if(!v.tier) return msg('받을 선물이 없어요 (5·10·21·31·40종)');
-    var c=$('confirm'); c.style.display='block';
-    c.innerHTML=esc(v.nick)+' · '+v.kinds+'종 → <b>'+esc(v.tier.name)+'</b>'+(nextT(v.kinds)?'<br>더 모으면 '+nextT(v.kinds)+'. 지금 받으면 카드 '+v.tier.n+'종이 빠져요.':'<br>받으면 카드 '+v.tier.n+'종이 빠져요.')+'<div class="row"><button class="btn red" id="cy">줌</button><button class="btn gray" id="cn">취소</button></div>';
-    $('cn').onclick=function(){c.style.display='none';};
-    $('cy').onclick=function(){ this.disabled=true; api('agentClaim',{pin:PIN,short:short()}).then(function(r){ c.style.display='none'; who(r); msg('지급 완료: '+r.given.name+(r.given.note?' ('+r.given.note+')':''),true); $('st').click(); }).catch(function(e){msg(e.message);}); };
-  }).catch(function(e){msg(e.message);});
-};
-$('st').onclick=function(){ api('agentStats',{pin:PIN}).then(stat).catch(function(){}); };
-if(PIN) login();
-</script>
+const won=n=>n.toLocaleString()+'원';
+/* 한 번 누르면 노랗게, 3초 안에 한 번 더 누르면 실행 */
+function arm(b,label,go){ if(b.dataset.arm){delete b.dataset.arm;b.classList.remove('arm');go();return;}
+  document.querySelectorAll('.arm').forEach(x=>{x.classList.remove('arm');delete x.dataset.arm;if(x._t)x.innerHTML=x._t;});
+  b._t=b.innerHTML;b.dataset.arm=1;b.classList.add('arm');b.innerHTML=label+'<small>한 번 더 누르면 확정</small>';
+  clearTimeout(b._x);b._x=setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.classList.remove('arm');b.innerHTML=b._t;}},3000); }
+function nextT(k){let n=null;TIERS.forEach(x=>{if(!n&&x.n>k)n=x;});return n;}
+
+/* ---------- PIN ---------- */
+function login(){ api('agentStats',{pin:PIN}).then(()=>{try{localStorage.setItem(KEY,PIN)}catch(e){} $('pinBox').hidden=true;$('hStat').hidden=false;view('home');
+    const q=new URLSearchParams(location.search).get('c'); if(q)openCust(q); })
+  .catch(e=>{$('pinBox').hidden=false;$('pinMsg').textContent=PIN?e.message:'';}); }
+$('pinGo').onclick=()=>{PIN=$('pin').value.trim();login();};
+
+/* ---------- QR ---------- */
+function parse(t){ t=t||''; let m=/AGENT-C:([A-Z0-9]{4})/i.exec(t); if(m)return 'C'+m[1].toUpperCase();
+  m=/[?&]a=([A-Za-z0-9]+)/.exec(t); if(m)return 'A'+m[1]; return ''; }
+function scan(){ if(!window.MQScan)return toast('카메라를 쓸 수 없어요. 번호로 열어 주세요',true);
+  MQScan.open({hint:'손님 QR 또는 요원 명찰',parse:parse,badHint:'손님 앱 QR이나 요원 명찰을 찍어 주세요',onToken:tok=>{tok[0]==='C'?openCust(tok.slice(1)):openAgent({code:tok.slice(1)});},onManual:()=>{view('home');$('code').focus();}}); }
+['scanBig','next1','next2','next3'].forEach(id=>$(id).onclick=scan);
+$('codeGo').onclick=()=>{const v=$('code').value.trim().toUpperCase();$('code').value='';
+  if(/^\d{1,2}$/.test(v)&&+v>=1&&+v<=20)return openAgent({no:+v});
+  if(/^[A-Z0-9]{4}$/.test(v))return openCust(v); toast('손님 번호 4자리나 요원 번호 1~20',true); };
+
+/* ---------- 손님 ---------- */
+function openCust(short){ api('agentPeek',{pin:PIN,short:short}).then(v=>{CUR=short;drawCust(v);view('cust');}).catch(e=>toast(e.message,true)); }
+function drawCust(v){
+  $('cNick').textContent=v.nick; $('cKinds').textContent=v.kinds+'/40';
+  const playing=v.game&&!v.game.done;
+  $('cSub').textContent=CUR+' · '+(playing?'요원 찾는 중 '+v.game.found.length+'/'+v.game.need:'게임 대기')+(v.extra?' · 겹친 카드 '+v.extra+'장':'');
+  const g=$('cGift');
+  if(v.tier){ const n=nextT(v.kinds); g.hidden=false;
+    g.innerHTML='<div class="t">지금 줄 수 있는 선물</div><div class="p">'+esc(v.tier.name)+'</div>'+
+      (n?'<div class="say">멘트: "'+(n.n-v.kinds)+'종만 더 모으면 '+esc(n.name)+'! 더 도전하시겠어요?"</div>':'')+
+      '<button class="gbtn red" id="give" style="width:100%">'+esc(v.tier.name)+' 주기</button>';
+    $('give').onclick=function(){arm(this,esc(v.tier.name)+' 주기',()=>give());};
+  } else g.hidden=true;
+  $('cPay').innerHTML=PAY.map(p=>'<button class="k" data-k="'+p[0]+'"'+(playing?' disabled':'')+'>'+p[1]+'<small>'+won(p[2])+'</small></button>').join('')+
+    '<button class="k gray wide" data-k="free"'+(playing?' disabled':'')+'>요원(코스어) 무료 패스</button>';
+  $('cBox').innerHTML=BOX.map(b=>'<button class="k box" data-k="'+b[0]+'">'+b[1]+'장<small>'+won(b[1]*1000)+'</small></button>').join('');
+  document.querySelectorAll('#cPay [data-k],#cBox [data-k]').forEach(b=>b.onclick=function(){const k=this.dataset.k;arm(this,this.firstChild.textContent,()=>buy(k));});
+}
+function buy(k){ api('agentBuy',{pin:PIN,short:CUR,kind:k,tid:tid()}).then(v=>{drawCust(v);
+    toast(/^p\d/.test(k)?'상자 '+k.slice(1)+'장 지급 · 손님 폰에서 열어요':'결제 완료 · 손님 폰에서 요원 찾기 시작');})
+  .catch(e=>toast(e.message,true)); }
+function give(){ api('agentClaim',{pin:PIN,short:CUR}).then(r=>{drawCust(r);toast(r.given.name+' 지급 완료'+(r.given.note?' · '+r.given.note:''));}).catch(e=>toast(e.message,true)); }
+
+/* ---------- 요원 ---------- */
+function openAgent(q){ api('agentTag',Object.assign({pin:PIN},q)).then(a=>{AG=a;drawAgent();view('agent');}).catch(e=>toast(e.message,true)); }
+function drawAgent(edit){ const a=AG, on=!!a.name;
+  $('aNo').textContent=a.no+'번 요원'+(on?' · '+a.name:'');
+  $('aPh').src=a.photo||''; $('aPh').style.visibility=a.photo?'visible':'hidden';
+  $('aSt').innerHTML=on?'<span class="pill'+(a.active?'':' off')+'">'+(a.active?'활동 중':'휴식 중')+'</span>':'<span class="pill off">미등록</span>';
+  $('aForm').hidden=on&&!edit; $('aOn').hidden=!on||!!edit;
+  $('aName').value=edit?a.name:''; PHOTO=''; $('aPrev').hidden=true; $('aSave').textContent=edit?'저장':'등록';
+  if(on){ $('aTog').textContent=a.active?'휴식으로':'활동으로';
+    const u=location.href.replace(/staff\.html.*$/,'me.html')+'?no='+a.no+'&t='+a.token;
+    try{const q=qrcode(0,'M');q.addData(u);q.make();$('aQr').src=q.createDataURL(6,2);}catch(e){} }
+}
+$('aFile').onchange=function(){ const f=this.files&&this.files[0]; if(!f)return; const img=new Image();
+  img.onload=()=>{const s=Math.min(1,480/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);let q=.8;PHOTO=c.toDataURL('image/jpeg',q);while(PHOTO.length>200000&&q>.3){q-=.1;PHOTO=c.toDataURL('image/jpeg',q);}
+    $('aPrev').src=PHOTO;$('aPrev').hidden=false;URL.revokeObjectURL(img.src);};
+  img.src=URL.createObjectURL(f); };
+$('aSave').onclick=()=>{ const name=$('aName').value.trim(); if(!name)return toast('캐릭터 이름을 적어 주세요',true);
+  api('agentReg',{pin:PIN,no:AG.no,name:name,photo:PHOTO}).then(()=>openAgent({no:AG.no})).then(()=>toast(AG.no+'번 요원 등록 완료')).catch(e=>toast(e.message,true)); };
+$('aEdit').onclick=()=>drawAgent(true);
+$('aTog').onclick=()=>{ api('agentSelf',{no:AG.no,t:AG.token,active:!AG.active}).then(r=>{AG.active=r.active;drawAgent();toast(r.active?'활동 중으로 바꿨어요':'휴식 중으로 바꿨어요');}).catch(e=>toast(e.message,true)); };
+$('aDel').onclick=function(){arm(this,'등록 해제',()=>api('agentUnreg',{pin:PIN,no:AG.no}).then(()=>openAgent({no:AG.no})).then(()=>toast('해제했어요')).catch(e=>toast(e.message,true)));};
+
+/* ---------- 현황 ---------- */
+$('hStat').onclick=()=>{ Promise.all([api('agentStats',{pin:PIN}),api('agentRoster',{})]).then(([s,r])=>{
+  const sl=s.sales||{},p=s.prizes||{}; $('sWon').textContent='오늘 '+won(s.won||0);
+  const nm={pass:'게임패스',passcos:'패스+코스',setA:'A세트',setB:'B세트',free:'요원 무료',p1:'상자1',p5:'상자5',p10:'상자10',p30:'상자30'};
+  $('sTxt').innerHTML='판매 · '+Object.keys(nm).filter(k=>sl[k]).map(k=>nm[k]+' <b>'+sl[k]+'</b>').join(' · ')+
+    '<br>선물 · 간식 <b>'+(p.snack||0)+'</b> · 미니굿즈 <b>'+(p.mini||0)+'</b> · 피규어A <b>'+(p.figure||0)+'</b> (남음 '+s.figureLeft+') · 피규어B <b>'+(p.figB||0)+'</b> (남음 '+s.figBLeft+') · 스페셜 <b>'+(p.scale||0)+'</b>';
+  const by={};r.agents.forEach(a=>by[a.no]=a);
+  $('sList').innerHTML=Array.from({length:20},(_,i)=>{const a=by[i+1];return '<button class="it'+(a&&a.active?'':' off')+'" data-no="'+(i+1)+'">'+(a&&a.photo?'<img src="'+a.photo+'" alt="">':'<div class="q">'+(i+1)+'</div>')+(i+1)+'. '+(a?esc(a.name):'비어 있음')+'</button>';}).join('');
+  document.querySelectorAll('#sList [data-no]').forEach(b=>b.onclick=()=>openAgent({no:+b.dataset.no}));
+  view('stats'); }).catch(e=>toast(e.message,true)); };
+
+if(PIN)login();
+}</script>
 </body>
 </html>

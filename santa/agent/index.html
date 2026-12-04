@@ -30,6 +30,9 @@ input:focus{outline:none;border-color:var(--red)}
 .me{display:flex;border:2px solid var(--navy);margin-top:16px;background:var(--navy);color:#fff;justify-content:space-between;align-items:center;padding:12px 15px}
 .me b{font-size:32px;font-weight:900;letter-spacing:.08em;color:var(--gold);font-variant-numeric:tabular-nums}
 .me span{font-size:13px;color:#cfe3d7;font-weight:700}
+.myq{border:0;background:#fff;padding:4px;width:72px;height:72px;flex:none;cursor:pointer}.myq img{width:100%;height:100%;display:block;image-rendering:pixelated}
+#qrBig{position:fixed;inset:0;z-index:20;background:#FBF6EC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+#qrBig[hidden]{display:none}#qrBig img{width:min(80vw,360px);image-rendering:pixelated}#qrBig b{font-size:34px;letter-spacing:.1em;color:#0F4A2E}#qrBig p{font-weight:800;color:#0F4A2E;margin:0}
 .prog{margin-top:14px}
 .bar{height:12px;background:#E6DFCF;overflow:hidden;position:relative}
 .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--red);transition:width .5s}
@@ -149,7 +152,7 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
   </div>
 
   <div id="main" hidden>
-    <div class="me"><div><span>내 번호 (부스에 보여주세요)</span><br><b id="short">----</b></div><div style="text-align:right"><span id="nickT"></span><br><b id="kinds" style="font-size:24px;letter-spacing:0">0/40</b></div></div>
+    <div class="me"><button id="qrBtn" class="myq" aria-label="내 QR 크게"><img id="qrS" alt=""></button><div style="flex:1;padding-left:12px"><span>부스에서 QR을 보여주세요</span><br><b id="short">----</b></div><div style="text-align:right"><span id="nickT"></span><br><b id="kinds" style="font-size:24px;letter-spacing:0">0/40</b></div></div>
     <div class="prog"><div class="bar"><i id="barI"></i></div>
       <div class="steps"><span>5종 간식</span><span>10종 미니굿즈</span><span>21종 피규어A</span><span>31종 피규어B</span><span>40종 스페셜</span></div></div>
     <div class="pity" id="pity" hidden><div class="pbar"><i id="pityI"></i></div><span id="pityT"></span></div>
@@ -170,8 +173,10 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
   <div class="chk"></div>
 </div>
 
+<div id="qrBig" hidden><p>직원에게 보여주세요</p><img id="qrL" alt=""><b id="qrN"></b><p style="opacity:.6">화면을 누르면 닫혀요</p></div>
 <div id="reveal"><div id="fx"></div><div id="rvDots"></div><button id="rvAll">전부 열기</button><div id="rvGridT"></div><div id="rvGrid"></div><div id="rvMs"></div><div id="rvStage"></div></div>
 
+<script src="../../qr.js"></script>
 <script src="common.js?v=1220"></script>
 <script>
 var K='agent_me_v1', S={};
@@ -183,8 +188,12 @@ var ROSTER={}, V=null, total=-1;
 function msg(t){var m=$('msg');m.textContent=t||'';m.classList.toggle('show',!!t);}
 function sum(c){var n=0;for(var k in c)n+=c[k];return n;}
 
+var QRF='';
+function myQr(code){ if(QRF===code)return; QRF=code; try{var q=qrcode(0,'M');q.addData('AGENT-C:'+code);q.make();var u=q.createDataURL(8,2);$('qrS').src=u;$('qrL').src=u;$('qrN').textContent=code;}catch(e){} }
+$('qrBtn').onclick=function(){ $('qrBig').hidden=false; };
+$('qrBig').onclick=function(){ $('qrBig').hidden=true; };
 function render(v){
-  V=v; $('short').textContent=v.short; $('nickT').textContent=v.nick; $('kinds').textContent=v.kinds+'/'+NCARD;
+  V=v; $('short').textContent=v.short; myQr(v.short); $('nickT').textContent=v.nick; $('kinds').textContent=v.kinds+'/'+NCARD;
   if(v.pity&&v.kinds<NCARD){ $('pity').hidden=false; $('pityI').style.width=(Math.min(v.dup||0,v.pity)/v.pity*100)+'%'; $('pityT').textContent='중복 '+(v.dup||0)+'/'+v.pity+' · 다 차면 새 카드 확정'; } else $('pity').hidden=true;
   /* 선물 단계(5·10·21·31·40종)를 5칸으로 똑같이 나눠 채움: 20종이면 정확히 3칸 */
   $('barI').style.width=(function(k){var P=[0,5,10,21,31,40];for(var j=1;j<6;j++)if(k<=P[j])return ((j-1)+(k-P[j-1])/(P[j]-P[j-1]))*20;return 100;})(v.kinds)+'%';
