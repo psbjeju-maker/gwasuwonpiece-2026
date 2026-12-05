@@ -163,7 +163,7 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 .ag .pw{font-size:10px;padding:2px 1px}
 .dex{grid-template-columns:repeat(8,1fr)!important;gap:4px}.dc{padding:2px}.dc .q{font-size:16px}.dc .x{font-size:9px;padding:0 3px}
 .gh{height:8px}
-.dc.g-common{border:2px solid #8a94ad}.dc.g-rare{border:2px solid #3d7fe0}.dc.g-plat{border:2px solid #b9a7ff}.dc.g-legend{border:2px solid #d99a1e}
+.dc{--fc:#8a94ad;--ft:rgba(138,148,173,.30);border:2px solid var(--fc)!important;background:var(--ft)!important}.dc::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.75) 0,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 55%,rgba(255,255,255,.4) 68%,rgba(255,255,255,0) 82%),var(--ft);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}.dc.g-rare{--fc:#3d7fe0;--ft:rgba(61,127,224,.28)}.dc.g-plat{--fc:#9b7cff;--ft:rgba(155,124,255,.30)}.dc.g-legend{--fc:#d99a1e;--ft:rgba(230,170,40,.34)}.dc.no img{filter:brightness(0) opacity(.55)}.dc.no .q{color:#fff;position:relative;z-index:1}.dc .x{z-index:2}
 h2{margin:18px 0 8px}
 .tiers{font-size:11.5px;font-weight:800;color:var(--mute);text-align:center;margin-top:6px;word-break:keep-all}
 body.in .top,body.in .sub{display:none}
@@ -222,7 +222,7 @@ body.in .top,body.in .sub{display:none}
   <div class="chk"></div>
 </div>
 
-<div id="tbar"><div class="r"><button onclick="buy('pass')">게임패스 1만</button><button onclick="buy('p5')">5회 5천</button><button onclick="buy('p10')">10회 1만</button><button onclick="buy('p30')">30회 3만</button></div><div class="r" style="margin-top:6px"><button class="g" onclick="claim()">선물 받기</button><button class="x" onclick="reroll()">요원 다시 뽑기</button><button class="x" onclick="resetAll()">처음부터</button><button class="x" onclick="location.href='../pass/?from=agent'">명찰 QR 카메라로 찍으면?</button></div><div id="tbInfo"></div></div>
+<div id="tbar"><div class="r"><button onclick="buy('p5')">5회 5천</button><button onclick="buy('p10')">10회 1만</button><button onclick="buy('p30')">30회 3만</button></div><div class="r" style="margin-top:6px"><button class="g" onclick="claim()">선물 받기</button><button class="x" onclick="reroll()">요원 다시 뽑기</button><button class="x" onclick="resetAll()">처음부터</button><button class="x" onclick="location.href='../pass/?from=agent'">명찰 QR 카메라로 찍으면?</button></div><div id="tbInfo"></div></div>
 <div id="paySh" class="paysh" hidden><h3>결제</h3><p style="font-weight:800">연습: 눌러서 산 걸로 쳐요<br>(실제로는 부스 직원에게 이 화면을 보여줘요)</p><div class="pl"><div><span>요원 찾기 게임</span><span><b>10,000원</b><button data-k="pass">사기</button></span></div><div><span>카드 뽑기 5회</span><span><b>5,000원</b><button data-k="p5">사기</button></span></div><div><span>카드 뽑기 10회</span><span><b>10,000원</b><button data-k="p10">사기</button></span></div><div><span>카드 뽑기 30회</span><span><b>30,000원</b><button data-k="p30">사기</button></span></div></div><button class="cl">닫기</button></div>
 <div id="reveal"><div id="fx"></div><div id="rvDots"></div><button id="rvAll">모두 공개</button><div id="rvGridT"></div><div id="rvGrid"></div><div id="rvMs"></div><div id="rvSrc"></div><div id="rvStage"></div></div>
 
@@ -273,7 +273,7 @@ function buy(k){if(!DB.p)return;
   if(k==='pass'){if(DB.p.game&&!DB.p.game.done)return msg('진행 중인 게임이 있어요');
     var act=DB.roster.filter(function(a){return a.active}).map(function(a){return a.no}).sort(function(){return Math.random()-.5});
     var rest=DB.roster.filter(function(a){return !a.active}).map(function(a){return a.no}).sort(function(){return Math.random()-.5});
-    var list=act.concat(rest).slice(0,20).sort(function(a,b){return a-b});
+    var list=act.concat(rest).slice(0,15).sort(function(a,b){return a-b});
     DB.p.game={list:list,found:[],need:Math.min(10,list.length),done:false};DB.spent+=10000;}
   else{var pk=PACK[k],got=[];for(var i=0;i<pk[0];i++){got.push(give());}DB.p.last=got;DB.p.src='box';DB.spent+=pk[1];}
   dbSave();msg('');refresh();tb();}
@@ -465,7 +465,7 @@ function find(code){
 function boot(){
   if(!S.pid){ $('start').hidden=false; $('main').hidden=true; return; }
   $('start').hidden=true; $('main').hidden=false; document.body.classList.add('in');
-  loadRoster().then(refresh).then(function(){
+  loadRoster().then(function(){ if(DB.p&&!DB.p.game&&!DB.p.paid){DB.p.paid=1;buy('pass');} }).then(refresh).then(function(){
     var m=location.search.match(/[?&]a=([A-Za-z0-9]+)/);
     if(m){ history.replaceState(null,'',location.pathname); find(m[1]); }
   });
