@@ -150,6 +150,10 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 #reveal.grid #rvSrc,#reveal.ms #rvSrc{display:none}
 /* 12-05b: 간단 화면 — 결제 버튼 · 재촉 띠 · 등급별 도감 */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .btn{margin-top:12px;padding:16px 6px}.two .btn.alt{background:var(--navy)}
+#mini{position:sticky;top:calc(42px + env(safe-area-inset-top,0px));z-index:6;background:var(--navy);color:#fff;margin:0 -18px;padding:8px 18px;display:flex;align-items:center;gap:10px;font-weight:900;font-size:14px;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+#mini b{color:var(--gold);font-size:20px;font-variant-numeric:tabular-nums}
+#mini .mb{flex:1;height:8px;background:#2d6a4b;position:relative;overflow:hidden}#mini .mb i{position:absolute;left:0;top:0;bottom:0;background:var(--gold)}
+#mini .nx{font-size:12.5px;white-space:nowrap}#mini .nx.hot{color:var(--gold)}
 .pay{display:block;width:100%;border:0;border-radius:0;padding:16px;font:inherit;font-size:20px;font-weight:900;background:var(--red);color:#fff;margin-top:14px}
 .urge{background:var(--gold);color:var(--navy);padding:13px 14px;margin-top:12px;font-weight:900;font-size:17px;text-align:center;animation:urg 1.2s ease-in-out infinite}
 .urge small{display:block;font-size:13px;font-weight:800;margin-top:3px}
@@ -182,6 +186,7 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
   </div>
 
   <div id="main" hidden>
+    <div id="mini"><b id="mK">0/40</b><div class="mb"><i id="mI"></i></div><span class="nx" id="mN"></span></div>
     <div class="me"><div><span id="nickT"></span><br><b id="short" style="font-size:22px">----</b></div><div style="text-align:right"><span>모은 카드</span><br><b id="kinds" style="font-size:24px;letter-spacing:0">0/40</b></div></div>
     <div class="prog"><div class="bar"><i id="barI"></i></div>
       <div class="steps"><span>5종<br>간식</span><span>10종<br>미니굿즈</span><span>21종<br>피규어A</span><span>31종<br>피규어B</span><span>40종<br>스페셜</span></div></div>
@@ -233,6 +238,9 @@ function render(v){
   $('barI').style.width=(function(k){var P=[0,5,10,21,31,40];for(var j=1;j<6;j++)if(k<=P[j])return ((j-1)+(k-P[j-1])/(P[j]-P[j-1]))*20;return 100;})(v.kinds)+'%';
   var g=$('gift');
   if(v.tier){g.hidden=false;var nx=null;TIERS.forEach(function(x){if(!nx&&x.n>v.kinds)nx=x;});g.innerHTML='🎁 지금 '+esc(v.tier.name)+' 받을 수 있어요!<small>'+(nx?'더 도전하면 '+(nx.n-v.kinds)+'종 더 → '+esc(nx.name)+' · 받으면 카드 '+v.tier.n+'종이 빠져요':'부스에서 번호를 보여주세요')+'</small>';}else g.hidden=true;
+  var nt0=null;TIERS.forEach(function(x){if(!nt0&&x.n>v.kinds)nt0=x;});
+  $('mK').textContent=v.kinds+'/'+NCARD; $('mI').style.width=$('barI').style.width;
+  $('mN').textContent=v.tier?'🎁 '+v.tier.name+' 받을 수 있어요':(nt0?nt0.name+'까지 '+(nt0.n-v.kinds)+'종':'다 모음!'); $('mN').className='nx'+(v.tier||(nt0&&nt0.n-v.kinds<=3)?' hot':'');
   var gm=v.game, playing=!!(gm&&!gm.done), ug=[];
   var nt=null;TIERS.forEach(function(x){if(!nt&&x.n>v.kinds)nt=x;});
   if(nt&&nt.n-v.kinds<=3)ug.push('🔥 '+esc(nt.name)+'까지 딱 '+(nt.n-v.kinds)+'종!');

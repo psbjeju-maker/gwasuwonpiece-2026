@@ -156,7 +156,7 @@ function drawCust(v){
     g.innerHTML='<div class="t">지금 줄 수 있는 선물</div><div class="p">'+esc(v.tier.name)+'</div>'+
       (n?'<div class="say">멘트: "'+(n.n-v.kinds)+'종만 더 모으면 '+esc(n.name)+'! 더 도전하시겠어요?"</div>':'')+
       '<button class="gbtn red" id="give" style="width:100%">'+esc(v.tier.name)+' 주기</button>';
-    $('give').onclick=function(){arm(this,esc(v.tier.name)+' 주기',()=>give());};
+    $('give').onclick=function(){arm(this,esc(v.tier.name)+' 주기 · 카드 '+v.tier.n+'종 빠짐',()=>give());};
   } else g.hidden=true;
   $('cPay').innerHTML=PAY.map(p=>'<button class="k" data-k="'+p[0]+'"'+(playing?' disabled':'')+'>'+p[1]+'<small>'+won(p[2])+'</small></button>').join('')+
     '<button class="k gray wide" data-k="free"'+(playing?' disabled':'')+'>요원(코스어) 무료 패스</button>';
