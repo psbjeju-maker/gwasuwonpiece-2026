@@ -160,7 +160,7 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 .ag .pw{font-size:10px;padding:2px 1px}
 .dex{grid-template-columns:repeat(8,1fr)!important;gap:4px}.dc{padding:2px}.dc .q{font-size:16px}.dc .x{font-size:9px;padding:0 3px}
 .gh{height:8px}
-.dex.g-common .dc{border:2px solid #8a94ad}.dex.g-rare .dc{border:2px solid #3d7fe0}.dex.g-plat .dc{border:2px solid #b9a7ff}.dex.g-legend .dc{border:2px solid #d99a1e}
+.dc.g-common{border:2px solid #8a94ad}.dc.g-rare{border:2px solid #3d7fe0}.dc.g-plat{border:2px solid #b9a7ff}.dc.g-legend{border:2px solid #d99a1e}
 h2{margin:18px 0 8px}
 .tiers{font-size:11.5px;font-weight:800;color:var(--mute);text-align:center;margin-top:6px;word-break:keep-all}
 body.in .top,body.in .sub{display:none}
@@ -263,9 +263,9 @@ function render(v){
       return '<div class="ag'+(f?' found':'')+(a.active===false?' rest':'')+'">'+(a.photo?'<img src="'+a.photo+'" alt="">':'<img alt="">')+'<p>'+no+'. '+esc(a.name)+'</p>'+(a.pw?'<div class="pw">'+esc(a.pw)+'</div>':'<div class="pw no">암호 준비 중</div>')+'</div>';}).join('');
   }
   var h='';['common','rare','plat','legend'].forEach(function(gr){var ids=[],got=0;for(var i=0;i<NCARD;i++)if(RARE(i)===gr){ids.push(i);if(v.cards[i])got++;}
-    h+='<div class="gh"></div><div class="dex g-'+gr+'">';
-    ids.forEach(function(i){var c=v.cards[i]||0;var ph=_cardAgent(i)&&_cardAgent(i).photo; h+='<div class="dc'+(c?'':' no')+'">'+(c>1?'<span class="x">+'+(c-1)+'</span>':'')+(!c&&ph?'<b class="q">?</b>':'<img src="'+cardImg(i)+'" alt="'+(c?cardName(i):'?')+'">')+'</div>';});h+='</div>';});
-  $('dex').innerHTML=h;
+    
+    ids.forEach(function(i){var c=v.cards[i]||0;var ph=_cardAgent(i)&&_cardAgent(i).photo; h+='<div class="dc g-'+gr+(c?'':' no')+'">'+(c>1?'<span class="x">+'+(c-1)+'</span>':'')+(!c&&ph?'<b class="q">?</b>':'<img src="'+cardImg(i)+'" alt="'+(c?cardName(i):'?')+'">')+'</div>';});});
+  $('dex').innerHTML='<div class="dex">'+h+'</div>';
   var ex=v.extra||0, miss={};for(var j=0;j<NCARD;j++)if(!v.cards[j])miss[RARE(j)]=1;
   if(v.kinds<NCARD&&ex>0){ $('trade').hidden=false; $('trT').textContent='남는 카드 '+ex+'장 → 교환';
     $('trG').innerHTML=TRADE.map(function(t){var off=ex<t[2]||!miss[t[0]];return '<button class="g-'+t[0]+'" data-g="'+t[0]+'"'+(off?' disabled':'')+'>'+t[1]+'<small>'+(miss[t[0]]?t[2]+'장':'다 모음')+'</small></button>';}).join(''); } else $('trade').hidden=true;
