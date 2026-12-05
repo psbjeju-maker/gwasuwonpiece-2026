@@ -150,11 +150,14 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 #reveal.grid #rvSrc,#reveal.ms #rvSrc{display:none}
 /* 12-05b: 간단 화면 — 결제 버튼 · 재촉 띠 · 등급별 도감 */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .btn{margin-top:12px;padding:16px 6px}.two .btn.alt{background:var(--navy)}
-#mini{position:sticky;top:calc(42px + env(safe-area-inset-top,0px));z-index:6;background:var(--navy);color:#fff;margin:0 -18px;padding:8px 18px;display:flex;align-items:center;gap:10px;font-weight:900;font-size:14px;box-shadow:0 3px 8px rgba(0,0,0,.18)}
-#mini b{color:var(--gold);font-size:20px;font-variant-numeric:tabular-nums}
-#mini .mb{flex:1;height:8px;background:#2d6a4b;position:relative;overflow:hidden}#mini .mb i{position:absolute;left:0;top:0;bottom:0;background:var(--gold)}
-#mini .nx{font-size:12.5px;white-space:nowrap}#mini .nx.hot{color:var(--gold)}
-.pay{display:block;width:100%;border:0;border-radius:0;padding:16px;font:inherit;font-size:20px;font-weight:900;background:var(--red);color:#fff;margin-top:14px}
+#mini{position:sticky;top:calc(42px + env(safe-area-inset-top,0px));z-index:6;background:var(--cream);margin:0 -18px;padding:10px 18px 8px;border-bottom:2px solid var(--navy)}
+#mini .mr{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+#mini b{color:var(--navy);font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
+#mini .nx{font-size:14px;font-weight:900;color:var(--mute)}#mini .nx.hot{color:var(--red)}
+#mini .steps{margin-top:4px}
+body.in .top,body.in .sub{display:none}
+.pay{position:fixed;left:0;right:0;bottom:0;z-index:8;display:block;width:100%;border:0;border-radius:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));font:inherit;font-size:20px;font-weight:900;background:var(--red);color:#fff;box-shadow:0 -3px 10px rgba(0,0,0,.15)}
+.wrap{padding-bottom:90px}
 .urge{background:var(--gold);color:var(--navy);padding:13px 14px;margin-top:12px;font-weight:900;font-size:17px;text-align:center;animation:urg 1.2s ease-in-out infinite}
 .urge small{display:block;font-size:13px;font-weight:800;margin-top:3px}
 @keyframes urg{50%{transform:scale(1.03)}}
@@ -186,10 +189,9 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
   </div>
 
   <div id="main" hidden>
-    <div id="mini"><b id="mK">0/40</b><div class="mb"><i id="mI"></i></div><span class="nx" id="mN"></span></div>
-    <div class="me"><div><span id="nickT"></span><br><b id="short" style="font-size:22px">----</b></div><div style="text-align:right"><span>모은 카드</span><br><b id="kinds" style="font-size:24px;letter-spacing:0">0/40</b></div></div>
-    <div class="prog"><div class="bar"><i id="barI"></i></div>
+    <div id="mini"><div class="mr"><b id="mK">0/40</b><span class="nx" id="mN"></span></div><div class="bar"><i id="barI"></i></div>
       <div class="steps"><span>5종<br>간식</span><span>10종<br>미니굿즈</span><span>21종<br>피규어A</span><span>31종<br>피규어B</span><span>40종<br>스페셜</span></div></div>
+    <div hidden><span id="nickT"></span><b id="short"></b><b id="kinds"></b><i id="mI"></i></div>
     <div class="pity" id="pity" hidden><div class="pbar"><i id="pityI"></i></div><span id="pityT"></span></div>
     <div id="gift" class="gift" hidden></div>
     <div id="urge" class="urge" hidden></div>
@@ -237,16 +239,16 @@ function render(v){
   /* 선물 단계(5·10·21·31·40종)를 5칸으로 똑같이 나눠 채움: 20종이면 정확히 3칸 */
   $('barI').style.width=(function(k){var P=[0,5,10,21,31,40];for(var j=1;j<6;j++)if(k<=P[j])return ((j-1)+(k-P[j-1])/(P[j]-P[j-1]))*20;return 100;})(v.kinds)+'%';
   var g=$('gift');
-  if(v.tier){g.hidden=false;var nx=null;TIERS.forEach(function(x){if(!nx&&x.n>v.kinds)nx=x;});g.innerHTML='🎁 지금 '+esc(v.tier.name)+' 받을 수 있어요!<small>'+(nx?'더 도전하면 '+(nx.n-v.kinds)+'종 더 → '+esc(nx.name)+' · 받으면 카드 '+v.tier.n+'종이 빠져요':'부스에서 번호를 보여주세요')+'</small>';}else g.hidden=true;
+  if(v.tier){g.hidden=false;var nx=null;TIERS.forEach(function(x){if(!nx&&x.n>v.kinds)nx=x;});g.innerHTML='🎁 지금 '+esc(v.tier.name)+' 받을 수 있어요!<small>'+(nx?'부스에서 받거나, 더 모아서 '+esc(nx.name)+' 도전':'부스에서 받아 가세요')+'</small>';}else g.hidden=true;
   var nt0=null;TIERS.forEach(function(x){if(!nt0&&x.n>v.kinds)nt0=x;});
-  $('mK').textContent=v.kinds+'/'+NCARD; $('mI').style.width=$('barI').style.width;
-  $('mN').textContent=v.tier?'🎁 '+v.tier.name+' 받을 수 있어요':(nt0?nt0.name+'까지 '+(nt0.n-v.kinds)+'종':'다 모음!'); $('mN').className='nx'+(v.tier||(nt0&&nt0.n-v.kinds<=3)?' hot':'');
+  $('mK').textContent='카드 '+v.kinds+'/'+NCARD;
+  $('mN').textContent=nt0?nt0.name+'까지 '+(nt0.n-v.kinds)+'종':'다 모음!'; $('mN').className='nx'+(nt0&&nt0.n-v.kinds<=3?' hot':'');
   var gm=v.game, playing=!!(gm&&!gm.done), ug=[];
   var nt=null;TIERS.forEach(function(x){if(!nt&&x.n>v.kinds)nt=x;});
   if(nt&&nt.n-v.kinds<=3)ug.push('🔥 '+esc(nt.name)+'까지 딱 '+(nt.n-v.kinds)+'종!');
   var left=playing?gm.need-gm.found.length-(gm.skip||0):0;
   if(playing&&left<=3)ug.push('🕵️ 패스 카드 '+left+'장 남았어요!');
-  $('urge').hidden=!ug.length; $('urge').innerHTML=ug.join('<br>')+(ug.length?'<small>'+(playing?'요원 더 찾거나 [카드 까기]로 바로 열기':'상자 열면 바로 채울 수 있어요')+'</small>':'');
+  if(v.tier)ug=[]; $('urge').hidden=!ug.length; $('urge').innerHTML=ug.join('<br>')+(ug.length?'<small>'+(playing?'요원 더 찾거나 [카드 까기]로 바로 열기':'상자 열면 바로 채울 수 있어요')+'</small>':'');
   $('gameBox').hidden=!playing;
   if(playing){
     $('gcount').textContent=(gm.found.length+(gm.skip||0))+'/'+gm.need; $('openBtn').textContent='카드 까기 ('+left+'장 남음)';
@@ -405,7 +407,7 @@ $('scanA').onclick=function(){
 
 function boot(){
   if(!S.pid){ $('start').hidden=false; $('main').hidden=true; return; }
-  $('start').hidden=true; $('main').hidden=false;
+  $('start').hidden=true; $('main').hidden=false; document.body.classList.add('in');
   loadRoster().then(refresh);
 }
 $('go').onclick=function(){
