@@ -222,8 +222,8 @@ body.in .top,body.in .sub{display:none}
   <div class="chk"></div>
 </div>
 
-<div id="tbar"><div class="r"><button onclick="buy('pass')">게임패스 1만</button><button onclick="buy('p1')">상자 1개</button><button onclick="buy('p5')">5개 5천</button><button onclick="buy('p10')">10개 1만</button></div><div class="r" style="margin-top:6px"><button class="g" onclick="claim()">선물 받기</button><button class="x" onclick="reroll()">요원 다시 뽑기</button><button class="x" onclick="resetAll()">처음부터</button><button class="x" onclick="location.href='../pass/?from=agent'">명찰 QR 카메라로 찍으면?</button></div><div id="tbInfo"></div></div>
-<div id="paySh" class="paysh" hidden><h3>결제</h3><p style="font-weight:800">연습: 눌러서 산 걸로 쳐요<br>(실제로는 부스 직원에게 이 화면을 보여줘요)</p><div class="pl"><div><span>요원 찾기 게임</span><span><b>10,000원</b><button data-k="pass">사기</button></span></div><div><span>도감 상자 1개</span><span><b>1,000원</b><button data-k="p1">사기</button></span></div><div><span>도감 상자 5개</span><span><b>5,000원</b><button data-k="p5">사기</button></span></div><div><span>도감 상자 10개</span><span><b>10,000원</b><button data-k="p10">사기</button></span></div></div><button class="cl">닫기</button></div>
+<div id="tbar"><div class="r"><button onclick="buy('pass')">게임패스 1만</button><button onclick="buy('p5')">5회 5천</button><button onclick="buy('p10')">10회 1만</button><button onclick="buy('p30')">30회 3만</button></div><div class="r" style="margin-top:6px"><button class="g" onclick="claim()">선물 받기</button><button class="x" onclick="reroll()">요원 다시 뽑기</button><button class="x" onclick="resetAll()">처음부터</button><button class="x" onclick="location.href='../pass/?from=agent'">명찰 QR 카메라로 찍으면?</button></div><div id="tbInfo"></div></div>
+<div id="paySh" class="paysh" hidden><h3>결제</h3><p style="font-weight:800">연습: 눌러서 산 걸로 쳐요<br>(실제로는 부스 직원에게 이 화면을 보여줘요)</p><div class="pl"><div><span>요원 찾기 게임</span><span><b>10,000원</b><button data-k="pass">사기</button></span></div><div><span>카드 뽑기 5회</span><span><b>5,000원</b><button data-k="p5">사기</button></span></div><div><span>카드 뽑기 10회</span><span><b>10,000원</b><button data-k="p10">사기</button></span></div><div><span>카드 뽑기 30회</span><span><b>30,000원</b><button data-k="p30">사기</button></span></div></div><button class="cl">닫기</button></div>
 <div id="reveal"><div id="fx"></div><div id="rvDots"></div><button id="rvAll">전부 열기</button><div id="rvGridT"></div><div id="rvGrid"></div><div id="rvMs"></div><div id="rvSrc"></div><div id="rvStage"></div></div>
 
 <script src="common.js?v=1205r"></script>
@@ -268,7 +268,7 @@ api=function(fn,d){
   if(fn==='agentOpen'){var g2=DB.p.game;if(!g2||g2.done)return err('게임을 먼저 시작해 주세요');g2.skip=(g2.skip||0)+1;var c2=give();DB.p.last=[c2];DB.p.src='open';DB.p.srcAgent=0;if(g2.found.length+g2.skip>=g2.need)g2.done=true;dbSave();return Promise.resolve(view());}
   return err('연습에서 안 되는 기능');
 };
-var PACK={p1:[1,1000],p5:[5,5000],p10:[10,10000],p30:[30,30000]};
+var PACK={p5:[5,5000],p10:[10,10000],p30:[30,30000]};
 function buy(k){if(!DB.p)return;
   if(k==='pass'){if(DB.p.game&&!DB.p.game.done)return msg('진행 중인 게임이 있어요');
     var act=DB.roster.filter(function(a){return a.active}).map(function(a){return a.no}).sort(function(){return Math.random()-.5});
@@ -433,7 +433,7 @@ $('reveal').onclick=function(){
   } else { lock=true; stopRain(); card.classList.add('out'); setTimeout(function(){lock=false;showNext();},240); }
 };
 function srcLabel(v,n){ if(v.src==='agent'){var a=ROSTER[v.srcAgent];return '요원 찾기 · '+v.srcAgent+'번'+(a?' '+a.name:'')+' 발견!';}
-  if(v.src==='box')return '도감 상자 '+n+'개'; if(v.src==='trade')return '남는 카드 교환'; if(v.src==='open')return '패스 카드 바로 까기'; return ''; }
+  if(v.src==='box')return '카드 뽑기 '+n+'회'; if(v.src==='trade')return '남는 카드 교환'; if(v.src==='open')return '패스 카드 바로 까기'; return ''; }
 function reveal(list,lb){ if(!list||!list.length)return;
   var base={},k; for(k in V.cards)base[k]=V.cards[k]; list.forEach(function(i){base[i]=(base[i]||0)-1;});
   var items=list.map(function(i){var n=!(base[i]>0);base[i]=(base[i]||0)+1;return{i:i,n:n,lb:lb};});

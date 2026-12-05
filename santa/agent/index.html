@@ -220,7 +220,7 @@ body.in .top,body.in .sub{display:none}
   <div class="chk"></div>
 </div>
 
-<div id="qrBig" class="paysh" hidden><h3>결제</h3><p style="font-weight:800">부스 직원에게 이 화면을 보여주세요</p><img id="qrL" alt=""><div class="code" id="qrN"></div><div class="pl"><div><span>요원 찾기 게임</span><b>10,000원</b></div><div><span>도감 상자 1개</span><b>1,000원</b></div><div><span>도감 상자 5개</span><b>5,000원</b></div><div><span>도감 상자 10개</span><b>10,000원</b></div></div><button class="cl">닫기</button></div>
+<div id="qrBig" class="paysh" hidden><h3>결제</h3><p style="font-weight:800">부스 직원에게 이 화면을 보여주세요</p><img id="qrL" alt=""><div class="code" id="qrN"></div><div class="pl"><div><span>요원 찾기 게임</span><b>10,000원</b></div><div><span>카드 뽑기 5회</span><b>5,000원</b></div><div><span>카드 뽑기 10회</span><b>10,000원</b></div><div><span>카드 뽑기 30회</span><b>30,000원</b></div></div><button class="cl">닫기</button></div>
 <div id="reveal"><div id="fx"></div><div id="rvDots"></div><button id="rvAll">전부 열기</button><div id="rvGridT"></div><div id="rvGrid"></div><div id="rvMs"></div><div id="rvSrc"></div><div id="rvStage"></div></div>
 
 <script src="../../mqscan.js?v=1120b"></script>
@@ -376,7 +376,7 @@ $('reveal').onclick=function(){
   } else { lock=true; stopRain(); card.classList.add('out'); setTimeout(function(){lock=false;showNext();},240); }
 };
 function srcLabel(v,n){ if(v.src==='agent'){var a=ROSTER[v.srcAgent];return '요원 찾기 · '+v.srcAgent+'번'+(a?' '+a.name:'')+' 발견!';}
-  if(v.src==='box')return '도감 상자 '+n+'개'; if(v.src==='trade')return '남는 카드 교환'; if(v.src==='open')return '패스 카드 바로 까기'; return ''; }
+  if(v.src==='box')return '카드 뽑기 '+n+'회'; if(v.src==='trade')return '남는 카드 교환'; if(v.src==='open')return '패스 카드 바로 까기'; return ''; }
 function reveal(list,lb){ if(!list||!list.length)return;
   var base={},k; for(k in V.cards)base[k]=V.cards[k]; list.forEach(function(i){base[i]=(base[i]||0)-1;});
   var items=list.map(function(i){var n=!(base[i]>0);base[i]=(base[i]||0)+1;return{i:i,n:n,lb:lb};});
