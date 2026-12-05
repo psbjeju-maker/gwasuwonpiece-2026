@@ -142,6 +142,23 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 .trade button small{display:block;font-size:12px;font-weight:800;opacity:.9}
 .trade .g-common{background:#8a94ad}.trade .g-rare{background:#3d7fe0}.trade .g-plat{background:#9aa3bd;border-color:#e6ecff}.trade .g-legend{background:#d99a1e}
 .trade button:disabled{background:#d8d0bf;border-color:transparent;color:#fff}
+/* 12-05: 두 가지 방법 · 요원 암호 */
+[hidden]{display:none!important}
+.steps span{font-size:11px;line-height:1.2}
+.agents{grid-template-columns:repeat(4,1fr)}
+.ag .pw{font-size:12px;font-weight:900;color:#fff;background:var(--red);padding:3px 2px;margin-top:3px;line-height:1.25;word-break:keep-all}
+.ag .pw.no{background:#E6DFCF;color:var(--mute)}
+.ag.found .pw{background:var(--navy)}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.way{border:2px solid var(--navy);background:#fff;padding:12px 10px}
+.way .n{display:inline-block;background:var(--navy);color:#fff;font-size:12px;font-weight:900;padding:2px 7px}
+.way b{display:block;font-size:18px;font-weight:900;margin-top:6px}
+.way .pr{color:var(--red);font-weight:900;font-size:15px}
+.way p{font-size:13px;font-weight:700;line-height:1.45;margin-top:6px}
+.way .st{margin-top:8px;font-size:13px;font-weight:900;color:var(--red)}
+.way.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+#rvSrc{position:absolute;top:calc(56px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;color:var(--gold);font-weight:900;font-size:19px;z-index:4}
+#reveal.grid #rvSrc,#reveal.ms #rvSrc{display:none}
 </style>
 </head>
 <body>
@@ -159,16 +176,20 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
   <div id="main" hidden>
     <div class="me"><div><span>내 번호 (부스에 보여주세요)</span><br><b id="short">----</b></div><div style="text-align:right"><span id="nickT"></span><br><b id="kinds" style="font-size:24px;letter-spacing:0">0/40</b></div></div>
     <div class="prog"><div class="bar"><i id="barI"></i></div>
-      <div class="steps"><span>5종 간식</span><span>10종 미니굿즈</span><span>21종 피규어A</span><span>31종 피규어B</span><span>40종 스페셜</span></div></div>
+      <div class="steps"><span>5종<br>간식</span><span>10종<br>미니굿즈</span><span>21종<br>피규어A</span><span>31종<br>피규어B</span><span>40종<br>스페셜</span></div></div>
     <div class="pity" id="pity" hidden><div class="pbar"><i id="pityI"></i></div><span id="pityT"></span></div>
     <div id="gift" class="gift" hidden></div>
+
+    <div class="ways">
+      <div class="way" id="way1"><span class="n">방법 1</span><b>요원 찾기</b><div class="pr">게임패스 10,000원</div><p>요원에게 암호 말하기 → 요원 QR 찍기 → 카드 1장</p><div class="st" id="way1St">아래 [방법1 패스] 누르면 시작</div></div>
+      <div class="way" id="way2"><span class="n">방법 2</span><b>도감 상자</b><div class="pr">1개 1,000원</div><p>요원 안 찾고 바로 열기 → 카드 1장</p><div class="st">아래 [방법2 상자] 누르기</div></div>
+    </div>
 
     <div id="gameBox" hidden>
       <h2>내가 찾을 요원 <span id="gcount"></span></h2>
       <div class="agents" id="agents"></div>
-      <div class="hint">연습: 요원 사진을 누르면 찾은 걸로 쳐요</div>
+      <div class="hint">빨간 칸이 그 요원의 암호예요. 암호를 말하면 요원이 QR을 보여줘요<br>연습: 요원 사진을 누르면 QR 찍은 걸로 쳐요</div>
     </div>
-    <div id="noGame" class="hint" style="margin-top:16px" hidden>아래 [하루 패스]나 [바로 뽑기]를 눌러 시작해요</div>
 
     <h2>내 도감</h2>
     <div class="trade" id="trade" hidden><div class="tt"><span id="trT"></span><small>남는 카드로 없는 카드 받기</small></div><div class="tg" id="trG"></div></div>
@@ -178,10 +199,10 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
   <div class="chk"></div>
 </div>
 
-<div id="tbar"><div class="r"><button onclick="buy('pass')">하루 패스 1만</button><button onclick="buy('figpass')">피규어 사고 패스</button><button class="g" onclick="claim()">선물 받기</button></div><div class="r" style="margin-top:6px"><button onclick="buy('p1')">상자 1개 1천</button><button onclick="buy('p5')">5개 5천</button><button onclick="buy('p10')">10개 1만</button><button onclick="buy('p30')">30개 3만</button></div><div class="r" style="margin-top:6px"><button class="x" onclick="reroll()">요원 다시 뽑기</button><button class="x" onclick="resetAll()">처음부터</button></div><div id="tbInfo"></div></div>
-<div id="reveal"><div id="fx"></div><div id="rvDots"></div><button id="rvAll">전부 열기</button><div id="rvGridT"></div><div id="rvGrid"></div><div id="rvMs"></div><div id="rvStage"></div></div>
+<div id="tbar"><div class="r"><button onclick="buy('pass')">방법1 패스 1만</button><button class="g" onclick="claim()">선물 받기</button></div><div class="r" style="margin-top:6px"><button onclick="buy('p1')">방법2 상자 1개</button><button onclick="buy('p5')">5개 5천</button><button onclick="buy('p10')">10개 1만</button><button onclick="buy('p30')">30개 3만</button></div><div class="r" style="margin-top:6px"><button class="x" onclick="reroll()">요원 다시 뽑기</button><button class="x" onclick="resetAll()">처음부터</button><button class="x" onclick="location.href='../pass/?from=agent'">명찰 QR 카메라로 찍으면?</button></div><div id="tbInfo"></div></div>
+<div id="reveal"><div id="fx"></div><div id="rvDots"></div><button id="rvAll">전부 열기</button><div id="rvGridT"></div><div id="rvGrid"></div><div id="rvMs"></div><div id="rvSrc"></div><div id="rvStage"></div></div>
 
-<script src="common.js?v=1205p"></script>
+<script src="common.js?v=1205q"></script>
 <script>
 /* ===== 연습 모드: 서버 안 씀, 이 폰 안에서만 ===== */
 var MK='agent_mock_db', DB={};
@@ -192,14 +213,17 @@ function draw(){var s=0,i;for(i=0;i<NCARD;i++)s+=W[i];var r=Math.random()*s;for(
 var NAMES=['탄지로','네즈코','고죠','이타도리','프리렌','페른','아냐','요르','마키마','덴지','루피','조로','나미','안야','히나타','카카시','미쿠','레이','아스카','칸나','보쿠','신짱','짱구','도라','피카'];
 function mkRoster(){var n=12+Math.floor(Math.random()*9),nos=[],i;for(i=1;i<=20;i++)nos.push(i);nos.sort(function(){return Math.random()-.5});nos=nos.slice(0,n).sort(function(a,b){return a-b});
   var nm=NAMES.slice().sort(function(){return Math.random()-.5});
-  DB.roster=nos.map(function(no,k){return{no:no,name:nm[k],photo:cardImg((no*7)%20),active:Math.random()>.15};});}
-if(!DB.roster)mkRoster();
+  var pw=PWS.slice().sort(function(){return Math.random()-.5});
+  DB.roster=nos.map(function(no,k){return{no:no,name:nm[k],photo:cardImg((no*7)%20),active:Math.random()>.15,pw:k%7===6?'':pw[k%pw.length]};});}
+/* 연습용 암호: 실제로는 요원이 당일 자기 폰에서 정함. 일부는 '암호 준비 중' */
+var PWS=['루돌프 코는 빨개','산타 할아버지 사랑해요','귤 하나만 주세요','오늘 밤 굴뚝 조심','눈사람이 녹았어요','선물은 양말 속에','징글벨 세 번','썰매 타고 왔수다'];
+if(!DB.roster||!DB.roster.some(function(a){return 'pw' in a;}))mkRoster();
 DB.spent=DB.spent||0;
 var PITY=0;
 function give(){var p=DB.p,c;if(PITY&&(p.dup||0)>=PITY){var m=W.map(function(w,i){return p.cards[i]?0:w;}),s=0,i;for(i=0;i<NCARD;i++)s+=m[i];if(s>0){var r=Math.random()*s;for(i=0;i<NCARD;i++){r-=m[i];if(r<0&&m[i]>0){c=i;break;}}p.dup=0;}}
   if(c==null){c=draw();if(p.cards[c])p.dup=(p.dup||0)+1;}p.cards[c]=(p.cards[c]||0)+1;return c;}
 function view(){var p=DB.p,kinds=0;for(var i=0;i<NCARD;i++)if(p.cards[i])kinds++;var t=null;TIERS.forEach(function(x){if(kinds>=x.n)t=x;});
-  return{pid:'mock',short:p.short,nick:p.nick,kinds:kinds,cards:p.cards,game:p.game,tier:t,last:p.last||[],dup:p.dup||0,pity:PITY,extra:(function(){var e=0;for(var k in p.cards)e+=Math.max(0,p.cards[k]-1);return e;})()};}
+  return{pid:'mock',short:p.short,nick:p.nick,kinds:kinds,cards:p.cards,game:p.game,tier:t,last:p.last||[],src:p.src||'',srcAgent:p.srcAgent||0,dup:p.dup||0,pity:PITY,extra:(function(){var e=0;for(var k in p.cards)e+=Math.max(0,p.cards[k]-1);return e;})()};}
 function err(m){return Promise.reject(new Error(m));}
 api=function(fn,d){
   if(fn==='agentRoster')return Promise.resolve({agents:DB.roster});
@@ -211,22 +235,22 @@ api=function(fn,d){
     var miss=[],i;for(i=0;i<NCARD;i++)if(!p.cards[i]&&RARE(i)===d.g)miss.push(i);if(!miss.length)return err('이 등급은 다 모았어요');
     var ord=Object.keys(p.cards).map(Number).filter(function(i){return p.cards[i]>1;}).sort(function(a,b){return (W[b]-W[a])||(p.cards[b]-p.cards[a]);}),left=N;
     ord.forEach(function(i){while(left>0&&p.cards[i]>1){p.cards[i]--;left--;}});
-    var c=miss[Math.floor(Math.random()*miss.length)];p.cards[c]=1;p.last=[c];dbSave();return Promise.resolve(view());}
+    var c=miss[Math.floor(Math.random()*miss.length)];p.cards[c]=1;p.last=[c];p.src='trade';dbSave();return Promise.resolve(view());}
   if(fn==='agentFind'){var g=DB.p.game,no=Number(d.code);
     if(!g||g.done)return err('부스에서 게임을 먼저 시작해요');
     if(g.list.indexOf(no)<0)return err('내 목록에 없는 요원이에요');
     if(g.found.indexOf(no)>=0)return err('이미 찾은 요원이에요');
-    var c=give();DB.p.last=[c];g.found.push(no);if(g.found.length>=g.need)g.done=true;dbSave();return Promise.resolve(view());}
+    var c=give();DB.p.last=[c];DB.p.src='agent';DB.p.srcAgent=no;g.found.push(no);if(g.found.length>=g.need)g.done=true;dbSave();return Promise.resolve(view());}
   return err('연습에서 안 되는 기능');
 };
 var PACK={p1:[1,1000],p5:[5,5000],p10:[10,10000],p30:[30,30000]};
 function buy(k){if(!DB.p)return;
-  if(k==='pass'||k==='figpass'){if(DB.p.game&&!DB.p.game.done)return msg('진행 중인 게임이 있어요');
+  if(k==='pass'){if(DB.p.game&&!DB.p.game.done)return msg('진행 중인 게임이 있어요');
     var act=DB.roster.filter(function(a){return a.active}).map(function(a){return a.no}).sort(function(){return Math.random()-.5});
     var rest=DB.roster.filter(function(a){return !a.active}).map(function(a){return a.no}).sort(function(){return Math.random()-.5});
     var list=act.concat(rest).slice(0,20).sort(function(a,b){return a-b});
-    DB.p.game={list:list,found:[],need:Math.min(10,list.length),done:false};DB.spent+=(k==='pass'?10000:35000);if(k==='figpass')DB.log=(DB.log||[]).concat(['피규어 구매']);}
-  else{var pk=PACK[k],got=[];for(var i=0;i<pk[0];i++){got.push(give());}DB.p.last=got;DB.spent+=pk[1];}
+    DB.p.game={list:list,found:[],need:Math.min(10,list.length),done:false};DB.spent+=10000;}
+  else{var pk=PACK[k],got=[];for(var i=0;i<pk[0];i++){got.push(give());}DB.p.last=got;DB.p.src='box';DB.spent+=pk[1];}
   dbSave();msg('');refresh();tb();}
 function claim(){if(!DB.p)return;var v=view();if(!v.tier)return msg('받을 선물이 없어요 (5·10·21·31·40종)');
   (function(c,n){Object.keys(c).map(Number).filter(function(i){return c[i]>0;}).sort(function(a,b){return ((c[b]>1)-(c[a]>1))||(W[b]-W[a]);}).slice(0,n).forEach(function(i){c[i]--;if(!c[i])delete c[i];});})(DB.p.cards,v.tier.n);DB.p.dup=0;DB.p.last=[];DB.log=(DB.log||[]).concat([v.tier.name]);dbSave();refresh();msg('');
@@ -255,12 +279,13 @@ function render(v){
   $('barI').style.width=(function(k){var P=[0,5,10,21,31,40];for(var j=1;j<6;j++)if(k<=P[j])return ((j-1)+(k-P[j-1])/(P[j]-P[j-1]))*20;return 100;})(v.kinds)+'%';
   var g=$('gift');
   if(v.tier){g.hidden=false;var nx=null;TIERS.forEach(function(x){if(!nx&&x.n>v.kinds)nx=x;});g.innerHTML='🎁 지금 '+esc(v.tier.name)+' 받을 수 있어요!<small>'+(nx?'더 도전하면 '+(nx.n-v.kinds)+'종 더 → '+esc(nx.name)+' · 받으면 카드 '+v.tier.n+'종이 빠져요':'부스에서 번호를 보여주세요')+'</small>';}else g.hidden=true;
-  var gm=v.game;
-  $('gameBox').hidden=!(gm&&!gm.done); $('noGame').hidden=!!(gm&&!gm.done);
-  if(gm&&!gm.done){
+  var gm=v.game, playing=!!(gm&&!gm.done);
+  $('gameBox').hidden=!playing; $('way1').classList.toggle('on',playing);
+  $('way1St').textContent=playing?'진행 중 '+gm.found.length+'/'+gm.need:(gm&&gm.done?'완료! 다시 하려면 패스':'아래 [방법1 패스] 누르면 시작');
+  if(playing){
     $('gcount').textContent=(gm.found.length)+'/'+gm.need;
     $('agents').innerHTML=gm.list.map(function(no){var a=ROSTER[no]||{name:'요원 '+no};var f=gm.found.indexOf(no)>=0;
-      return '<div class="ag'+(f?' found':'')+(a.active===false?' rest':'')+'">'+(a.photo?'<img src="'+a.photo+'" alt="">':'<img alt="">')+'<p>'+no+'. '+esc(a.name)+'</p></div>';}).join('');
+      return '<div class="ag'+(f?' found':'')+(a.active===false?' rest':'')+'">'+(a.photo?'<img src="'+a.photo+'" alt="">':'<img alt="">')+'<p>'+no+'. '+esc(a.name)+'</p>'+(a.pw?'<div class="pw">'+esc(a.pw)+'</div>':'<div class="pw no">암호 준비 중</div>')+'</div>';}).join('');
   }
   var h='';for(var i=0;i<NCARD;i++){var c=v.cards[i]||0;h+='<div class="dc'+(c?'':' no')+'">'+(c>1?'<span class="x">+'+(c-1)+'</span>':'')+'<img src="'+cardImg(i)+'" alt="'+(c?CARDS[i]:'?')+'">'+'</div>';}
   $('dex').innerHTML=h;
@@ -340,7 +365,7 @@ function openAll(){
   $('rvGrid').innerHTML=items.map(function(it,k){var g=RARE(it.i);if(ORD[g]>ORD[best])best=g;
     return '<div class="mc t-'+g+'" style="animation-delay:'+(k*45)+'ms">'+(it.n?'<span class="nw">NEW</span>':'')+'<img src="'+cardImg(it.i)+'" alt=""><p>'+cardName(it.i)+'</p></div>';}).join('');
   var nw=items.filter(function(it){return it.n;}).length;
-  $('rvGridT').innerHTML='상자 '+items.length+'개 열었어요'+(nw?' · 새 카드 '+nw+'장':'')+'<small>화면을 누르면 닫혀요</small>';
+  $('rvGridT').innerHTML=(items[0].lb||'카드 '+items.length+'장')+(nw?' · 새 카드 '+nw+'장':'')+'<small>화면을 누르면 닫혀요</small>';
   $('rvStage').innerHTML=''; R.classList.remove('gold','blue','gray','dim','shake','plat','multi'); R.classList.add('grid');
   var P=pick(PAL[best]); lock=true; setTimeout(function(){lock=false;},items.length*45+400);
   if(best==='legend'){SFX.legend(); R.classList.add('gold'); flash('#fffbe8',.9,700); confetti(60,P); rain=setInterval(function(){confetti(8,P);},700);}
@@ -359,7 +384,7 @@ function closeRv(){stopRain();var R=$('reveal');R.classList.remove('on','gold','
 function showNext(){
   stopRain();
   if(!queue.length){closeRv();return;}
-  var it=queue.shift(), g=RARE(it.i); qi++; st=0; cur=it; dots(); $('reveal').classList.toggle('multi',queue.length>0);
+  var it=queue.shift(), g=RARE(it.i); qi++; st=0; cur=it; dots(); $('reveal').classList.toggle('multi',queue.length>0); $('rvSrc').textContent=it.lb||'';
   $('reveal').classList.remove('gold','blue','gray','dim','shake','plat');
   $('rvStage').innerHTML='<div class="bob"><div class="card t-'+g+'"><div class="in"><div class="b"><span>?</span></div><div class="f"><span class="gr">'+GN[g]+'</span>'+(it.n?'<span class="new">NEW</span>':'')+'<img src="'+cardImg(it.i)+'" alt=""><p>'+CARDS[it.i]+'</p></div></div></div></div>';
   $('rvStage').dataset.g=g; SFX.tap(); lock=true; setTimeout(function(){lock=false;},350);
@@ -373,15 +398,17 @@ $('reveal').onclick=function(){
     setTimeout(function(){lock=false;},ms);
   } else { lock=true; stopRain(); card.classList.add('out'); setTimeout(function(){lock=false;showNext();},240); }
 };
-function reveal(list){ if(!list||!list.length)return;
+function srcLabel(v,n){ if(v.src==='agent'){var a=ROSTER[v.srcAgent];return '요원 찾기 · '+v.srcAgent+'번'+(a?' '+a.name:'')+' 발견!';}
+  if(v.src==='box')return '도감 상자 '+n+'개'; if(v.src==='trade')return '남는 카드 교환'; return ''; }
+function reveal(list,lb){ if(!list||!list.length)return;
   var base={},k; for(k in V.cards)base[k]=V.cards[k]; list.forEach(function(i){base[i]=(base[i]||0)-1;});
-  var items=list.map(function(i){var n=!(base[i]>0);base[i]=(base[i]||0)+1;return{i:i,n:n};});
+  var items=list.map(function(i){var n=!(base[i]>0);base[i]=(base[i]||0)+1;return{i:i,n:n,lb:lb};});
   var busy=$('reveal').classList.contains('on'); queue=queue.concat(items); qn+=items.length;
   if(!busy){$('reveal').classList.add('on');showNext();} else dots(); }
 
 function apply(v){ var t=sum(v.cards); var newCards=(total>=0&&t>total)?(v.last||[]):[]; var oldK=(V&&total>=0)?V.kinds:null; total=t; render(v);
   if(oldK!=null){ var cr=TIERS.filter(function(x){return oldK<x.n&&v.kinds>=x.n;}); MS=MS.concat(cr); }
-  if(newCards.length)reveal(newCards); else if(MS.length&&!$('reveal').classList.contains('on'))showMs(MS.shift()); }
+  if(newCards.length)reveal(newCards,srcLabel(v,newCards.length)); else if(MS.length&&!$('reveal').classList.contains('on'))showMs(MS.shift()); }
 
 function loadRoster(){ return api('agentRoster',{}).then(function(r){ROSTER={};r.agents.forEach(function(a){ROSTER[a.no]=a;});}).catch(function(){}); }
 function refresh(){ return api('agentState',{pid:S.pid}).then(apply).catch(function(e){ if(/다시 시작/.test(e.message)){S={};save();boot();} }); }
@@ -413,8 +440,9 @@ $('go').onclick=function(){
 setInterval(function(){ if(S.pid&&!document.hidden&&!$('reveal').classList.contains('on')) refresh(); },6000);
 setInterval(function(){ if(S.pid&&!document.hidden) loadRoster(); },30000);
 /* 연습: 닉네임 없이 바로 시작 + 첫 게임 자동 */
-if(!S.pid){ api('agentJoin',{nick:'연습'}).then(function(r){S={pid:r.pid,short:r.short};save();boot();setTimeout(function(){buy('game');},300);}); }
-else { boot(); if(DB.p&&!DB.p.game) setTimeout(function(){buy('game');},300); }
+/* 12-05: 자동 시작 안 함 → 방법1(패스)·방법2(상자)를 직접 골라 봄 */
+if(!S.pid){ api('agentJoin',{nick:'연습'}).then(function(r){S={pid:r.pid,short:r.short};save();boot();}); }
+else boot();
 tb();
 </script>
 <script>window.SFX_BGM=true;(function(){var b=document.getElementById('bgmBtn');function t(){b.textContent=BGM_ON?'음악 끄기':'음악 켜기';}t();b.onclick=function(e){e.stopPropagation();bgmToggle();t();};})();</script>

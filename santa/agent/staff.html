@@ -94,6 +94,7 @@ h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
       </div>
       <div id="aOn" hidden>
         <div class="row"><button class="k" id="aTog"></button><button class="k gray" id="aEdit">이름·사진 바꾸기</button></div>
+        <div class="f"><b>오늘 암호 <span id="aPw" style="color:var(--red)"></span></b><div class="row" style="margin-top:0"><input type="text" id="aPwIn" maxlength="20" placeholder="요원이 정한 암호"><button class="k red" id="aPwGo" style="flex:none;width:90px">저장</button></div></div>
         <div class="myq"><img id="aQr" alt=""><p>요원 본인 폰으로 찍으면 활동·휴식을 직접 바꿀 수 있어요</p></div>
         <button class="k gray wide" id="aDel" style="width:100%;margin-top:10px">등록 해제</button>
       </div>
@@ -110,7 +111,7 @@ h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
 <div class="toast" id="toast" hidden></div>
 <script src="../../mqscan.js?v=1120b"></script>
 <script src="../../qr.js"></script>
-<script src="common.js?v=1205p"></script>
+<script src="common.js?v=1205q"></script>
 <script>{
 const $=i=>document.getElementById(i), KEY='agent_op_pin';
 let PIN='', CUR=null, AG=null, PHOTO='';
@@ -175,7 +176,7 @@ function drawAgent(edit){ const a=AG, on=!!a.name;
   $('aSt').innerHTML=on?'<span class="pill'+(a.active?'':' off')+'">'+(a.active?'활동 중':'휴식 중')+'</span>':'<span class="pill off">미등록</span>';
   $('aForm').hidden=on&&!edit; $('aOn').hidden=!on||!!edit;
   $('aName').value=edit?a.name:''; PHOTO=''; $('aPrev').hidden=true; $('aSave').textContent=edit?'저장':'등록';
-  if(on){ $('aTog').textContent=a.active?'휴식으로':'활동으로';
+  if(on){ $('aTog').textContent=a.active?'휴식으로':'활동으로'; $('aPw').textContent=a.pw||'(아직 없음)'; $('aPwIn').value='';
     const u=location.href.replace(/staff\.html.*$/,'me.html')+'?no='+a.no+'&t='+a.token;
     try{const q=qrcode(0,'M');q.addData(u);q.make();$('aQr').src=q.createDataURL(6,2);}catch(e){} }
 }
@@ -188,6 +189,8 @@ $('aSave').onclick=()=>{ const name=$('aName').value.trim(); if(!name)return toa
   api('agentReg',{pin:PIN,no:AG.no,name:name,photo:PHOTO}).then(()=>openAgent({no:AG.no})).then(()=>toast(AG.no+'번 요원 등록 완료')).catch(e=>toast(e.message,true)); };
 $('aEdit').onclick=()=>drawAgent(true);
 $('aTog').onclick=()=>{ api('agentSelf',{no:AG.no,t:AG.token,active:!AG.active}).then(r=>{AG.active=r.active;drawAgent();toast(r.active?'활동 중으로 바꿨어요':'휴식 중으로 바꿨어요');}).catch(e=>toast(e.message,true)); };
+$('aPwGo').onclick=()=>{ const v=$('aPwIn').value.trim(); if(!v)return toast('암호를 적어 주세요',true);
+  api('agentSelf',{no:AG.no,t:AG.token,pw:v}).then(r=>{AG.pw=r.pw;drawAgent();toast('암호 저장 · 손님 화면에 떠요');}).catch(e=>toast(e.message,true)); };
 $('aDel').onclick=function(){arm(this,'등록 해제',()=>api('agentUnreg',{pin:PIN,no:AG.no}).then(()=>openAgent({no:AG.no})).then(()=>toast('해제했어요')).catch(e=>toast(e.message,true)));};
 
 /* ---------- 현황 ---------- */

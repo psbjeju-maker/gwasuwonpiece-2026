@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>산타의 비밀 요원 찾기</title>
+<script>/* 명찰 QR(?a=)을 폰 카메라로 그냥 찍으면 설명 페이지로. 요원 인정은 앱 안 [요원 QR 찍기]로만 (12-05) */
+if(/[?&]a=/.test(location.search))location.replace('../pass/?from=agent');</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{--navy:#0F4A2E;--navy-d:#0F4A2E;--red:#C8102E;--gold:#F2C14E;--cream:#FBF6EC;--ink:#0F4A2E;--mute:#6B7186;--line:#D9DCE6}
@@ -137,6 +139,23 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 .trade button small{display:block;font-size:12px;font-weight:800;opacity:.9}
 .trade .g-common{background:#8a94ad}.trade .g-rare{background:#3d7fe0}.trade .g-plat{background:#9aa3bd;border-color:#e6ecff}.trade .g-legend{background:#d99a1e}
 .trade button:disabled{background:#d8d0bf;border-color:transparent;color:#fff}
+/* 12-05: 두 가지 방법 · 요원 암호 · 앱 안 QR 찍기 */
+[hidden]{display:none!important}
+.steps span{font-size:11px;line-height:1.2}
+.agents{grid-template-columns:repeat(4,1fr)}
+.ag .pw{font-size:12px;font-weight:900;color:#fff;background:var(--red);padding:3px 2px;margin-top:3px;line-height:1.25;word-break:keep-all}
+.ag .pw.no{background:#E6DFCF;color:var(--mute)}
+.ag.found .pw{background:var(--navy)}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.way{border:2px solid var(--navy);background:#fff;padding:12px 10px}
+.way .n{display:inline-block;background:var(--navy);color:#fff;font-size:12px;font-weight:900;padding:2px 7px}
+.way b{display:block;font-size:18px;font-weight:900;margin-top:6px}
+.way .pr{color:var(--red);font-weight:900;font-size:15px}
+.way p{font-size:13px;font-weight:700;line-height:1.45;margin-top:6px}
+.way .st{margin-top:8px;font-size:13px;font-weight:900;color:var(--red)}
+.way.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+#rvSrc{position:absolute;top:calc(56px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;color:var(--gold);font-weight:900;font-size:19px;z-index:4}
+#reveal.grid #rvSrc,#reveal.ms #rvSrc{display:none}
 </style>
 </head>
 <body>
@@ -154,16 +173,21 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
   <div id="main" hidden>
     <div class="me"><button id="qrBtn" class="myq" aria-label="내 QR 크게"><img id="qrS" alt=""></button><div style="flex:1;padding-left:12px"><span>부스에서 QR을 보여주세요</span><br><b id="short">----</b></div><div style="text-align:right"><span id="nickT"></span><br><b id="kinds" style="font-size:24px;letter-spacing:0">0/40</b></div></div>
     <div class="prog"><div class="bar"><i id="barI"></i></div>
-      <div class="steps"><span>5종 간식</span><span>10종 미니굿즈</span><span>21종 피규어A</span><span>31종 피규어B</span><span>40종 스페셜</span></div></div>
+      <div class="steps"><span>5종<br>간식</span><span>10종<br>미니굿즈</span><span>21종<br>피규어A</span><span>31종<br>피규어B</span><span>40종<br>스페셜</span></div></div>
     <div class="pity" id="pity" hidden><div class="pbar"><i id="pityI"></i></div><span id="pityT"></span></div>
     <div id="gift" class="gift" hidden></div>
+
+    <div class="ways">
+      <div class="way" id="way1"><span class="n">방법 1</span><b>요원 찾기</b><div class="pr">게임패스 10,000원</div><p>요원에게 암호 말하기 → 요원 QR 찍기 → 카드 1장</p><div class="st" id="way1St">부스에서 패스 사면 시작</div></div>
+      <div class="way" id="way2"><span class="n">방법 2</span><b>도감 상자</b><div class="pr">1개 1,000원</div><p>요원 안 찾고 바로 열기 → 카드 1장</p><div class="st">부스에서 내 QR 보여주기</div></div>
+    </div>
 
     <div id="gameBox" hidden>
       <h2>내가 찾을 요원 <span id="gcount"></span></h2>
       <div class="agents" id="agents"></div>
-      <div class="hint">요원에게 "산타왔수다!" 외치고 요원 QR을 폰 카메라로 찍어요</div>
+      <div class="hint">빨간 칸이 그 요원의 암호예요. 암호를 말하면 요원이 QR을 보여줘요</div>
+      <button class="btn" id="scanA">요원 QR 찍기</button>
     </div>
-    <div id="noGame" class="hint" style="margin-top:16px" hidden>부스에서 하루 패스(10,000원 · 피규어 사면 무료)나 바로 뽑기를 시작해요</div>
 
     <h2>내 도감</h2>
     <div class="trade" id="trade" hidden><div class="tt"><span id="trT"></span><small>남는 카드로 없는 카드 받기</small></div><div class="tg" id="trG"></div></div>
@@ -174,10 +198,11 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 </div>
 
 <div id="qrBig" hidden><p>직원에게 보여주세요</p><img id="qrL" alt=""><b id="qrN"></b><p style="opacity:.6">화면을 누르면 닫혀요</p></div>
-<div id="reveal"><div id="fx"></div><div id="rvDots"></div><button id="rvAll">전부 열기</button><div id="rvGridT"></div><div id="rvGrid"></div><div id="rvMs"></div><div id="rvStage"></div></div>
+<div id="reveal"><div id="fx"></div><div id="rvDots"></div><button id="rvAll">전부 열기</button><div id="rvGridT"></div><div id="rvGrid"></div><div id="rvMs"></div><div id="rvSrc"></div><div id="rvStage"></div></div>
 
+<script src="../../mqscan.js?v=1120b"></script>
 <script src="../../qr.js"></script>
-<script src="common.js?v=1205p"></script>
+<script src="common.js?v=1205q"></script>
 <script>
 var K='agent_me_v1', S={};
 try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){S={}}
@@ -199,12 +224,13 @@ function render(v){
   $('barI').style.width=(function(k){var P=[0,5,10,21,31,40];for(var j=1;j<6;j++)if(k<=P[j])return ((j-1)+(k-P[j-1])/(P[j]-P[j-1]))*20;return 100;})(v.kinds)+'%';
   var g=$('gift');
   if(v.tier){g.hidden=false;var nx=null;TIERS.forEach(function(x){if(!nx&&x.n>v.kinds)nx=x;});g.innerHTML='🎁 지금 '+esc(v.tier.name)+' 받을 수 있어요!<small>'+(nx?'더 도전하면 '+(nx.n-v.kinds)+'종 더 → '+esc(nx.name)+' · 받으면 카드 '+v.tier.n+'종이 빠져요':'부스에서 번호를 보여주세요')+'</small>';}else g.hidden=true;
-  var gm=v.game;
-  $('gameBox').hidden=!(gm&&!gm.done); $('noGame').hidden=!!(gm&&!gm.done);
-  if(gm&&!gm.done){
+  var gm=v.game, playing=!!(gm&&!gm.done);
+  $('gameBox').hidden=!playing; $('way1').classList.toggle('on',playing);
+  $('way1St').textContent=playing?'진행 중 '+gm.found.length+'/'+gm.need:(gm&&gm.done?'완료! 다시 하려면 부스에서 패스':'부스에서 패스 사면 시작');
+  if(playing){
     $('gcount').textContent=(gm.found.length)+'/'+gm.need;
     $('agents').innerHTML=gm.list.map(function(no){var a=ROSTER[no]||{name:'요원 '+no};var f=gm.found.indexOf(no)>=0;
-      return '<div class="ag'+(f?' found':'')+(a.active===false?' rest':'')+'">'+(a.photo?'<img src="'+a.photo+'" alt="">':'<img alt="">')+'<p>'+no+'. '+esc(a.name)+'</p></div>';}).join('');
+      return '<div class="ag'+(f?' found':'')+(a.active===false?' rest':'')+'">'+(a.photo?'<img src="'+a.photo+'" alt="">':'<img alt="">')+'<p>'+no+'. '+esc(a.name)+'</p>'+(a.pw?'<div class="pw">'+esc(a.pw)+'</div>':'<div class="pw no">암호 준비 중</div>')+'</div>';}).join('');
   }
   var h='';for(var i=0;i<NCARD;i++){var c=v.cards[i]||0;var ph=_cardAgent(i)&&_cardAgent(i).photo; h+='<div class="dc'+(c?'':' no')+'">'+(c>1?'<span class="x">+'+(c-1)+'</span>':'')+(!c&&ph?'<b class="q">?</b>':'<img src="'+cardImg(i)+'" alt="'+(c?cardName(i):'?')+'">')+'</div>';}
   $('dex').innerHTML=h;
@@ -284,7 +310,7 @@ function openAll(){
   $('rvGrid').innerHTML=items.map(function(it,k){var g=RARE(it.i);if(ORD[g]>ORD[best])best=g;
     return '<div class="mc t-'+g+'" style="animation-delay:'+(k*45)+'ms">'+(it.n?'<span class="nw">NEW</span>':'')+'<img src="'+cardImg(it.i)+'" alt=""><p>'+cardName(it.i)+'</p></div>';}).join('');
   var nw=items.filter(function(it){return it.n;}).length;
-  $('rvGridT').innerHTML='상자 '+items.length+'개 열었어요'+(nw?' · 새 카드 '+nw+'장':'')+'<small>화면을 누르면 닫혀요</small>';
+  $('rvGridT').innerHTML=(items[0].lb||'카드 '+items.length+'장')+(nw?' · 새 카드 '+nw+'장':'')+'<small>화면을 누르면 닫혀요</small>';
   $('rvStage').innerHTML=''; R.classList.remove('gold','blue','gray','dim','shake','plat','multi'); R.classList.add('grid');
   var P=pick(PAL[best]); lock=true; setTimeout(function(){lock=false;},items.length*45+400);
   if(best==='legend'){SFX.legend(); R.classList.add('gold'); flash('#fffbe8',.9,700); confetti(60,P); rain=setInterval(function(){confetti(8,P);},700);}
@@ -303,7 +329,7 @@ function closeRv(){stopRain();var R=$('reveal');R.classList.remove('on','gold','
 function showNext(){
   stopRain();
   if(!queue.length){closeRv();return;}
-  var it=queue.shift(), g=RARE(it.i); qi++; st=0; cur=it; dots(); $('reveal').classList.toggle('multi',queue.length>0);
+  var it=queue.shift(), g=RARE(it.i); qi++; st=0; cur=it; dots(); $('reveal').classList.toggle('multi',queue.length>0); $('rvSrc').textContent=it.lb||'';
   $('reveal').classList.remove('gold','blue','gray','dim','shake','plat');
   $('rvStage').innerHTML='<div class="bob"><div class="card t-'+g+'"><div class="in"><div class="b"><span>?</span></div><div class="f"><span class="gr">'+GN[g]+'</span>'+(it.n?'<span class="new">NEW</span>':'')+'<img src="'+cardImg(it.i)+'" alt=""><p>'+cardName(it.i)+'</p></div></div></div></div>';
   $('rvStage').dataset.g=g; SFX.tap(); lock=true; setTimeout(function(){lock=false;},350);
@@ -317,15 +343,17 @@ $('reveal').onclick=function(){
     setTimeout(function(){lock=false;},ms);
   } else { lock=true; stopRain(); card.classList.add('out'); setTimeout(function(){lock=false;showNext();},240); }
 };
-function reveal(list){ if(!list||!list.length)return;
+function srcLabel(v,n){ if(v.src==='agent'){var a=ROSTER[v.srcAgent];return '요원 찾기 · '+v.srcAgent+'번'+(a?' '+a.name:'')+' 발견!';}
+  if(v.src==='box')return '도감 상자 '+n+'개'; if(v.src==='trade')return '남는 카드 교환'; return ''; }
+function reveal(list,lb){ if(!list||!list.length)return;
   var base={},k; for(k in V.cards)base[k]=V.cards[k]; list.forEach(function(i){base[i]=(base[i]||0)-1;});
-  var items=list.map(function(i){var n=!(base[i]>0);base[i]=(base[i]||0)+1;return{i:i,n:n};});
+  var items=list.map(function(i){var n=!(base[i]>0);base[i]=(base[i]||0)+1;return{i:i,n:n,lb:lb};});
   var busy=$('reveal').classList.contains('on'); queue=queue.concat(items); qn+=items.length;
   if(!busy){$('reveal').classList.add('on');showNext();} else dots(); }
 
 function apply(v){ var t=sum(v.cards); var newCards=(total>=0&&t>total)?(v.last||[]):[]; var oldK=(V&&total>=0)?V.kinds:null; total=t; render(v);
   if(oldK!=null){ var cr=TIERS.filter(function(x){return oldK<x.n&&v.kinds>=x.n;}); MS=MS.concat(cr); }
-  if(newCards.length)reveal(newCards); else if(MS.length&&!$('reveal').classList.contains('on'))showMs(MS.shift()); }
+  if(newCards.length)reveal(newCards,srcLabel(v,newCards.length)); else if(MS.length&&!$('reveal').classList.contains('on'))showMs(MS.shift()); }
 
 function loadRoster(){ return api('agentRoster',{}).then(function(r){ROSTER={};r.agents.forEach(function(a){ROSTER[a.no]=a;});}).catch(function(){}); }
 function refresh(){ return api('agentState',{pid:S.pid}).then(apply).catch(function(e){ if(/다시 시작/.test(e.message)){S={};save();boot();} }); }
@@ -339,14 +367,18 @@ function find(code){
   return api('agentFind',{pid:S.pid,code:code}).then(function(v){ msg(''); total=sum(v.cards)-1; apply(v); })
     .catch(function(e){ SFX.bad(); msg(e.message); });
 }
+/* 요원 명찰 QR은 앱 안에서 찍어야 요원 찾기로 인정 (폰 카메라로 찍으면 설명 페이지) */
+$('scanA').onclick=function(){
+  if(!window.MQScan){ msg('카메라를 쓸 수 없어요'); return; }
+  MQScan.open({hint:'요원 명찰 QR을 네모 안에 맞춰 주세요',badHint:'요원 명찰 QR이 아니에요',
+    parse:function(t){var m=/[?&]a=([A-Za-z0-9]+)/.exec(t||'');return m?m[1]:'';},
+    onToken:function(code){ find(code); }});
+};
 
 function boot(){
   if(!S.pid){ $('start').hidden=false; $('main').hidden=true; return; }
   $('start').hidden=true; $('main').hidden=false;
-  loadRoster().then(refresh).then(function(){
-    var m=location.search.match(/[?&]a=([A-Za-z0-9]+)/);
-    if(m){ history.replaceState(null,'',location.pathname); find(m[1]); }
-  });
+  loadRoster().then(refresh);
 }
 $('go').onclick=function(){
   var n=$('nick').value.trim(); if(!n){$('nick').focus();return;}
@@ -355,7 +387,7 @@ $('go').onclick=function(){
     .catch(function(e){var b=$('go');b.textContent=e.message+' · 다시 시작';}).then(function(){$('go').disabled=false;});
 };
 setInterval(function(){ if(S.pid&&!document.hidden&&!$('reveal').classList.contains('on')) refresh(); },6000);
-setInterval(function(){ if(S.pid&&!document.hidden) loadRoster(); },30000);
+setInterval(function(){ if(S.pid&&!document.hidden) loadRoster().then(function(){if(V)render(V);}); },15000);
 boot();
 </script>
 <script>window.SFX_BGM=true;(function(){var b=document.getElementById('bgmBtn');function t(){b.textContent=BGM_ON?'음악 끄기':'음악 켜기';}t();b.onclick=function(e){e.stopPropagation();bgmToggle();t();};})();</script>
