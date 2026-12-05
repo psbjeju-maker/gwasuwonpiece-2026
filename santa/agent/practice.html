@@ -115,7 +115,7 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 .open .new{animation:newp .4s .5s cubic-bezier(.2,2,.4,1) both}
 @keyframes newp{from{transform:scale(0)}}
 #rvAll{position:absolute;right:14px;top:calc(16px + env(safe-area-inset-top,0px));z-index:5;border:2px solid var(--gold);background:rgba(0,0,0,.35);color:var(--gold);font:inherit;font-weight:900;font-size:15px;padding:8px 14px;display:none}
-#reveal.multi #rvAll{display:block}
+#reveal.on #rvAll{display:block}
 #rvGrid{position:absolute;left:12px;right:12px;top:calc(56px + env(safe-area-inset-top,0px));bottom:56px;overflow-y:auto;overflow-x:hidden;padding:6px 4px;display:none;grid-template-columns:repeat(5,1fr);gap:7px;align-content:start;max-width:520px;margin:0 auto}
 #rvGridT,#rvMs{position:absolute;left:0;right:0;text-align:center;color:#fff;font-weight:900;display:none}
 #rvGridT{top:calc(18px + env(safe-area-inset-top,0px));font-size:17px}
@@ -224,7 +224,7 @@ body.in .top,body.in .sub{display:none}
 
 <div id="tbar"><div class="r"><button onclick="buy('pass')">게임패스 1만</button><button onclick="buy('p5')">5회 5천</button><button onclick="buy('p10')">10회 1만</button><button onclick="buy('p30')">30회 3만</button></div><div class="r" style="margin-top:6px"><button class="g" onclick="claim()">선물 받기</button><button class="x" onclick="reroll()">요원 다시 뽑기</button><button class="x" onclick="resetAll()">처음부터</button><button class="x" onclick="location.href='../pass/?from=agent'">명찰 QR 카메라로 찍으면?</button></div><div id="tbInfo"></div></div>
 <div id="paySh" class="paysh" hidden><h3>결제</h3><p style="font-weight:800">연습: 눌러서 산 걸로 쳐요<br>(실제로는 부스 직원에게 이 화면을 보여줘요)</p><div class="pl"><div><span>요원 찾기 게임</span><span><b>10,000원</b><button data-k="pass">사기</button></span></div><div><span>카드 뽑기 5회</span><span><b>5,000원</b><button data-k="p5">사기</button></span></div><div><span>카드 뽑기 10회</span><span><b>10,000원</b><button data-k="p10">사기</button></span></div><div><span>카드 뽑기 30회</span><span><b>30,000원</b><button data-k="p30">사기</button></span></div></div><button class="cl">닫기</button></div>
-<div id="reveal"><div id="fx"></div><div id="rvDots"></div><button id="rvAll">전부 열기</button><div id="rvGridT"></div><div id="rvGrid"></div><div id="rvMs"></div><div id="rvSrc"></div><div id="rvStage"></div></div>
+<div id="reveal"><div id="fx"></div><div id="rvDots"></div><button id="rvAll">모두 공개</button><div id="rvGridT"></div><div id="rvGrid"></div><div id="rvMs"></div><div id="rvSrc"></div><div id="rvStage"></div></div>
 
 <script src="common.js?v=1205r"></script>
 <script>
