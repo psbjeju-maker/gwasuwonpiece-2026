@@ -146,16 +146,27 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 .ag .pw{font-size:12px;font-weight:900;color:#fff;background:var(--red);padding:3px 2px;margin-top:3px;line-height:1.25;word-break:keep-all}
 .ag .pw.no{background:#E6DFCF;color:var(--mute)}
 .ag.found .pw{background:var(--navy)}
-.ways{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
-.way{border:2px solid var(--navy);background:#fff;padding:12px 10px}
-.way .n{display:inline-block;background:var(--navy);color:#fff;font-size:12px;font-weight:900;padding:2px 7px}
-.way b{display:block;font-size:18px;font-weight:900;margin-top:6px}
-.way .pr{color:var(--red);font-weight:900;font-size:15px}
-.way p{font-size:13px;font-weight:700;line-height:1.45;margin-top:6px}
-.way .st{margin-top:8px;font-size:13px;font-weight:900;color:var(--red)}
-.way.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
 #rvSrc{position:absolute;top:calc(56px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;color:var(--gold);font-weight:900;font-size:19px;z-index:4}
 #reveal.grid #rvSrc,#reveal.ms #rvSrc{display:none}
+/* 12-05b: 간단 화면 — 결제 버튼 · 재촉 띠 · 등급별 도감 */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .btn{margin-top:12px;padding:16px 6px}.two .btn.alt{background:var(--navy)}
+.pay{display:block;width:100%;border:0;border-radius:0;padding:16px;font:inherit;font-size:20px;font-weight:900;background:var(--red);color:#fff;margin-top:14px}
+.urge{background:var(--gold);color:var(--navy);padding:13px 14px;margin-top:12px;font-weight:900;font-size:17px;text-align:center;animation:urg 1.2s ease-in-out infinite}
+.urge small{display:block;font-size:13px;font-weight:800;margin-top:3px}
+@keyframes urg{50%{transform:scale(1.03)}}
+.gh{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:900;margin:14px 0 6px}
+.gh i{font-style:normal;color:#fff;padding:2px 9px}
+.gh span{color:var(--mute);font-size:13px}
+.gh.common i{background:#8a94ad}.gh.rare i{background:#3d7fe0}.gh.plat i{background:#9aa3bd}.gh.legend i{background:#d99a1e}
+.paysh{position:fixed;inset:0;z-index:20;background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center}
+.paysh h3{font-size:26px;font-weight:900}
+.paysh img{width:min(62vw,260px);image-rendering:pixelated}
+.paysh .code{font-size:30px;font-weight:900;letter-spacing:.1em}
+.paysh .pl{width:100%;max-width:340px;border-top:2px solid var(--navy)}
+.paysh .pl div{display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--line);font-weight:800;font-size:17px}
+.paysh .pl b{color:var(--red)}
+.paysh .pl button{border:0;background:var(--red);color:#fff;font:inherit;font-weight:900;font-size:14px;padding:6px 10px;margin-left:8px}
+.paysh .cl{border:2px solid var(--navy);background:#fff;font:inherit;font-weight:900;font-size:16px;padding:10px 30px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -171,38 +182,36 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
   </div>
 
   <div id="main" hidden>
-    <div class="me"><button id="qrBtn" class="myq" aria-label="내 QR 크게"><img id="qrS" alt=""></button><div style="flex:1;padding-left:12px"><span>부스에서 QR을 보여주세요</span><br><b id="short">----</b></div><div style="text-align:right"><span id="nickT"></span><br><b id="kinds" style="font-size:24px;letter-spacing:0">0/40</b></div></div>
+    <div class="me"><div><span id="nickT"></span><br><b id="short" style="font-size:22px">----</b></div><div style="text-align:right"><span>모은 카드</span><br><b id="kinds" style="font-size:24px;letter-spacing:0">0/40</b></div></div>
     <div class="prog"><div class="bar"><i id="barI"></i></div>
       <div class="steps"><span>5종<br>간식</span><span>10종<br>미니굿즈</span><span>21종<br>피규어A</span><span>31종<br>피규어B</span><span>40종<br>스페셜</span></div></div>
     <div class="pity" id="pity" hidden><div class="pbar"><i id="pityI"></i></div><span id="pityT"></span></div>
     <div id="gift" class="gift" hidden></div>
+    <div id="urge" class="urge" hidden></div>
+    <button class="pay" id="payBtn">결제하기</button>
 
-    <div class="ways">
-      <div class="way" id="way1"><span class="n">방법 1</span><b>요원 찾기</b><div class="pr">게임패스 10,000원</div><p>요원에게 암호 말하기 → 요원 QR 찍기 → 카드 1장</p><div class="st" id="way1St">부스에서 패스 사면 시작</div></div>
-      <div class="way" id="way2"><span class="n">방법 2</span><b>도감 상자</b><div class="pr">1개 1,000원</div><p>요원 안 찾고 바로 열기 → 카드 1장</p><div class="st">부스에서 내 QR 보여주기</div></div>
-    </div>
 
     <div id="gameBox" hidden>
       <h2>내가 찾을 요원 <span id="gcount"></span></h2>
       <div class="agents" id="agents"></div>
-      <div class="hint">빨간 칸이 그 요원의 암호예요. 암호를 말하면 요원이 QR을 보여줘요</div>
-      <button class="btn" id="scanA">요원 QR 찍기</button>
+      <div class="hint">빨간 칸이 암호예요. 말하면 요원이 QR을 보여줘요<br>찾기 힘들면 [카드 까기]로 남은 카드를 바로 열어요</div>
+      <div class="two"><button class="btn" id="scanA">요원 QR 찍기</button><button class="btn alt" id="openBtn">카드 까기</button></div>
     </div>
 
     <h2>내 도감</h2>
     <div class="trade" id="trade" hidden><div class="tt"><span id="trT"></span><small>남는 카드로 없는 카드 받기</small></div><div class="tg" id="trG"></div></div>
-    <div class="dex" id="dex"></div>
+    <div id="dex"></div>
     <div class="msg" id="msg"></div>
   </div>
   <div class="chk"></div>
 </div>
 
-<div id="qrBig" hidden><p>직원에게 보여주세요</p><img id="qrL" alt=""><b id="qrN"></b><p style="opacity:.6">화면을 누르면 닫혀요</p></div>
+<div id="qrBig" class="paysh" hidden><h3>결제</h3><p style="font-weight:800">부스 직원에게 이 화면을 보여주세요</p><img id="qrL" alt=""><div class="code" id="qrN"></div><div class="pl"><div><span>요원 찾기 게임</span><b>10,000원</b></div><div><span>도감 상자 1개</span><b>1,000원</b></div><div><span>도감 상자 5개</span><b>5,000원</b></div><div><span>도감 상자 10개</span><b>10,000원</b></div></div><button class="cl">닫기</button></div>
 <div id="reveal"><div id="fx"></div><div id="rvDots"></div><button id="rvAll">전부 열기</button><div id="rvGridT"></div><div id="rvGrid"></div><div id="rvMs"></div><div id="rvSrc"></div><div id="rvStage"></div></div>
 
 <script src="../../mqscan.js?v=1120b"></script>
 <script src="../../qr.js"></script>
-<script src="common.js?v=1205q"></script>
+<script src="common.js?v=1205r"></script>
 <script>
 var K='agent_me_v1', S={};
 try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){S={}}
@@ -214,33 +223,39 @@ function msg(t){var m=$('msg');m.textContent=t||'';m.classList.toggle('show',!!t
 function sum(c){var n=0;for(var k in c)n+=c[k];return n;}
 
 var QRF='';
-function myQr(code){ if(QRF===code)return; QRF=code; try{var q=qrcode(0,'M');q.addData('AGENT-C:'+code);q.make();var u=q.createDataURL(8,2);$('qrS').src=u;$('qrL').src=u;$('qrN').textContent=code;}catch(e){} }
-$('qrBtn').onclick=function(){ $('qrBig').hidden=false; };
-$('qrBig').onclick=function(){ $('qrBig').hidden=true; };
+function myQr(code){ if(QRF===code)return; QRF=code; try{var q=qrcode(0,'M');q.addData('AGENT-C:'+code);q.make();var u=q.createDataURL(8,2);$('qrL').src=u;$('qrN').textContent=code;}catch(e){} }
+$('payBtn').onclick=function(){ $('qrBig').hidden=false; };
+$('qrBig').onclick=function(e){ if(e.target.closest('.cl')||e.target===this) this.hidden=true; };
 function render(v){
   V=v; $('short').textContent=v.short; myQr(v.short); $('nickT').textContent=v.nick; $('kinds').textContent=v.kinds+'/'+NCARD;
-  if(v.pity&&v.kinds<NCARD){ $('pity').hidden=false; $('pityI').style.width=(Math.min(v.dup||0,v.pity)/v.pity*100)+'%'; $('pityT').textContent='중복 '+(v.dup||0)+'/'+v.pity+' · 다 차면 새 카드 확정'; } else $('pity').hidden=true;
+  if(v.pity&&v.kinds<NCARD&&v.dup>0){ $('pity').hidden=false; $('pityI').style.width=(Math.min(v.dup||0,v.pity)/v.pity*100)+'%'; $('pityT').textContent='중복 '+(v.dup||0)+'/'+v.pity+' · 다 차면 새 카드 확정'; } else $('pity').hidden=true;
   /* 선물 단계(5·10·21·31·40종)를 5칸으로 똑같이 나눠 채움: 20종이면 정확히 3칸 */
   $('barI').style.width=(function(k){var P=[0,5,10,21,31,40];for(var j=1;j<6;j++)if(k<=P[j])return ((j-1)+(k-P[j-1])/(P[j]-P[j-1]))*20;return 100;})(v.kinds)+'%';
   var g=$('gift');
   if(v.tier){g.hidden=false;var nx=null;TIERS.forEach(function(x){if(!nx&&x.n>v.kinds)nx=x;});g.innerHTML='🎁 지금 '+esc(v.tier.name)+' 받을 수 있어요!<small>'+(nx?'더 도전하면 '+(nx.n-v.kinds)+'종 더 → '+esc(nx.name)+' · 받으면 카드 '+v.tier.n+'종이 빠져요':'부스에서 번호를 보여주세요')+'</small>';}else g.hidden=true;
-  var gm=v.game, playing=!!(gm&&!gm.done);
-  $('gameBox').hidden=!playing; $('way1').classList.toggle('on',playing);
-  $('way1St').textContent=playing?'진행 중 '+gm.found.length+'/'+gm.need:(gm&&gm.done?'완료! 다시 하려면 부스에서 패스':'부스에서 패스 사면 시작');
+  var gm=v.game, playing=!!(gm&&!gm.done), ug=[];
+  var nt=null;TIERS.forEach(function(x){if(!nt&&x.n>v.kinds)nt=x;});
+  if(nt&&nt.n-v.kinds<=3)ug.push('🔥 '+esc(nt.name)+'까지 딱 '+(nt.n-v.kinds)+'종!');
+  var left=playing?gm.need-gm.found.length-(gm.skip||0):0;
+  if(playing&&left<=3)ug.push('🕵️ 패스 카드 '+left+'장 남았어요!');
+  $('urge').hidden=!ug.length; $('urge').innerHTML=ug.join('<br>')+(ug.length?'<small>'+(playing?'요원 더 찾거나 [카드 까기]로 바로 열기':'상자 열면 바로 채울 수 있어요')+'</small>':'');
+  $('gameBox').hidden=!playing;
   if(playing){
-    $('gcount').textContent=(gm.found.length)+'/'+gm.need;
+    $('gcount').textContent=(gm.found.length+(gm.skip||0))+'/'+gm.need; $('openBtn').textContent='카드 까기 ('+left+'장 남음)';
     $('agents').innerHTML=gm.list.map(function(no){var a=ROSTER[no]||{name:'요원 '+no};var f=gm.found.indexOf(no)>=0;
       return '<div class="ag'+(f?' found':'')+(a.active===false?' rest':'')+'">'+(a.photo?'<img src="'+a.photo+'" alt="">':'<img alt="">')+'<p>'+no+'. '+esc(a.name)+'</p>'+(a.pw?'<div class="pw">'+esc(a.pw)+'</div>':'<div class="pw no">암호 준비 중</div>')+'</div>';}).join('');
   }
-  var h='';for(var i=0;i<NCARD;i++){var c=v.cards[i]||0;var ph=_cardAgent(i)&&_cardAgent(i).photo; h+='<div class="dc'+(c?'':' no')+'">'+(c>1?'<span class="x">+'+(c-1)+'</span>':'')+(!c&&ph?'<b class="q">?</b>':'<img src="'+cardImg(i)+'" alt="'+(c?cardName(i):'?')+'">')+'</div>';}
+  var h='';['common','rare','plat','legend'].forEach(function(gr){var ids=[],got=0;for(var i=0;i<NCARD;i++)if(RARE(i)===gr){ids.push(i);if(v.cards[i])got++;}
+    h+='<div class="gh '+gr+'"><i>'+GN[gr]+'</i><span>'+got+'/'+ids.length+(got<ids.length?' · '+(ids.length-got)+'장 더 필요':' · 다 모음!')+'</span></div><div class="dex">';
+    ids.forEach(function(i){var c=v.cards[i]||0;var ph=_cardAgent(i)&&_cardAgent(i).photo; h+='<div class="dc'+(c?'':' no')+'">'+(c>1?'<span class="x">+'+(c-1)+'</span>':'')+(!c&&ph?'<b class="q">?</b>':'<img src="'+cardImg(i)+'" alt="'+(c?cardName(i):'?')+'">')+'</div>';});h+='</div>';});
   $('dex').innerHTML=h;
   var ex=v.extra||0, miss={};for(var j=0;j<NCARD;j++)if(!v.cards[j])miss[RARE(j)]=1;
-  if(v.kinds<NCARD&&(ex>0||v.kinds>0)){ $('trade').hidden=false; $('trT').textContent='남는 카드 '+ex+'장';
+  if(v.kinds<NCARD&&ex>0){ $('trade').hidden=false; $('trT').textContent='남는 카드 '+ex+'장';
     $('trG').innerHTML=TRADE.map(function(t){var off=ex<t[2]||!miss[t[0]];return '<button class="g-'+t[0]+'" data-g="'+t[0]+'"'+(off?' disabled':'')+'>'+t[1]+'<small>'+(miss[t[0]]?t[2]+'장':'다 모음')+'</small></button>';}).join(''); } else $('trade').hidden=true;
 }
 
 /* 새 카드 연출: 화면 누르면 뒤집기, 한 번 더 누르면 다음. 등급마다 흐름이 다름 */
-var queue=[], qn=0, qi=0, st=0, lock=false, cur=null, rain=null, GN={common:'일반',rare:'레어',plat:'플래티넘',legend:'전설'};
+var queue=[], qn=0, qi=0, st=0, lock=false, cur=null, rain=null, GN={common:'노말',rare:'레어',plat:'플래티넘',legend:'레전드'};
 function rnd(a,b){return a+Math.random()*(b-a);}
 function pick(a){return a[Math.floor(Math.random()*a.length)];}
 function fxEl(css){var e=document.createElement('i');e.style.cssText=css;$('fx').appendChild(e);return e;}
@@ -344,7 +359,7 @@ $('reveal').onclick=function(){
   } else { lock=true; stopRain(); card.classList.add('out'); setTimeout(function(){lock=false;showNext();},240); }
 };
 function srcLabel(v,n){ if(v.src==='agent'){var a=ROSTER[v.srcAgent];return '요원 찾기 · '+v.srcAgent+'번'+(a?' '+a.name:'')+' 발견!';}
-  if(v.src==='box')return '도감 상자 '+n+'개'; if(v.src==='trade')return '남는 카드 교환'; return ''; }
+  if(v.src==='box')return '도감 상자 '+n+'개'; if(v.src==='trade')return '남는 카드 교환'; if(v.src==='open')return '패스 카드 바로 까기'; return ''; }
 function reveal(list,lb){ if(!list||!list.length)return;
   var base={},k; for(k in V.cards)base[k]=V.cards[k]; list.forEach(function(i){base[i]=(base[i]||0)-1;});
   var items=list.map(function(i){var n=!(base[i]>0);base[i]=(base[i]||0)+1;return{i:i,n:n,lb:lb};});
@@ -363,6 +378,11 @@ function trade(g){ var bs=$('trG').querySelectorAll('button'); for(var k=0;k<bs.
     .catch(function(e){ SFX.bad(); msg(e.message); if(V)render(V); });
 }
 $('trG').onclick=function(e){ var b=e.target.closest('button'); if(b&&!b.disabled)trade(b.getAttribute('data-g')); };
+function openOne(){ var b=$('openBtn'); b.disabled=true;
+  return api('agentOpen',{pid:S.pid}).then(function(v){ msg(''); total=sum(v.cards)-1; apply(v); })
+    .catch(function(e){ SFX.bad(); msg(e.message); }).then(function(){ b.disabled=false; });
+}
+$('openBtn').onclick=openOne;
 function find(code){
   return api('agentFind',{pid:S.pid,code:code}).then(function(v){ msg(''); total=sum(v.cards)-1; apply(v); })
     .catch(function(e){ SFX.bad(); msg(e.message); });

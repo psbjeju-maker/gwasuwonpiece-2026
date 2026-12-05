@@ -96,4 +96,4 @@ var SFX = {
   bad: function () { play('bad', { vol: 0.6 }); },
 };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-var TRADE = [['common', '일반', 5], ['rare', '레어', 10], ['plat', '플래티넘', 20], ['legend', '전설', 30]];
+var TRADE = [['common', '노말', 5], ['rare', '레어', 10], ['plat', '플래티넘', 20], ['legend', '레전드', 30]];
