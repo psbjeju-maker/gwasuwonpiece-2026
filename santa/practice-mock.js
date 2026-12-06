@@ -42,6 +42,17 @@
     var raw = String(d.code || ''), s = 0, pm = /^P(\d+)$/i.exec(raw); if (pm && +pm[1] >= 1 && +pm[1] <= 20) return +pm[1]; for (var i = 0; i < raw.length; i++) s += raw.charCodeAt(i);
     return raw ? (s % 20) + 1 : 0;
   }
+  /* 현장 투표 연습 데이터 */
+  var STAGE_TEAMS = ['나의 아이돌 아카데미아!', '다은아고마워', '윈터페스타에 입문했습니다! 보쿠동맹', '오또케든되어랏', 'Snowman', '홍예주', '멜트 때부터 보카로 들었음', '프로젝트 39', '울트라슈퍼여켐', '해파리', '레미엘의 무대', '이젠바칠심장도모자름'];
+  function svEv(e) { return e === 'rpd' ? 'rpd' : 'stage'; }
+  function svFake(teams) { var f = {}; teams.forEach(function (t) { f[t.n] = Math.floor(Math.random() * 25); }); return f; }
+  function sv(ev) { ev = svEv(ev); DB.sv = DB.sv || {};
+    if (!DB.sv[ev]) { var teams = ev === 'rpd' ? Array.apply(null, Array(30)).map(function (_, i) { return { n: i + 1, name: (i + 1) + '번', song: '' }; }) : STAGE_TEAMS.map(function (n, i) { return { n: i + 1, name: n, song: '' }; });
+      DB.sv[ev] = { status: 'ready', teams: teams, votes: {}, fake: svFake(teams), closeAt: 0, publishedAt: 0 }; }
+    return DB.sv[ev]; }
+  function svEff(v) { return v.status === 'closing' && !(v.closeAt > Date.now()) ? 'closed' : v.status; }
+  function svRank(v) { var by = {}; Object.keys(v.votes).forEach(function (k) { by[v.votes[k]] = (by[v.votes[k]] || 0) + 1; });
+    return v.teams.map(function (t) { return { n: t.n, name: t.name, votes: (v.fake[t.n] || 0) + (by[t.n] || 0) }; }).sort(function (a, b) { return b.votes - a.votes || a.n - b.n; }); }
   var H = {
     agentRoster: function () { return { agents: Object.keys(DB.roster).map(function (k) { return DB.roster[k]; }).filter(function (a) { return a.name; }) }; },
     agentStats: function (d) { pin(d); var by = {}, won = 0, pz = {}; DB.sales[DAY] = DB.sales[DAY] || []; DB.sales[DAY].forEach(function (x) { by[x] = (by[x] || 0) + 1; won += PRICE[x] || 0; });
@@ -72,6 +83,21 @@
     agentSelf: function (d) { var a = DB.roster[Number(d.no)]; if (!a || a.token !== d.t) throw E('요원 링크가 맞지 않아요');
       if (typeof d.active === 'boolean') a.active = d.active; if (typeof d.pw === 'string') a.pw = d.pw.slice(0, 20); save(); return { no: a.no, name: a.name, photo: a.photo, active: a.active, pw: a.pw }; },
 
+
+    /* 현장 투표 (무대·랜플) — 같은 폰의 다른 탭끼리 상태가 이어져서 진행자 화면과 손님 화면을 같이 연습 가능 */
+    stageGet: function (d) { var v = sv(d.ev), eff = svEff(v), o = { ev: svEv(d.ev), status: eff, now: Date.now(), closeAt: eff === 'closing' ? v.closeAt : 0, publishedAt: v.publishedAt || 0, teams: v.teams };
+      if (eff === 'live') o.top = svRank(v).slice(0, 3).map(function (t) { return { n: t.n, name: t.name }; });
+      if (eff === 'published') o.result = svRank(v);
+      if (d.my) o.my = v.votes[d.vid] || 0; return o; },
+    stageCast: function (d) { var v = sv(d.ev), e = svEff(v); if (!{ open: 1, live: 1, closing: 1 }[e]) throw E('지금은 투표 시간이 아니에요');
+      var t = Number(d.team) || 0; if (t) v.votes[d.vid] = t; else delete v.votes[d.vid]; save(); var o = H.stageGet({ ev: d.ev, vid: d.vid }); o.my = t; return o; },
+    stageHost: function (d) { pin(d); var ev = svEv(d.ev), v = sv(ev), a = d.action || 'get';
+      if (a === 'closing') { v.status = 'closing'; v.closeAt = Date.now() + Math.max(5, Math.min(120, Number(d.secs) || 30)) * 1000; }
+      else if (a === 'published') { v.status = 'published'; v.publishedAt = Date.now(); }
+      else if (/^(ready|open|live|closed)$/.test(a)) v.status = a;
+      else if (a === 'reset') { v.votes = {}; v.status = 'ready'; v.publishedAt = 0; v.fake = svFake(v.teams); }
+      save(); var r = svRank(v); return { ev: ev, status: svEff(v), now: Date.now(), closeAt: svEff(v) === 'closing' ? v.closeAt : 0, publishedAt: v.publishedAt || 0, key: 'practice', teams: v.teams, ranked: r, total: r.reduce(function (s, t) { return s + t.votes; }, 0) }; },
+
     /* 물품 보관소 */
     keepIssue: function (d) { pin(d); var n = Math.floor(Number(d.count)); if (!(n >= 1 && n <= 30)) throw E('짐 개수를 1~30으로 넣어 주세요');
       var ph = String(d.phone || '').replace(/[^0-9]/g, ''); if (ph && !/^01[0-9]{8,9}$/.test(ph)) throw E('전화번호를 확인해 주세요 (010으로 시작)');
@@ -101,7 +127,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     var b = document.createElement('div');
     b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#C8102E;color:#fff;font:800 14px Pretendard,sans-serif;padding:8px 12px;text-align:center';
-    b.innerHTML = '연습 중 · PIN 0000 · 진짜 돈·손님 아니에요 &nbsp;<a href="' + (location.pathname.indexOf('/keep/') > -1 ? '../' : '../') + 'practice.html" style="color:#FFC93C">연습 메뉴</a>';
+    b.innerHTML = '연습 중 · PIN 0000 · 진짜 돈·손님 아니에요 &nbsp;<a href="' + (/\/(agent|keep)\//.test(location.pathname) ? '../' : '') + 'practice.html" style="color:#FFC93C">연습 메뉴</a>';
     document.body.appendChild(b); document.body.style.paddingBottom = '48px';
   });
 })();

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>인기투표 진행 · 산타왔수다</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#FFF8EE;color:#173C2B;font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;word-break:keep-all}
+header{background:#0F4A2E;color:#fff;padding:12px 16px;font-weight:900;font-size:18px;border-radius:0 0 18px 18px}
+.wrap{max-width:480px;margin:0 auto;padding:14px 14px 90px}
+.card{background:#fff;border-radius:18px;box-shadow:0 3px 12px rgba(20,44,30,.08);padding:14px;margin-bottom:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tabs button{border:0;border-radius:14px;padding:14px;font:inherit;font-size:18px;font-weight:900;background:#fff;color:#0F4A2E;border:2px solid #D8E2D8}
+.tabs button.on{background:#0F4A2E;color:#fff;border-color:#0F4A2E}
+.now{display:flex;justify-content:space-between;align-items:center}
+.chip{display:inline-block;border-radius:99px;padding:6px 16px;font-weight:900;font-size:17px;color:#fff;background:#77847B}
+.chip.live{background:#C8102E}.chip.closing{background:#B08311}.chip.pub{background:#0F4A2E}
+.big{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:18px;font:inherit;font-size:20px;font-weight:900;color:#fff;background:#0F4A2E;box-shadow:0 4px 0 rgba(0,0,0,.18);margin-top:10px;text-align:left}
+.btn small{display:block;font-size:13px;font-weight:700;opacity:.85;margin-top:2px}
+.btn.r{background:#C8102E}.btn.y{background:#B08311}.btn.g{background:#fff;color:#0F4A2E;border:1px solid #D8E2D8;box-shadow:none}
+.btn.arm{background:#FFC93C!important;color:#4a3300!important}
+.btn:disabled{opacity:.4}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.secs{display:flex;gap:6px;margin-top:8px}.secs button{flex:1;border:2px solid #D8E2D8;background:#fff;border-radius:12px;padding:10px;font:inherit;font-weight:900;color:#0F4A2E}.secs button.on{background:#FFC93C;border-color:#FFC93C}
+.lbl{font-size:13px;font-weight:800;color:#77847B;margin:4px 2px 6px}
+.rk{display:grid;grid-template-columns:34px 1fr 46px;gap:8px;align-items:center;margin:6px 0;font-weight:800;font-size:15px}
+.rk i{font-style:normal;color:#C8102E}.rk em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:9px;background:#EEF2EC;overflow:hidden;margin-top:3px}.bar u{display:block;height:100%;background:linear-gradient(90deg,#F2C14E,#C8102E);border-radius:9px;transition:width .4s}
+.qr{display:block;margin:8px auto;width:190px;image-rendering:pixelated}
+.url{font-size:12px;word-break:break-all;color:#77847B;text-align:center}
+.pin input{width:100%;font:inherit;font-size:22px;padding:12px;border:2px solid #D8E2D8;border-radius:12px;margin:8px 0}
+.toast{position:fixed;left:12px;right:12px;bottom:60px;background:#0F4A2E;color:#fff;border-radius:14px;padding:14px;font-weight:800;text-align:center;z-index:50}.toast.bad{background:#C8102E}
+</style>
+</head>
+<body>
+<script>if(/[?&]practice/.test(location.search))document.write('<script src="practice-mock.js?v=2"><\/script>')</script>
+<header>인기투표 진행</header>
+<div class="wrap">
+ <div class="card pin" id="pinBox"><b style="font-size:18px">진행 PIN</b><input id="pin" type="password" inputmode="numeric" autocomplete="off"><button class="btn" id="pinGo">시작</button><p id="pinMsg" style="color:#C8102E;font-weight:800;margin-top:6px"></p></div>
+ <div id="main" hidden>
+  <div class="tabs"><button id="tS" class="on">무대 (12일)</button><button id="tR">랜플 (13일)</button></div>
+  <div class="card">
+   <div class="now"><span class="chip" id="chip">-</span><span class="big" id="tot">0표</span></div>
+   <div class="big" id="cdt" style="color:#B08311;margin-top:6px" hidden></div>
+  </div>
+  <div class="lbl">순서대로 누르세요</div>
+  <button class="btn r" id="bLive">1. 투표 시작<small>1인 1표, 바꿀 수 있어요 · 손님 화면에 1~3위가 보여요</small></button>
+  <button class="btn y" id="bClose">2. 마감 카운트다운 시작<small>손님 폰에 "마감까지 N초"가 뜨고, 끝나면 더는 못 바꿔요</small></button>
+  <div class="secs" id="secs"><button data-s="10">10초</button><button data-s="20">20초</button><button data-s="30" class="on">30초</button><button data-s="60">60초</button></div>
+  <button class="btn" id="bPub">3. 순위 공개<small>손님 폰에 두구두구 연출과 함께 1~3위가 나와요</small></button>
+  <div class="card" style="margin-top:14px"><div class="lbl">지금 득표 (진행자만 보임)</div><div id="rank"></div></div>
+  <div class="card"><div class="lbl">손님 입장 QR (이 화면을 보여 주거나 출력)</div><img class="qr" id="qr" alt=""><div class="url" id="url"></div></div>
+  <button class="btn g" id="bMore">더 보기 (순위 숨기고 시작 · 마감 · 초기화)</button>
+  <div id="more" hidden>
+   <button class="btn g" id="bOpen">순위 숨기고 투표 시작<small>1~3위를 손님에게 안 보여 줘요</small></button>
+   <button class="btn g" id="bClosed">바로 마감<small>카운트다운 없이 즉시 마감</small></button>
+   <button class="btn g" id="bReset">처음으로 (표 모두 삭제)<small>연습 후에만 쓰세요 · 두 번 눌러야 해요</small></button>
+  </div>
+ </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script src="../qr.js"></script>
+<script>
+var API='https://asia-northeast3-psbjeju-kuji.cloudfunctions.net/',KEY='agent_op_pin',PIN='',EV='stage',SECS=30,V=null,OFF=0,$=function(i){return document.getElementById(i)};
+try{PIN=localStorage.getItem(KEY)||''}catch(e){}
+function api(fn,d){return fetch(API+fn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:d})}).then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error.message||'다시 해 주세요');return j.result},function(){throw new Error('인터넷 연결을 확인해 주세요')})}
+function toast(t,bad){var m=$('toast');m.textContent=t;m.className='toast'+(bad?' bad':'');m.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){m.hidden=true},2600)}
+function arm(b,label,go){if(b.dataset.arm){delete b.dataset.arm;b.classList.remove('arm');b.innerHTML=b._t;go();return}
+  b._t=b.innerHTML;b.dataset.arm=1;b.classList.add('arm');b.innerHTML=label+'<small>한 번 더 누르면 실행</small>';
+  clearTimeout(b._x);b._x=setTimeout(function(){if(b.dataset.arm){delete b.dataset.arm;b.classList.remove('arm');b.innerHTML=b._t}},3000)}
+function host(act,extra){return api('stageHost',Object.assign({pin:PIN,ev:EV,action:act},extra||{})).then(function(r){V=r;OFF=r.now-Date.now();draw();return r}).catch(function(e){toast(e.message,true)})}
+var NAMES={ready:'시작 전',open:'투표 중 (순위 숨김)',live:'투표 중 (1~3위 공개)',closing:'마감 카운트다운',closed:'마감',published:'순위 공개됨'};
+function draw(){if(!V)return;var c=$('chip');c.textContent=NAMES[V.status]||V.status;c.className='chip'+(V.status==='live'||V.status==='open'?' live':V.status==='closing'?' closing':V.status==='published'?' pub':'');
+  $('tot').textContent=V.total+'표';
+  var mx=Math.max(1,V.ranked[0]?V.ranked[0].votes:1);
+  $('rank').innerHTML=V.ranked.slice(0,EV==='rpd'?10:12).map(function(t,i){return '<div class="rk"><i>'+(i+1)+'</i><div>'+(EV==='rpd'?t.n+'번':t.name.replace(/</g,'&lt;'))+'<div class="bar"><u style="width:'+Math.round(t.votes/mx*100)+'%"></u></div></div><em>'+t.votes+'</em></div>'}).join('');
+  var st=V.status;$('bLive').disabled=!(st==='ready'||st==='open');$('bClose').disabled=!(st==='live'||st==='open');$('bPub').disabled=!(st==='closed'||st==='closing');
+  var q=location.href.replace(/stagevote-host\.html.*$/,'stagevote.html')+'?ev='+EV+'&k='+encodeURIComponent(V.key||'')+(window.PRACTICE?'&practice=1':'');
+  if($('url').textContent!==q){$('url').textContent=q;try{var qq=qrcode(0,'M');qq.addData(q);qq.make();$('qr').src=qq.createDataURL(6,2)}catch(e){}}
+}
+setInterval(function(){var d=$('cdt');if(V&&V.status==='closing'){var r=Math.max(0,V.closeAt-(Date.now()+OFF));d.hidden=false;d.textContent='마감까지 '+Math.ceil(r/1000)+'초';if(r<=0){V.status='closed';draw()}}else d.hidden=true},300);
+setInterval(function(){if(PIN&&!$('main').hidden&&!document.hidden)host('get')},3000);
+function login(){api('stageHost',{pin:PIN,ev:EV,action:'get'}).then(function(r){try{localStorage.setItem(KEY,PIN)}catch(e){}$('pinBox').hidden=true;$('main').hidden=false;V=r;OFF=r.now-Date.now();draw()}).catch(function(e){$('pinBox').hidden=false;$('main').hidden=true;$('pinMsg').textContent=PIN?e.message:''})}
+$('pinGo').onclick=function(){PIN=$('pin').value.trim();login()};
+function tab(e){EV=e;$('tS').className=e==='stage'?'on':'';$('tR').className=e==='rpd'?'on':'';V=null;$('url').textContent='';host('get')}
+$('tS').onclick=function(){tab('stage')};$('tR').onclick=function(){tab('rpd')};
+$('secs').onclick=function(e){var b=e.target.closest('button');if(!b)return;SECS=+b.dataset.s;[].forEach.call($('secs').children,function(x){x.classList.toggle('on',x===b)})};
+$('bLive').onclick=function(){arm(this,'투표 시작',function(){host('live').then(function(){toast('투표를 열었어요')})})};
+$('bClose').onclick=function(){arm(this,SECS+'초 카운트다운 시작',function(){host('closing',{secs:SECS}).then(function(){toast('카운트다운 시작')})})};
+$('bPub').onclick=function(){arm(this,'순위 공개',function(){host('published').then(function(){toast('순위를 공개했어요')})})};
+$('bMore').onclick=function(){$('more').hidden=!$('more').hidden};
+$('bOpen').onclick=function(){host('open').then(function(){toast('순위 숨기고 시작')})};
+$('bClosed').onclick=function(){arm(this,'바로 마감',function(){host('closed').then(function(){toast('마감했어요')})})};
+$('bReset').onclick=function(){arm(this,'표 모두 삭제하고 처음으로',function(){host('reset').then(function(){toast('처음으로 돌렸어요')})})};
+if(PIN)login();
+</script>
+</body>
+</html>
