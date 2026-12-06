@@ -260,6 +260,11 @@ body.in .top,body.in .sub{display:none}
 #tbar button{border-radius:12px!important;box-shadow:var(--shb)}
 #tbar .x{border:1px solid #C8D7C9!important;background:var(--surf)!important;font-size:12.5px!important;box-shadow:0 2px 5px rgba(0,0,0,.06)!important}
 #tbar button:active{transform:translateY(2px)}
+
+/* 결제 화면: 폰이 작아도 아래 [닫기]까지 내려가게 (12-06) */
+.paysh{overflow-y:auto;-webkit-overflow-scrolling:touch;justify-content:flex-start;padding:16px 20px calc(24px + env(safe-area-inset-bottom,0px))}
+.paysh>:first-child{margin-top:auto}.paysh>:last-child{margin-bottom:auto;flex:none}
+.paysh img{width:min(62vw,260px,36vh)!important}
 </style>
 </head>
 <body>
