@@ -306,7 +306,7 @@ function render(v){
   /* 선물 단계(5·10·21·31·40종)를 5칸으로 똑같이 나눠 채움: 20종이면 정확히 3칸 */
   barSet((function(k){var P=[0,5,10,21,31,40];for(var j=1;j<6;j++)if(k<=P[j])return ((j-1)+(k-P[j-1])/(P[j]-P[j-1]))*20;return 100;})(v.kinds),v.kinds);
   var g=$('gift');
-  if(v.tier){g.hidden=false;var nx=null;TIERS.forEach(function(x){if(!nx&&x.n>v.kinds)nx=x;});g.innerHTML='<i class="gi">🎁</i> 지금 '+esc(v.tier.name)+' 받을 수 있어요!<small>'+(nx?'지금 선물을 받거나 더 높은 등급의 피규어 도전!!':'부스에서 받아 가세요')+'</small>';}else g.hidden=true;
+  if(v.tier){g.hidden=false;var nx=null;TIERS.forEach(function(x){if(!nx&&x.n>v.kinds)nx=x;});g.innerHTML='<i class="gi">🎁</i> '+esc(v.tier.name)+' 획득!!<small>'+(nx?'지금 선물을 받거나 더 높은 등급의 피규어 도전!!':'부스에서 받아 가세요')+'</small>';}else g.hidden=true;
   var nt0=null;TIERS.forEach(function(x){if(!nt0&&x.n>v.kinds)nt0=x;});
   $('mK').textContent='카드 '+v.kinds+'/'+NCARD;
   $('mN').textContent=nt0?nt0.name+'까지 '+(nt0.n-v.kinds)+'종':'다 모음!'; $('mN').className='nx'+(nt0&&nt0.n-v.kinds<=3?' hot':'');
@@ -327,7 +327,7 @@ function render(v){
     ids.forEach(function(i){var c=v.cards[i]||0;h+='<div class="dc g-'+gr+(c?'':' no')+'">'+(c>1?'<span class="x">+'+(c-1)+'</span>':'')+'<img src="'+cardImg(i)+'" alt="'+(c?CARDS[i]:'?')+'">'+'</div>';});});
   $('dex').innerHTML='<div class="dex">'+h+'</div>';
   var ex=v.extra||0, miss={};for(var j=0;j<NCARD;j++)if(!v.cards[j])miss[RARE(j)]=1;
-  if(v.kinds<NCARD&&ex>0){ $('trade').hidden=false; $('trT').textContent='남는 카드 '+ex+'장 → 교환';
+  if(v.kinds<NCARD&&ex>0){ $('trade').hidden=false; $('trT').textContent='남는 카드 '+ex+'장 → 새로운 카드 해금';
     $('trG').innerHTML=TRADE.map(function(t){var off=ex<t[2]||!miss[t[0]];return '<button class="g-'+t[0]+'" data-g="'+t[0]+'"'+(off?' disabled':'')+'>'+t[1]+'<small>'+(miss[t[0]]?t[2]+'장':'다 모음')+'</small></button>';}).join(''); } else $('trade').hidden=true;
 }
 
@@ -436,7 +436,7 @@ $('reveal').onclick=function(){
   } else { lock=true; stopRain(); card.classList.add('out'); setTimeout(function(){lock=false;showNext();},240); }
 };
 function srcLabel(v,n){ if(v.src==='agent'){var a=ROSTER[v.srcAgent];return '요원 찾기 · '+v.srcAgent+'번'+(a?' '+a.name:'')+' 발견!';}
-  if(v.src==='box')return '카드 뽑기 '+n+'회'; if(v.src==='trade')return '남는 카드 교환'; if(v.src==='open')return '패스 카드 바로 까기'; return ''; }
+  if(v.src==='box')return '카드 뽑기 '+n+'회'; if(v.src==='trade')return '새로운 카드 해금'; if(v.src==='open')return '패스 카드 바로 까기'; return ''; }
 function reveal(list,lb){ if(!list||!list.length)return;
   var base={},k; for(k in V.cards)base[k]=V.cards[k]; list.forEach(function(i){base[i]=(base[i]||0)-1;});
   var items=list.map(function(i){var n=!(base[i]>0);base[i]=(base[i]||0)+1;return{i:i,n:n,lb:lb};});
