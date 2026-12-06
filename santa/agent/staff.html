@@ -89,7 +89,7 @@ h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
       <div class="ag"><img id="aPh" alt=""><div><div class="nm" style="font-size:24px;font-weight:900" id="aNo"></div><div id="aSt"></div></div></div>
       <div class="f" id="aForm">
         <input type="text" id="aName" maxlength="30" placeholder="캐릭터 이름 (예: 리바이)">
-        <label><input type="file" id="aFile" accept="image/*" capture="environment">사진 찍기</label>
+        <div style="display:flex;gap:8px"><label style="flex:1"><input type="file" id="aFile" accept="image/*" capture="environment">사진 찍기</label><label style="flex:1"><input type="file" id="aFile2" accept="image/*">사진 올리기</label></div>
         <img id="aPrev" class="prev" alt="" hidden>
         <button class="k red" id="aSave">등록</button>
       </div>
@@ -181,7 +181,7 @@ function drawAgent(edit){ const a=AG, on=!!a.name;
     const u=location.href.replace(/staff\.html.*$/,'me.html')+'?no='+a.no+'&t='+a.token+(window.PRACTICE?'&practice=1':'');
     try{const q=qrcode(0,'M');q.addData(u);q.make();$('aQr').src=q.createDataURL(6,2);}catch(e){} }
 }
-$('aFile').onchange=function(){ const f=this.files&&this.files[0]; if(!f)return; const img=new Image();
+$('aFile2').onchange=$('aFile').onchange=function(){ const f=this.files&&this.files[0]; if(!f)return; const img=new Image();
   img.onload=()=>{const s=Math.min(1,480/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);let q=.8;PHOTO=c.toDataURL('image/jpeg',q);while(PHOTO.length>200000&&q>.3){q-=.1;PHOTO=c.toDataURL('image/jpeg',q);}
     $('aPrev').src=PHOTO;$('aPrev').hidden=false;URL.revokeObjectURL(img.src);};
