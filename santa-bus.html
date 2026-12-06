@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>산타왔수다 셔틀버스·물품 보관소 신청 · 메이커앤하비</title>
+<title>산타왔수다 셔틀버스 운행 취소 안내 · 메이커앤하비</title>
 <meta property="og:title" content="산타왔수다 셔틀버스·물품 보관소 신청">
 <meta property="og:description" content="12월 12일(토)·13일(일) 중문 컨벤션 제2센터 · 하루 왕복 10,000원">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -117,7 +117,7 @@ button:disabled{opacity:.6}
     <li><b>18:05</b>남녕고</li>
     <li><b>18:20</b>제주시청 도착</li></ul></section>
 
-  <div class="closed" id="closed">신청이 마감되었습니다.</div>
+  <div class="closed" id="closed">탑승 인원이 부족해 셔틀버스는 운행하지 않습니다.<br><br>물품 보관소는 사전 신청 없이<br>행사 당일 현장에서 결제해 주세요.<br>(하루 2,000원, 탈의실 이용 포함)<br><br>신청해 주신 분들께는 문자로 따로 안내드렸습니다.</div>
 
   <form id="f" novalidate>
     <div class="f" id="fDays"><span class="t">셔틀버스 탑승 날짜</span>
@@ -197,7 +197,7 @@ button:disabled{opacity:.6}
   try{var app=firebase.apps.length?firebase.app():firebase.initializeApp(FIREBASE);db=firebase.firestore(app);}catch(e){}
   function $(i){return document.getElementById(i);}
   var f=$("f"),btn=$("btn"),msg=$("msg");
-  if(Date.now()>new Date(CLOSE_AT).getTime()){f.hidden=true;$("closed").style.display="block";}
+  f.hidden=true;$("closed").style.display="block";Array.prototype.forEach.call(document.querySelectorAll(".price,.pts,.road"),function(e){e.style.display="none"});
 
   /* 날짜별 신청 인원 (반려 건 제외) */
   function count(){
