@@ -261,10 +261,10 @@ function render(v){
   if(nt&&nt.n-v.kinds<=3)ug.push('🔥 '+esc(nt.name)+'까지 딱 '+(nt.n-v.kinds)+'종!');
   var left=playing?gm.need-gm.found.length-(gm.skip||0):0;
   if(playing&&left<=3)ug.push('🕵️ 패스 카드 '+left+'장 남았어요!');
-  if(v.tier)ug=[]; $('urge').hidden=!ug.length; $('urge').innerHTML=ug.join('<br>')+(ug.length?'<small>'+(playing?'요원 더 찾거나 [카드 까기]로 바로 열기':'상자 열면 바로 채울 수 있어요')+'</small>':'');
+  if(v.tier)ug=[]; $('urge').hidden=!ug.length; $('urge').innerHTML=ug.join('<br>')+(ug.length?'<small>'+(playing?'요원 더 찾거나 [남은 카드 다 까기]':'상자 열면 바로 채울 수 있어요')+'</small>':'');
   $('gameBox').hidden=!playing;
   if(playing){
-    $('gcount').textContent=(gm.found.length+(gm.skip||0))+'/'+gm.need; $('openBtn').textContent='카드 까기 ('+left+'장 남음)';
+    $('gcount').textContent=(gm.found.length+(gm.skip||0))+'/'+gm.need; $('openBtn').textContent='남은 '+left+'장 다 까기';
     $('agents').innerHTML=gm.list.map(function(no){var a=ROSTER[no]||{name:'요원 '+no};var f=gm.found.indexOf(no)>=0;
       return '<div class="ag'+(f?' found':'')+(a.active===false?' rest':'')+'">'+(a.photo?'<img src="'+a.photo+'" alt="">':'<img alt="">')+'<p>'+no+'. '+esc(a.name)+'</p>'+(a.pw?'<div class="pw">'+esc(a.pw)+'</div>':'<div class="pw no">암호 준비 중</div>')+'</div>';}).join('');
   }
@@ -402,7 +402,7 @@ function trade(g){ var bs=$('trG').querySelectorAll('button'); for(var k=0;k<bs.
 }
 $('trG').onclick=function(e){ var b=e.target.closest('button'); if(b&&!b.disabled)trade(b.getAttribute('data-g')); };
 function openOne(){ var b=$('openBtn'); b.disabled=true;
-  return api('agentOpen',{pid:S.pid}).then(function(v){ msg(''); total=sum(v.cards)-1; apply(v); })
+  return api('agentOpen',{pid:S.pid,all:true}).then(function(v){ msg(''); total=sum(v.cards)-1; apply(v); })
     .catch(function(e){ SFX.bad(); msg(e.message); }).then(function(){ b.disabled=false; });
 }
 $('openBtn').onclick=openOne;
