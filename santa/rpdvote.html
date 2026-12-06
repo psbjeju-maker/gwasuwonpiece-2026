@@ -198,9 +198,9 @@ ol.rank li.top:after{content:'';position:absolute;top:0;bottom:0;left:-40%;width
 <body>
 <div class="bar"><div class="in"><img src="img/mhlogo.png" alt=""><div class="t">산타왔수다</div><span class="stp" id="stp"><i></i><b id="stpT">불러오는 중</b></span></div></div>
 <section class="hero"><div class="in"><div class="eyebrow">RANDOM PLAY DANCE</div><h1>랜플댄<em>인기투표</em></h1>
-<div class="chips"><span class="chip y">1인 1표 · 바꿀 수 있어요</span><span class="chip">12/13(일)</span><span class="chip">1~30번</span></div></div></section>
+<div class="chips"><span class="chip y">1인 1표</span><span class="chip">12/13(일)</span></div></div></section>
 <div class="wrap"><div class="panel">
-  <div class="note2" id="note2">이름표를 단 사람 중 <b>제일 잘한 한 명</b>의 번호를 눌러 주세요</div>
+  <div id="note2"></div>
   <div id="res"></div>
   <div id="box"></div>
   <div class="msg" id="msg"></div>
@@ -216,6 +216,7 @@ ol.rank li.top:after{content:'';position:absolute;top:0;bottom:0;left:-40%;width
 <div class="foot"><button class="pill" id="cancel">투표 취소</button></div>
 <div class="toast" id="toast"></div>
 <div class="ban" id="ban">투표 시작!</div>
+<script>if(/[?&]ev=rpd/.test(location.search))location.replace("rpdvote.html"+location.search);</script>
 <script>if(/[?&]practice/.test(location.search))document.write('<script src="practice-mock.js?v=2"><\/script>')</script>
 <script>
 var API='https://asia-northeast3-psbjeju-kuji.cloudfunctions.net/';
