@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>산타왔수다 물품 보관 번호표</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#FFF8EE;color:#173C2B;font-family:Pretendard,system-ui,sans-serif;text-align:center;word-break:keep-all;min-height:100vh}
+header{background:linear-gradient(145deg,#135337,#0F4A2E 65%,#0A3B26);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 20px;border-radius:0 0 18px 18px}
+header small{color:#FFC93C;font-weight:800;font-size:13px}
+header h1{font-size:22px;font-weight:900;margin-top:2px}
+.wrap{max-width:420px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:18px;box-shadow:0 3px 12px rgba(20,44,30,.08);padding:20px 16px}
+.chip{display:inline-block;border-radius:100px;padding:5px 16px;font-size:16px;font-weight:900;color:#fff;background:#0F4A2E}
+.chip.out{background:#8a94ad}
+.no{font-size:96px;font-weight:900;color:#C8102E;line-height:1.05;margin-top:8px;font-variant-numeric:tabular-nums}
+.no small{font-size:32px;color:#0F4A2E}
+.cnt{font-size:20px;font-weight:800;margin-top:2px}
+.qr{display:block;margin:14px auto 0;width:220px;image-rendering:pixelated}
+.tip{background:#FFF4D6;border-radius:12px;padding:12px;margin-top:14px;font-size:16px;font-weight:800}
+.err{background:#FBE8EB;color:#A70C26;border-radius:12px;padding:16px;font-size:17px;font-weight:800}
+.sub{margin-top:12px;font-size:14px;font-weight:700;color:#6b7a70}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><small>산타왔수다 12/12~13</small><h1>물품 보관 번호표</h1></header>
+<div class="wrap">
+  <div class="card" id="ok" hidden>
+    <span class="chip" id="chip"></span>
+    <div class="no" id="no"></div>
+    <div class="cnt" id="cnt"></div>
+    <img class="qr" id="qr" alt="">
+    <div class="tip" id="tip">찾으실 때 이 화면을 직원에게 보여 주세요</div>
+  </div>
+  <div class="err" id="err" hidden></div>
+  <p class="sub">이 화면은 저장해 두세요. 끄고 다시 열어도 그대로예요</p>
+</div>
+<script src="../../qr.js"></script>
+<script>
+(function(){
+var API='https://asia-northeast3-psbjeju-kuji.cloudfunctions.net/',$=function(i){return document.getElementById(i)};
+var code=(new URLSearchParams(location.search).get('t')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function api(fn,data){return fetch(API+fn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:data})})
+  .then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error.message||'표를 찾을 수 없어요');return j.result;},function(){throw new Error('인터넷 연결을 확인해 주세요');});}
+var drawn='';
+function draw(t){
+  $('ok').hidden=false;$('err').hidden=true;
+  $('no').innerHTML=t.no+'<small>번</small>';$('cnt').textContent='짐 '+t.count+'개';
+  $('chip').textContent=t.out?'찾아감':'보관 중';$('chip').className='chip'+(t.out?' out':'');
+  $('tip').textContent=t.out?'짐을 찾아가셨어요. 감사합니다!':'찾으실 때 이 화면을 직원에게 보여 주세요';
+  $('qr').hidden=!!t.out;
+  if(!drawn){drawn=1;try{var q=qrcode(0,'M');q.addData(location.origin+location.pathname+'?t='+code);q.make();$('qr').src=q.createDataURL(6,2);}catch(e){}}
+}
+function load(){api('keepGet',{code:code}).then(draw).catch(function(e){if(!drawn){$('ok').hidden=true;$('err').hidden=false;$('err').textContent=e.message;}});}
+if(code.length!==6){$('err').hidden=false;$('err').textContent='문자로 받은 링크로 열어 주세요';}
+else{load();setInterval(load,20000);}
+})();
+</script>
+</body>
+</html>
