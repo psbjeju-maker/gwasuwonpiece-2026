@@ -306,7 +306,7 @@ function render(v){
   /* 선물 단계(5·10·21·31·40종)를 5칸으로 똑같이 나눠 채움: 20종이면 정확히 3칸 */
   barSet((function(k){var P=[0,5,10,21,31,40];for(var j=1;j<6;j++)if(k<=P[j])return ((j-1)+(k-P[j-1])/(P[j]-P[j-1]))*20;return 100;})(v.kinds),v.kinds);
   var g=$('gift');
-  if(v.tier){g.hidden=false;var nx=null;TIERS.forEach(function(x){if(!nx&&x.n>v.kinds)nx=x;});g.innerHTML='<i class="gi">🎁</i> 지금 '+esc(v.tier.name)+' 받을 수 있어요!<small>'+(nx?'부스에서 받거나, 더 모아서 '+esc(nx.name)+' 도전':'부스에서 받아 가세요')+'</small>';}else g.hidden=true;
+  if(v.tier){g.hidden=false;var nx=null;TIERS.forEach(function(x){if(!nx&&x.n>v.kinds)nx=x;});g.innerHTML='<i class="gi">🎁</i> 지금 '+esc(v.tier.name)+' 받을 수 있어요!<small>'+(nx?'지금 선물을 받거나 더 높은 등급의 피규어 도전!!':'부스에서 받아 가세요')+'</small>';}else g.hidden=true;
   var nt0=null;TIERS.forEach(function(x){if(!nt0&&x.n>v.kinds)nt0=x;});
   $('mK').textContent='카드 '+v.kinds+'/'+NCARD;
   $('mN').textContent=nt0?nt0.name+'까지 '+(nt0.n-v.kinds)+'종':'다 모음!'; $('mN').className='nx'+(nt0&&nt0.n-v.kinds<=3?' hot':'');
