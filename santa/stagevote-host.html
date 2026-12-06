@@ -78,7 +78,7 @@ function draw(){if(!V)return;var c=$('chip');c.textContent=NAMES[V.status]||V.st
   var mx=Math.max(1,V.ranked[0]?V.ranked[0].votes:1);
   $('rank').innerHTML=V.ranked.slice(0,EV==='rpd'?10:12).map(function(t,i){return '<div class="rk"><i>'+(i+1)+'</i><div>'+(EV==='rpd'?t.n+'번':t.name.replace(/</g,'&lt;'))+'<div class="bar"><u style="width:'+Math.round(t.votes/mx*100)+'%"></u></div></div><em>'+t.votes+'</em></div>'}).join('');
   var st=V.status;$('bLive').disabled=!(st==='ready'||st==='open');$('bClose').disabled=!(st==='live'||st==='open');$('bPub').disabled=!(st==='closed'||st==='closing');
-  var q=location.href.replace(/stagevote-host\.html.*$/,'stagevote.html')+'?ev='+EV+'&k='+encodeURIComponent(V.key||'')+(window.PRACTICE?'&practice=1':'');
+  var q=location.href.replace(/stagevote-host\.html.*$/,EV==='rpd'?'rpdvote.html':'stagevote.html')+'?ev='+EV+'&k='+encodeURIComponent(V.key||'')+(window.PRACTICE?'&practice=1':'');
   if($('url').textContent!==q){$('url').textContent=q;try{var qq=qrcode(0,'M');qq.addData(q);qq.make();$('qr').src=qq.createDataURL(6,2)}catch(e){}}
 }
 setInterval(function(){var d=$('cdt');if(V&&V.status==='closing'){var r=Math.max(0,V.closeAt-(Date.now()+OFF));d.hidden=false;d.textContent='마감까지 '+Math.ceil(r/1000)+'초';if(r<=0){V.status='closed';draw()}}else d.hidden=true},300);

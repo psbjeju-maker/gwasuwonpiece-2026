@@ -147,6 +147,7 @@ body.cdon .wrap{padding-top:108px}
 <div class="foot"><button class="pill" id="cancel">투표 취소</button></div>
 <div class="toast" id="toast"></div>
 <div class="ban" id="ban">투표 시작!</div>
+<script>if(/[?&]ev=rpd/.test(location.search))location.replace("rpdvote.html"+location.search);</script>
 <script>if(/[?&]practice/.test(location.search))document.write('<script src="practice-mock.js?v=2"><\/script>')</script>
 <script>
 var API='https://asia-northeast3-psbjeju-kuji.cloudfunctions.net/';
