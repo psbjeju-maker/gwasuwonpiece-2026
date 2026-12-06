@@ -87,12 +87,15 @@ agt:{t:'요원은 뭐 해요?',s:[
 tbl:{t:'선물은 몇 종?',g:1}
 };
 var $=function(i){return document.getElementById(i)};
-document.querySelectorAll('.menu button').forEach(function(b){b.onclick=function(){
-  var d=S[b.dataset.k],h='';
+function show(){var k=(location.hash||'').slice(1),d=S[k];
+  if(!d){$('v').style.display='none';$('m').style.display='block';return;}
+  var h='';
   if(d.g)h='<div class="st"><div class="gift"><div><b>5</b>간식</div><div><b>10</b>미니굿즈</div><div><b>21</b>피규어A</div><div><b>31</b>피규어B</div><div><b>40</b>스페셜</div></div></div>';
   else{d.s.forEach(function(x,i){h+='<div class="st"><i>'+(i+1)+'</i><p>'+x+'</p></div>';});if(d.w)h+='<div class="warn">'+d.w+'</div>';}
-  $('t').textContent=d.t;$('b').innerHTML=h;$('m').style.display='none';$('v').style.display='block';scrollTo(0,0);};});
-$('bk').onclick=function(){$('v').style.display='none';$('m').style.display='block';};
+  $('t').textContent=d.t;$('b').innerHTML=h;$('m').style.display='none';$('v').style.display='block';scrollTo(0,0);}
+document.querySelectorAll('.menu button').forEach(function(b){b.onclick=function(){location.hash=b.dataset.k;};});
+$('bk').onclick=function(){history.back();setTimeout(function(){if(location.hash)location.hash='';},250);};
+window.addEventListener('hashchange',show);show();
 </script>
 </body>
 </html>
