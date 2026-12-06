@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>스태프 안내 · 요원 찾기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#FFF8EE;color:#173C2B;font-family:Pretendard,sans-serif;word-break:keep-all}
+.wrap{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:24px;font-weight:900;color:#0F4A2E;margin:6px 0 14px}
+.menu{display:grid;gap:10px}
+.menu button{border:0;border-radius:16px;padding:20px 18px;font:inherit;font-size:21px;font-weight:900;text-align:left;color:#fff;background:#0F4A2E;box-shadow:0 4px 0 rgba(0,0,0,.18);display:flex;justify-content:space-between;align-items:center}
+.menu button small{font-size:14px;font-weight:700;opacity:.85}
+.menu button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.menu .r{background:#C8102E}.menu .y{background:#B08311}.menu .w{background:#fff;color:#0F4A2E;border:1px solid #D8E2D8}
+.menu .lbl{font-size:13px;font-weight:800;color:#77847B;margin:8px 2px -2px}
+#v{display:none}
+.back{border:0;background:#fff;border-radius:100px;padding:8px 16px;font:inherit;font-size:15px;font-weight:800;color:#0F4A2E;box-shadow:0 2px 6px rgba(0,0,0,.08);margin-bottom:12px}
+#v h2{font-size:26px;font-weight:900;color:#0F4A2E;margin-bottom:12px}
+.st{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:16px;box-shadow:0 3px 12px rgba(20,44,30,.08);padding:16px;margin-bottom:10px}
+.st i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#0F4A2E;color:#FFC93C;font-style:normal;font-weight:900;font-size:16px}
+.st p{font-size:19px;font-weight:700;line-height:1.5}
+.st b{color:#C8102E}
+.st .sub{display:block;font-size:14px;font-weight:600;color:#77847B;margin-top:2px}
+.say{display:block;background:#0F4A2E;color:#fff;border-radius:12px;padding:10px 14px;margin-top:8px;font-size:17px;font-weight:800}
+.warn{background:#FBE8EB;color:#A70C26;border-radius:12px;padding:12px;font-weight:800;font-size:16px;margin-top:4px}
+.gift{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.gift div{background:#F4F7F2;border-radius:10px;padding:8px 2px;font-size:13px;font-weight:800}
+.gift div b{display:block;font-size:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="m">
+  <h1>스태프 안내</h1>
+  <div class="menu">
+    <div class="lbl">직원</div>
+    <button class="r" data-k="pay">결제 받기<small>▶</small></button>
+    <button class="r" data-k="gift">선물 주기<small>▶</small></button>
+    <button class="r" data-k="reg">아침 요원 등록<small>▶</small></button>
+    <div class="lbl">손님이 물어볼 때</div>
+    <button data-k="cus">손님은 뭐 해요?<small>▶</small></button>
+    <button class="y" data-k="agt">요원은 뭐 해요?<small>▶</small></button>
+    <button class="w" data-k="tbl">선물은 몇 종?<small>▶</small></button>
+  </div>
+</div>
+
+<div id="v"><button class="back" id="bk">← 처음으로</button><h2 id="t"></h2><div id="b"></div></div>
+</div>
+
+<script>
+var S={
+pay:{t:'결제 받기',s:[
+ '운영 화면을 열고 <b>PIN</b> 입력',
+ '<b>[QR 찍기]</b>로 손님 폰의 QR 찍기<span class="sub">안 찍히면 번호 4자리 입력 → [열기]</span>',
+ '손님이 고른 <b>상품 버튼</b> 누르기<span class="sub">게임패스 · 5회 · 10회 · 30회</span>',
+ '<b>한 번 더</b> 눌러 확정',
+ '돈 받기 → 손님 폰에 바로 반영돼요']},
+gift:{t:'선물 주기',s:[
+ '손님 QR 찍기 → <b>"지금 줄 수 있는 선물"</b>이 떠요',
+ '화면의 멘트 읽어 주기<span class="say">"8종만 더 모으면 피규어 B! 더 도전하시겠어요?"</span>',
+ '지금 받겠다고 하면 <b>[주기]</b> 누르고 <b>한 번 더</b> 눌러 확정',
+ '실물 전달<span class="sub">피규어는 목록에서 하나 고르게 하기</span>']},
+reg:{t:'아침 요원 등록',s:[
+ '요원에게 명찰 하나 건네기',
+ '운영 화면 <b>[QR 찍기]</b>로 그 명찰 찍기',
+ '<b>이름</b> 쓰고 <b>사진</b> 찍고 <b>[등록]</b>',
+ '화면에 뜬 <b>요원 폰용 QR</b>을 요원이 자기 폰으로 찍기',
+ '요원이 <b>오늘 암호</b> 적고 [암호 저장]<span class="sub">폰이 없으면 운영 화면 [오늘 암호] 칸에 대신 적기</span>']},
+cus:{t:'손님은 뭐 해요?',s:[
+ '안내판 <b>QR</b> 찍고 시작',
+ '앱 아래 <b>[결제하기]</b> 화면을 직원에게 보여 주기',
+ '앱에 뜬 요원을 찾아서 <b>암호</b> 말하기',
+ '앱 안의 <b>[요원 QR 찍기]</b>로 명찰 찍기 → 카드 1장',
+ '<b>"획득!!"</b>이 뜨면 부스로 와서 선물 받기'],
+ w:'명찰을 폰 기본 카메라로 찍으면 카드가 안 나와요. 앱 안에서 찍어야 해요'},
+agt:{t:'요원은 뭐 해요?',s:[
+ '아침에 부스에서 <b>등록</b>',
+ '내 폰에 <b>오늘 암호</b> 적고 저장',
+ '손님이 암호를 말하면 <b>명찰 QR</b> 보여 주기',
+ '쉴 땐 내 폰에서 <b>[잠깐 쉬기]</b>']},
+tbl:{t:'선물은 몇 종?',g:1}
+};
+var $=function(i){return document.getElementById(i)};
+document.querySelectorAll('.menu button').forEach(function(b){b.onclick=function(){
+  var d=S[b.dataset.k],h='';
+  if(d.g)h='<div class="st"><div class="gift"><div><b>5</b>간식</div><div><b>10</b>미니굿즈</div><div><b>21</b>피규어A</div><div><b>31</b>피규어B</div><div><b>40</b>스페셜</div></div></div>';
+  else{d.s.forEach(function(x,i){h+='<div class="st"><i>'+(i+1)+'</i><p>'+x+'</p></div>';});if(d.w)h+='<div class="warn">'+d.w+'</div>';}
+  $('t').textContent=d.t;$('b').innerHTML=h;$('m').style.display='none';$('v').style.display='block';scrollTo(0,0);};});
+$('bk').onclick=function(){$('v').style.display='none';$('m').style.display='block';};
+</script>
+</body>
+</html>
