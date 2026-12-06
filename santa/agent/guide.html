@@ -21,11 +21,13 @@ h2{font-size:18px;font-weight:900;color:#0F4A2E;margin:6px 2px 8px}
 .gift{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;background:#fff;border-radius:16px;box-shadow:0 3px 12px rgba(20,44,30,.08);padding:12px 8px}
 .gift div{background:#F4F7F2;border-radius:10px;padding:8px 2px;font-size:13px;font-weight:800}
 .gift div b{display:block;font-size:20px;color:#C8102E}
+.bk{display:block;border:0;border-radius:100px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:15px;font-weight:800;padding:7px 14px;margin-bottom:10px}
+.app{display:block;text-align:center;text-decoration:none;border-radius:14px;padding:16px;margin-top:16px;font-size:19px;font-weight:900;color:#fff;background:#0F4A2E;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><small>산타왔수다</small><h1>비밀 요원 찾기<br>이렇게 해요</h1></header>
+<header><button class="bk" id="bk">← 뒤로</button><small>산타왔수다</small><h1>비밀 요원 찾기<br>이렇게 해요</h1></header>
 <div class="st"><i>1</i><p>앱 아래 <b>[결제하기]</b>를 부스 직원에게 보여 주세요</p></div>
 <div class="st"><i>2</i><p>앱에 뜬 요원을 찾아 <b>암호</b>를 말해요</p></div>
 <div class="st"><i>3</i><p>앱 안의 <b>[요원 QR 찍기]</b>로 요원 명찰을 찍어요 → 카드 1장</p></div>
@@ -33,6 +35,8 @@ h2{font-size:18px;font-weight:900;color:#0F4A2E;margin:6px 2px 8px}
 <div class="warn">명찰을 폰 기본 카메라로 찍으면 카드가 안 나와요. 꼭 앱 안에서 찍어 주세요</div>
 <h2>선물 (모은 카드 종류)</h2>
 <div class="gift"><div><b>5</b>간식</div><div><b>10</b>미니굿즈</div><div><b>21</b>피규어A</div><div><b>31</b>피규어B</div><div><b>40</b>스페셜</div></div>
+<a class="app" href="./">게임 앱 열기</a>
 </div>
+<script>document.getElementById("bk").onclick=function(){if(history.length>1)history.back();else location.href="./";};</script>
 </body>
 </html>
