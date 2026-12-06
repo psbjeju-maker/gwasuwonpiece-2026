@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>산타왔수다 오는 길 · 제주국제컨벤션센터 제2센터</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Malgun Gothic",sans-serif;background:#eef6f0;color:#12261b;text-align:center;padding:36px 20px}
+h1{font-size:24px;line-height:1.35}
+p{margin:12px 0 26px;color:#456;font-size:16px;line-height:1.5}
+a.b{display:block;max-width:420px;margin:0 auto 14px;padding:20px;border-radius:16px;background:#03c75a;color:#fff;font-size:20px;font-weight:800;text-decoration:none}
+a.b.w{background:#fff;color:#03c75a;border:2px solid #03c75a;font-size:17px}
+small{display:block;margin-top:18px;color:#789;font-size:13px}
+</style>
+</head>
+<body>
+<h1>산타왔수다<br>오는 길</h1>
+<p>12/12(토)·13(일)<br>제주국제컨벤션센터 제2센터<br>(서귀포시 중문관광로, 중문동 2642)</p>
+<a class="b" id="app" href="#">네이버 지도로 길찾기<br><span style="font-size:14px;font-weight:600">내 위치에서 버스 확인</span></a>
+<a class="b w" id="web" href="#">앱이 안 열리면 여기</a>
+<small>도착지가 자동으로 들어가 있어요. 출발지는 '내 위치'를 눌러 주세요.</small>
+<script>
+var N="제주국제컨벤션센터 제2센터",LAT=33.24416,LNG=126.42058;
+var web="https://map.naver.com/p/directions/-/"+LNG+","+LAT+","+encodeURIComponent(N)+"/-/transit";
+var app="nmap://route/public?dlat="+LAT+"&dlng="+LNG+"&dname="+encodeURIComponent(N)+"&appname=kr.makernhobby.santa";
+document.getElementById("web").href=web;
+document.getElementById("app").href=app;
+var mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
+if(mobile){
+  var t=setTimeout(function(){location.href=web},2200);
+  document.addEventListener("visibilitychange",function(){if(document.hidden)clearTimeout(t)});
+  location.href=app;
+}else{location.href=web}
+</script>
+</body>
+</html>
