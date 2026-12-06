@@ -52,6 +52,7 @@ input[type=tel],input[type=password],input[type=number]{width:100%;font:inherit;
 </style>
 </head>
 <body>
+<script>if(/[?&]practice/.test(location.search))document.write('<script src="../practice-mock.js?v=1'+'"><\/script>')</script>
 <header><b>물품 보관소 · 운영</b><button id="hHome" hidden>처음</button></header>
 <div class="wrap">
 
@@ -138,7 +139,7 @@ $('pre').onchange=upPrice;
 $('phone').oninput=function(){var d=this.value.replace(/\D/g,'').slice(0,11);this.value=d.length>7?d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7):d.length>3?d.slice(0,3)+'-'+d.slice(3):d;};
 $('issue').onclick=function(){var b=this;arm(b,'발급',function(){
   api('keepIssue',{pin:PIN,count:CNT,phone:$('phone').value,pre:$('pre').checked}).then(showDone).catch(function(e){toast(e.message,true)});});};
-function link(t){return SITE+'?t='+t.code;}
+function link(t){return SITE+'?t='+t.code+(window.PRACTICE?'&practice=1':'');}
 function showDone(t){CUR=t;$('dNo').innerHTML=t.no+'<small>번</small>';$('dCnt').textContent='짐 '+t.count+'개'+(t.pre?' · 사전 결제':' · 2,000원');
   try{var q=qrcode(0,'M');q.addData(link(t));q.make();$('dQr').src=q.createDataURL(6,2);}catch(e){}
   $('sms').hidden=!t.phone;view('done');}

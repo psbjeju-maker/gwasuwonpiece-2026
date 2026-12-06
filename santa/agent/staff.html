@@ -62,6 +62,7 @@ h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
 </style>
 </head>
 <body>
+<script>if(/[?&]practice/.test(location.search))document.write('<script src="../practice-mock.js?v=1'+'"><\/script>')</script>
 <header><b>요원 찾기 · 운영</b><button id="hStat" hidden>현황</button></header>
 <div class="wrap">
   <div id="pinBox" class="card"><b style="font-size:18px">운영 PIN</b><div class="alt"><input id="pin" type="password" inputmode="numeric" autocomplete="off"><button id="pinGo">시작</button></div><p id="pinMsg" style="margin-top:8px;color:var(--red);font-weight:800"></p></div>
@@ -177,7 +178,7 @@ function drawAgent(edit){ const a=AG, on=!!a.name;
   $('aForm').hidden=on&&!edit; $('aOn').hidden=!on||!!edit;
   $('aName').value=edit?a.name:''; PHOTO=''; $('aPrev').hidden=true; $('aSave').textContent=edit?'저장':'등록';
   if(on){ $('aTog').textContent=a.active?'휴식으로':'활동으로'; $('aPw').textContent=a.pw||'(아직 없음)'; $('aPwIn').value='';
-    const u=location.href.replace(/staff\.html.*$/,'me.html')+'?no='+a.no+'&t='+a.token;
+    const u=location.href.replace(/staff\.html.*$/,'me.html')+'?no='+a.no+'&t='+a.token+(window.PRACTICE?'&practice=1':'');
     try{const q=qrcode(0,'M');q.addData(u);q.make();$('aQr').src=q.createDataURL(6,2);}catch(e){} }
 }
 $('aFile').onchange=function(){ const f=this.files&&this.files[0]; if(!f)return; const img=new Image();

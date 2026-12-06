@@ -1,0 +1,107 @@
+/* 연습 모드: 주소 뒤에 ?practice=1 이 붙으면 진짜 서버 대신 이 폰 안의 가짜 서버로 동작.
+   진짜 손님·돈·재고에는 영향 없음. 직원 PIN은 0000. 연습 데이터는 prac_ 이름으로만 저장. */
+(function () {
+  window.PRACTICE = true;
+  var PIN = '0000', DAY = new Date().toISOString().slice(0, 10);
+  /* 진짜 PIN이 저장된 칸을 건드리지 않게 연습용 칸으로 바꿔치기 */
+  var G = Storage.prototype.getItem, S = Storage.prototype.setItem;
+  Storage.prototype.getItem = function (k) { return G.call(this, k === 'agent_op_pin' ? 'prac_agent_op_pin' : k); };
+  Storage.prototype.setItem = function (k, v) { return S.call(this, k === 'agent_op_pin' ? 'prac_agent_op_pin' : k, v); };
+  var DK = 'prac_db';
+  function load() { try { return JSON.parse(G.call(localStorage, DK)) || null; } catch (e) { return null; } }
+  var DB = load() || {
+    cust: {}, roster: {
+      1: { no: 1, name: '말랑젤리 요원', photo: '', active: true, token: 'tok1', pw: '' },
+      2: { no: 2, name: '개굴 요원', photo: '', active: true, token: 'tok2', pw: '' },
+      3: { no: 3, name: '산타 요원', photo: '', active: true, token: 'tok3', pw: '' }
+    }, sales: {}, prizes: {}, used: { figure: 0, figB: 0, scale: 0 }, keep: { seq: 0, items: [] }
+  };
+  function save() { S.call(localStorage, DK, JSON.stringify(DB)); }
+  var TIERS = [{ n: 5, id: 'snack', name: '간식' }, { n: 10, id: 'mini', name: '미니굿즈' }, { n: 21, id: 'figure', name: '피규어 A' }, { n: 31, id: 'figB', name: '피규어 B' }, { n: 40, id: 'scale', name: '스페셜 피규어' }];
+  var PRICE = { pass: 10000, free: 0, p5: 5000, p10: 10000, p30: 30000, passcos: 13000, setA: 33000, setB: 44000 };
+  var PACK = { p5: 5, p10: 10, p30: 30 }, PRE = { 2222: 7, 3333: 24, 4444: 35 };
+  function E(m) { var e = new Error(m); e.practice = 1; return e; }
+  function cust(short) {
+    short = String(short || '').toUpperCase();
+    if (!/^[A-Z0-9]{4}$/.test(short)) throw E('손님 번호 4자리를 넣어 주세요');
+    if (!DB.cust[short]) { var c = {}, n = PRE[short] || 0; for (var i = 0; i < n; i++) c[i] = 1 + (i % 4 === 0 ? 1 : 0); DB.cust[short] = { short: short, nick: '연습손님' + short, cards: c, game: null }; }
+    return DB.cust[short];
+  }
+  function kinds(p) { return Object.keys(p.cards).filter(function (i) { return p.cards[i] > 0; }).length; }
+  function tierOf(k) { var t = null; TIERS.forEach(function (x) { if (k >= x.n) t = x; }); return t; }
+  function view(p) {
+    var k = kinds(p), e = 0; for (var i in p.cards) e += Math.max(0, p.cards[i] - 1);
+    return { short: p.short, nick: p.nick, kinds: k, cards: p.cards, game: p.game, tier: tierOf(k), extra: e, last: [],
+      figureLeft: 20 - DB.used.figure, figBLeft: 30 - DB.used.figB };
+  }
+  function pin(d) { if (String(d.pin || '') !== PIN) throw E('PIN이 맞지 않아요 (연습은 0000)'); }
+  function agentOf(no) { return DB.roster[no] || { no: no, name: '', photo: '', active: false, token: '', pw: '' }; }
+  function tagNo(d) {
+    var no = Number(d.no);
+    if (no >= 1 && no <= 20) return no;
+    var raw = String(d.code || ''), s = 0; for (var i = 0; i < raw.length; i++) s += raw.charCodeAt(i);
+    return raw ? (s % 20) + 1 : 0;
+  }
+  var H = {
+    agentRoster: function () { return { agents: Object.keys(DB.roster).map(function (k) { return DB.roster[k]; }).filter(function (a) { return a.name; }) }; },
+    agentStats: function (d) { pin(d); var by = {}, won = 0, pz = {}; DB.sales[DAY] = DB.sales[DAY] || []; DB.sales[DAY].forEach(function (x) { by[x] = (by[x] || 0) + 1; won += PRICE[x] || 0; });
+      (DB.prizes[DAY] || []).forEach(function (x) { pz[x] = (pz[x] || 0) + 1; });
+      return { day: DAY, sales: by, won: won, prizes: pz, figureLeft: 20 - DB.used.figure, figBLeft: 30 - DB.used.figB, scaleLeft: 1 }; },
+    agentPeek: function (d) { pin(d); return view(cust(d.short)); },
+    agentBuy: function (d) { pin(d); var p = cust(d.short), k = d.kind;
+      if (!(k in PRICE)) throw E('상품이 올바르지 않아요');
+      if (PACK[k]) { for (var i = 0; i < PACK[k]; i++) { var c = Math.floor(Math.random() * 40); p.cards[c] = (p.cards[c] || 0) + 1; } }
+      else { if (p.game && !p.game.done) throw E('진행 중인 게임이 있어요');
+        var act = H.agentRoster().agents; if (!act.length) throw E('아직 등록된 요원이 없어요');
+        p.game = { list: act.map(function (a) { return a.no; }), found: [], need: Math.min(10, act.length), done: false }; }
+      (DB.sales[DAY] = DB.sales[DAY] || []).push(k); save(); return view(p); },
+    agentClaim: function (d) { pin(d); var p = cust(d.short), t = tierOf(kinds(p));
+      if (!t) throw E('받을 선물이 없어요 (5·10·21·31·40종)');
+      var id = t.id, name = t.name, note = '';
+      if (id === 'scale' && DB.used.scale >= 1) { id = 'figB'; name = '피규어 B'; note = '오늘 스페셜 피규어는 이미 나갔어요'; }
+      if (id === 'figB' && DB.used.figB >= 30) { id = 'figure'; name = '피규어 A'; }
+      if (DB.used[id] != null) DB.used[id]++;
+      (DB.prizes[DAY] = DB.prizes[DAY] || []).push(id);
+      Object.keys(p.cards).map(Number).filter(function (i) { return p.cards[i] > 0; }).sort(function (a, b) { return (p.cards[b] > 1) - (p.cards[a] > 1); }).slice(0, t.n).forEach(function (i) { p.cards[i]--; if (!p.cards[i]) delete p.cards[i]; });
+      save(); return Object.assign(view(p), { given: { id: id, name: name, kinds: t.n, note: note } }); },
+    agentTag: function (d) { pin(d); var no = tagNo(d); if (!no) throw E('요원 명찰 QR이 아니에요'); var a = agentOf(no);
+      return { no: no, name: a.name, photo: a.photo, active: a.active && !!a.name, token: a.token, pw: a.pw }; },
+    agentReg: function (d) { pin(d); var no = Number(d.no); if (!(no >= 1 && no <= 20)) throw E('요원 번호는 1~20'); if (!String(d.name || '').trim()) throw E('캐릭터 이름을 적어 주세요');
+      var prev = agentOf(no); DB.roster[no] = { no: no, name: String(d.name).slice(0, 30), photo: d.photo || prev.photo || '', active: true, token: prev.token || ('tok' + no), pw: prev.pw || '' }; save(); return { no: no, name: d.name, token: DB.roster[no].token }; },
+    agentUnreg: function (d) { pin(d); delete DB.roster[Number(d.no)]; save(); return { no: Number(d.no) }; },
+    agentSelf: function (d) { var a = DB.roster[Number(d.no)]; if (!a || a.token !== d.t) throw E('요원 링크가 맞지 않아요');
+      if (typeof d.active === 'boolean') a.active = d.active; if (typeof d.pw === 'string') a.pw = d.pw.slice(0, 20); save(); return { no: a.no, name: a.name, photo: a.photo, active: a.active, pw: a.pw }; },
+
+    /* 물품 보관소 */
+    keepIssue: function (d) { pin(d); var n = Math.floor(Number(d.count)); if (!(n >= 1 && n <= 30)) throw E('짐 개수를 1~30으로 넣어 주세요');
+      var ph = String(d.phone || '').replace(/[^0-9]/g, ''); if (ph && !/^01[0-9]{8,9}$/.test(ph)) throw E('전화번호를 확인해 주세요 (010으로 시작)');
+      var A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', c = ''; for (var i = 0; i < 6; i++) c += A[Math.floor(Math.random() * A.length)];
+      var t = { code: c, no: ++DB.keep.seq, day: DAY, count: n, phone: ph, note: '', pre: !!d.pre, price: d.pre ? 0 : 2000, out: false, at: Date.now() };
+      DB.keep.items.push(t); save(); return t; },
+    keepGet: function (d) { var t = kf(d.code); if (!t) throw E('표를 찾을 수 없어요'); var o = Object.assign({}, t); delete o.phone; return o; },
+    keepFind: function (d) { pin(d); var t = kf(d.code) || (d.no && DB.keep.items.filter(function (x) { return x.no === Math.floor(Number(d.no)); })[0]); if (!t) throw E('표를 찾을 수 없어요'); return t; },
+    keepOut: function (d) { pin(d); var t = kf(d.code); if (!t) throw E('표를 찾을 수 없어요'); if (t.out) throw E('이미 찾아간 표예요 (' + new Date(t.outAt).toTimeString().slice(0, 5) + ')'); t.out = true; t.outAt = Date.now(); save(); return t; },
+    keepList: function (d) { pin(d); var a = DB.keep.items;
+      return { day: DAY, total: a.length, bags: a.reduce(function (s, t) { return s + t.count; }, 0), inCount: a.filter(function (t) { return !t.out; }).length,
+        sales: a.reduce(function (s, t) { return s + t.price; }, 0), pre: a.filter(function (t) { return t.pre; }).length, items: a.filter(function (t) { return !t.out; }) }; }
+  };
+  function kf(c) { c = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return c.length === 6 ? DB.keep.items.filter(function (t) { return t.code === c; })[0] : null; }
+  window.practiceReset = function () { var ks = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^prac_/.test(k)) ks.push(k); } ks.forEach(function (k) { localStorage.removeItem(k); }); };
+
+  var RF = window.fetch;
+  window.fetch = function (url, o) {
+    var m = /cloudfunctions\.net\/([A-Za-z]+)$/.exec(String(url));
+    if (!m) return RF.apply(this, arguments);
+    var fn = m[1], d = {}; try { d = JSON.parse(o.body).data || {}; } catch (e) { }
+    var body;
+    try { if (!H[fn]) throw E('연습에 없는 기능이에요'); body = { result: JSON.parse(JSON.stringify(H[fn](d))) }; }
+    catch (e) { body = { error: { message: e.message } }; }
+    return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+  };
+  document.addEventListener('DOMContentLoaded', function () {
+    var b = document.createElement('div');
+    b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#C8102E;color:#fff;font:800 14px Pretendard,sans-serif;padding:8px 12px;text-align:center';
+    b.innerHTML = '연습 중 · PIN 0000 · 진짜 돈·손님 아니에요 &nbsp;<a href="' + (location.pathname.indexOf('/keep/') > -1 ? '../' : '../') + 'practice.html" style="color:#FFC93C">연습 메뉴</a>';
+    document.body.appendChild(b); document.body.style.paddingBottom = '48px';
+  });
+})();

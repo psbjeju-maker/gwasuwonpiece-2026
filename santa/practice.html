@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>행사 연습 · 산타왔수다</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#FFF8EE;color:#173C2B;font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;word-break:keep-all}
+.wrap{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:25px;font-weight:900;color:#0F4A2E;margin:6px 0 4px}
+.sub{font-size:15px;font-weight:700;color:#77847B;margin-bottom:14px}
+.card{display:block;text-decoration:none;color:#fff;background:#0F4A2E;border-radius:18px;padding:16px 18px;margin-bottom:12px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.card:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.card.r{background:#C8102E}.card.y{background:#B08311}.card.b{background:#2B4C8C}
+.card b{display:flex;justify-content:space-between;font-size:21px;font-weight:900}
+.card span{display:block;font-size:15px;font-weight:700;opacity:.92;margin-top:6px;line-height:1.5}
+.lbl{font-size:13px;font-weight:800;color:#77847B;margin:16px 2px 6px}
+.pin{background:#fff;border-radius:14px;padding:12px 14px;font-size:16px;font-weight:800;box-shadow:0 2px 8px rgba(20,44,30,.08)}
+.pin b{color:#C8102E;font-size:20px}
+.rs{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:900;background:#fff;color:#0F4A2E;border:1px solid #D8E2D8;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>행사 연습</h1>
+<p class="sub">진짜 손님·돈과 상관없어요. 마음껏 눌러 보세요</p>
+<div class="pin">직원 화면 PIN은 <b>0000</b></div>
+
+<div class="lbl">손님</div>
+<a class="card" href="agent/practice.html"><b>요원 찾기 게임<small>▶</small></b><span>손님이 폰으로 하는 게임 그대로</span></a>
+
+<div class="lbl">직원</div>
+<a class="card r" href="agent/staff.html?practice=1"><b>결제 받기 · 선물 주기 · 요원 등록<small>▶</small></b><span>손님 번호를 입력칸에 쳐 보세요<br>1111 = 새 손님 · 2222 = 간식 가능 · 3333 = 피규어 A 가능 · 4444 = 피규어 B 가능<br>요원 번호 1~20 입력하면 등록 연습 (1~3번은 이미 등록됨)</span></a>
+<a class="card y" href="keep/staff.html?practice=1"><b>물품 보관소<small>▶</small></b><span>짐 맡기기 → 번호표 만들기 → 짐 찾기까지. 번호표 문자 링크도 눌러 볼 수 있어요</span></a>
+
+<div class="lbl">안내 글</div>
+<a class="card b" href="agent/guide-staff.html"><b>스태프 안내 (누르면 뭐 할지)<small>▶</small></b></a>
+<a class="card b" href="agent/guide.html"><b>손님 안내<small>▶</small></b></a>
+
+<button class="rs" id="rs">연습 기록 모두 지우고 처음부터</button>
+</div>
+<script>
+document.getElementById('rs').onclick=function(){
+  var ks=[],i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(/^prac_/.test(k)||k==='agent_mock_db')ks.push(k);}
+  ks.forEach(function(x){localStorage.removeItem(x);});this.textContent='지웠어요 ✓';};
+</script>
+</body>
+</html>
