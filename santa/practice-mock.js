@@ -39,7 +39,7 @@
   function tagNo(d) {
     var no = Number(d.no);
     if (no >= 1 && no <= 20) return no;
-    var raw = String(d.code || ''), s = 0; for (var i = 0; i < raw.length; i++) s += raw.charCodeAt(i);
+    var raw = String(d.code || ''), s = 0, pm = /^P(\d+)$/i.exec(raw); if (pm && +pm[1] >= 1 && +pm[1] <= 20) return +pm[1]; for (var i = 0; i < raw.length; i++) s += raw.charCodeAt(i);
     return raw ? (s % 20) + 1 : 0;
   }
   var H = {

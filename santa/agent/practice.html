@@ -252,6 +252,7 @@ body.in .top,body.in .sub{display:none}
 #reveal.grid #rvStage::before,#reveal.grid #rvStage::after{display:none}
 .card .b{border:3px solid var(--gold)!important;border-radius:16px!important;background:linear-gradient(145deg,#D71A38 0%,#A80C28 100%)!important;box-shadow:0 16px 35px rgba(0,0,0,.3),0 0 16px rgba(255,201,60,.12)}
 .card .f{border-radius:16px!important}
+#rvAll{display:none!important}
 #rvAll{border-radius:10px!important;border-width:1px!important;background:rgba(255,201,60,.1)!important;font-size:14px!important;padding:8px 14px!important}
 #rvDots b{width:7px!important;height:7px!important;background:#456A55!important}#rvDots b.on{width:9px!important;height:9px!important;background:var(--gold)!important}
 /* 아래 버튼 */
@@ -288,7 +289,7 @@ body.in .top,body.in .sub{display:none}
     <div id="gameBox" hidden>
       <h2>내가 찾을 요원 <span id="gcount"></span></h2>
       <div class="agents" id="agents"></div>
-      <button class="btn alt" id="openBtn" style="background:var(--navy)">카드 까기</button>
+      <div class="two"><button class="btn" id="scanA">요원 QR 찍기</button><button class="btn alt" id="openBtn" style="background:var(--navy)">카드 까기</button></div>
     </div>
 
     <h2>내 도감</h2>
@@ -303,6 +304,8 @@ body.in .top,body.in .sub{display:none}
 <div id="paySh" class="paysh" hidden><h3>결제</h3><p style="font-weight:800">연습: 눌러서 산 걸로 쳐요<br>(실제로는 부스 직원에게 이 화면을 보여줘요)</p><div class="pl"><div><span>요원 찾기 게임</span><span><b>10,000원</b><button data-k="pass">사기</button></span></div><div><span>카드 뽑기 5회</span><span><b>5,000원</b><button data-k="p5">사기</button></span></div><div><span>카드 뽑기 10회</span><span><b>10,000원</b><button data-k="p10">사기</button></span></div><div><span>카드 뽑기 30회</span><span><b>30,000원</b><button data-k="p30">사기</button></span></div></div><button class="cl">닫기</button></div>
 <div id="reveal"><div id="fx"></div><div id="rvDots"></div><button id="rvAll">모두 공개</button><div id="rvGridT"></div><div id="rvGrid"></div><div id="rvMs"></div><div id="rvSrc"></div><div id="rvStage"></div></div>
 
+<script src="../../mqscan.js?v=1120b"></script>
+<script src="../../qr.js"></script>
 <script src="common.js?v=1205r"></script>
 <script>
 /* ===== 연습 모드: 서버 안 씀, 이 폰 안에서만 ===== */
@@ -337,7 +340,7 @@ api=function(fn,d){
     var ord=Object.keys(p.cards).map(Number).filter(function(i){return p.cards[i]>1;}).sort(function(a,b){return (W[b]-W[a])||(p.cards[b]-p.cards[a]);}),left=N;
     ord.forEach(function(i){while(left>0&&p.cards[i]>1){p.cards[i]--;left--;}});
     var c=miss[Math.floor(Math.random()*miss.length)];p.cards[c]=1;p.last=[c];p.src='trade';dbSave();return Promise.resolve(view());}
-  if(fn==='agentFind'){var g=DB.p.game,no=Number(d.code);
+  if(fn==='agentFind'){var g=DB.p.game,no=Number(String(d.code).replace(/^P/i,''));
     if(!g||g.done)return err('부스에서 게임을 먼저 시작해요');
     if(g.list.indexOf(no)<0)return err('내 목록에 없는 요원이에요');
     if(g.found.indexOf(no)>=0)return err('이미 찾은 요원이에요');
@@ -361,7 +364,6 @@ function alertTxt(t){var m=$('msg');m.textContent=t;m.classList.add('show');m.st
 function tb(){var e=document.getElementById('tbInfo');if(e)e.textContent='쓴 돈 '+DB.spent.toLocaleString()+'원'+(DB.log&&DB.log.length?' · 받은 선물: '+DB.log.join(', '):'');}
 function resetAll(){try{localStorage.removeItem(MK);localStorage.removeItem('agent_practice')}catch(e){}location.href=location.pathname+'?r='+Date.now();}
 function reroll(){mkRoster();if(DB.p)DB.p.game=null;dbSave();loadRoster().then(function(){buy('pass');DB.spent-=10000;dbSave();tb();msg('요원 새로 뽑음 ('+DB.roster.length+'명)');});}
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.ag');if(!a)return;var no=parseInt(a.querySelector('p').textContent);if(no)find(String(no));});
 </script>
 
 <script>
@@ -536,6 +538,12 @@ function openOne(){ var b=$('openBtn'); b.disabled=true;
     .catch(function(e){ SFX.bad(); msg(e.message); }).then(function(){ b.disabled=false; });
 }
 $('openBtn').onclick=openOne;
+$('scanA').onclick=function(){
+  if(!window.MQScan){ msg('카메라를 쓸 수 없어요'); return; }
+  MQScan.open({hint:'요원 명찰 QR을 네모 안에 맞춰 주세요 (연습 명찰 QR 페이지)',badHint:'요원 명찰 QR이 아니에요',
+    parse:function(t){var m=/[?&]a=([A-Za-z0-9]+)/.exec(t||'');return m?m[1]:'';},
+    onToken:function(code){ find(code); }});
+};
 function find(code){
   return api('agentFind',{pid:S.pid,code:code}).then(function(v){ msg(''); total=sum(v.cards)-1; apply(v); })
     .catch(function(e){ SFX.bad(); msg(e.message); });

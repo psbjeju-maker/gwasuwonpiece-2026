@@ -173,16 +173,26 @@ function gGift(){
     else drawBox(it);
     ctx.restore();
   }
-  function drawBag(){
+  function bagOpen(back){
     var w=bag.w,x=bag.x,y=bag.y,sq=squash*.09;
     ctx.save();ctx.translate(x,y);ctx.scale(1+sq,1-sq);
-    ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,w*.78,w*.52,w*.09,0,0,7);ctx.fill();
-    ctx.fillStyle=stun>0?'#6E2A33':'#C8102E';
-    ctx.beginPath();ctx.moveTo(-w*.46,0);ctx.bezierCurveTo(-w*.72,w*.4,-w*.56,w*.78,-w*.2,w*.78);ctx.lineTo(w*.2,w*.78);ctx.bezierCurveTo(w*.56,w*.78,w*.72,w*.4,w*.46,0);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#5A0714';ctx.beginPath();ctx.ellipse(0,0,w*.46,w*.11,0,0,7);ctx.fill();
-    ctx.fillStyle='#FFFFFF';rrect(-w*.52,-w*.03,w*1.04,w*.17,w*.085);ctx.fill();
-    ctx.fillStyle='#F2C14E';ctx.beginPath();ctx.arc(0,w*.43,w*.11,0,7);ctx.fill();
+    if(back){
+      ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,w*.78,w*.52,w*.09,0,0,7);ctx.fill();
+      ctx.fillStyle=stun>0?'#3A0A12':'#5A0714';ctx.beginPath();ctx.ellipse(0,0,w*.46,w*.12,0,0,7);ctx.fill();
+    }else{
+      ctx.fillStyle=stun>0?'#6E2A33':'#C8102E';
+      ctx.beginPath();ctx.moveTo(-w*.46,0);ctx.bezierCurveTo(-w*.72,w*.4,-w*.56,w*.78,-w*.2,w*.78);ctx.lineTo(w*.2,w*.78);ctx.bezierCurveTo(w*.56,w*.78,w*.72,w*.4,w*.46,0);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#FFFFFF';rrect(-w*.52,-w*.03,w*1.04,w*.17,w*.085);ctx.fill();
+      ctx.fillStyle='#F2C14E';ctx.beginPath();ctx.arc(0,w*.43,w*.11,0,7);ctx.fill();
+    }
     ctx.restore();
+  }
+  /* 받은 선물은 주머니 안으로 쏙 떨어져 들어가듯 작아지며 사라짐 (주머니 앞면이 위를 덮음) */
+  var sink=[];
+  function drawSink(){
+    sink.forEach(function(o){ctx.save();ctx.globalAlpha=Math.max(0,1-o.t*.9);ctx.translate(o.x,o.y);ctx.scale(1-o.t*.45,1-o.t*.45);ctx.rotate(o.rot);
+      var it={k:o.k,r:o.r};if(o.k.time){ctx.fillStyle='#FFFFFF';ctx.beginPath();ctx.arc(0,0,o.r,0,7);ctx.fill()}else drawBox(it);ctx.restore()});
+    ctx.globalAlpha=1;
   }
   function drawHUD(){
     var left=Math.max(0,dur-elapsed),secs=Math.ceil(left/1000),m=24*U;
@@ -231,9 +241,10 @@ function gGift(){
     bag.x+=(bag.tx-bag.x)*Math.min(1,(stun>0?0.12:0.45)*mul);
     squash=Math.max(0,squash-0.1*mul);if(shakeT>0)shakeT-=mul;
     for(var i=items.length-1;i>=0;i--){var it=items[i],py=it.y;it.y+=it.v*mul;it.rot+=it.vr*mul;
-      if(!finished&&py+it.r*.5<=bag.y+bag.w*.12&&it.y+it.r*.5>=bag.y-bag.w*.04&&Math.abs(it.x-bag.x)<bag.w*.5+it.r*(it.k.coal?0:.35)){items.splice(i,1);catchIt(it);continue}
+      if(!finished&&py+it.r*.5<=bag.y+bag.w*.12&&it.y+it.r*.5>=bag.y-bag.w*.04&&Math.abs(it.x-bag.x)<bag.w*.5+it.r*(it.k.coal?0:.35)){items.splice(i,1);if(!it.k.coal)sink.push({k:it.k,x:it.x,y:it.y,r:it.r,rot:it.rot,v:it.v*.5,t:0});catchIt(it);continue}
       if(it.y>H+it.r){if(!it.k.coal&&!finished)combo=0;items.splice(i,1)}}
-    if(finished)items=[];
+    if(finished){items=[];sink=[]}
+    sink.forEach(function(o){o.y+=o.v*mul;o.t+=0.07*mul});sink=sink.filter(function(o){return o.t<1});
     dust.forEach(function(p){p.x+=p.vx*mul;p.y+=p.vy*mul;p.vy+=0.3*mul;p.l-=0.03*mul});dust=dust.filter(function(p){return p.l>0});
     pops.forEach(function(p){p.y-=1.4*mul;p.life-=0.022*mul});pops=pops.filter(function(p){return p.life>0});
     banners.forEach(function(b){b.age+=dt});banners=banners.filter(function(b){return b.age<1100});
@@ -241,7 +252,7 @@ function gGift(){
     ctx.clearRect(0,0,W,H);ctx.drawImage(bg,0,0);
     ctx.fillStyle='rgba(255,255,255,.85)';snow.forEach(function(f){f.y+=f.v*mul*1.6;f.d+=0.02*mul;f.x+=Math.sin(f.d)*.6*mul;if(f.y>H+10){f.y=-10;f.x=Math.random()*W}ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.fill()});
     ctx.save();if(shakeT>0)ctx.translate((Math.random()-.5)*14,(Math.random()-.5)*14);
-    drawBag();items.forEach(drawItem);
+    bagOpen(true);items.forEach(drawItem);drawSink();bagOpen(false);
     dust.forEach(function(p){ctx.globalAlpha=Math.max(0,p.l);ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.s,p.s)});ctx.globalAlpha=1;
     pops.forEach(function(p){ctx.globalAlpha=Math.min(1,p.life*1.6);text(p.t,p.x,p.y,p.s,p.c,'rgba(60,20,0,.7)')});ctx.globalAlpha=1;
     ctx.restore();
