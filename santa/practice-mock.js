@@ -124,6 +124,7 @@
   window.fetch = function (url, o) {
     var m = /cloudfunctions\.net\/([A-Za-z]+)$/.exec(String(url));
     if (!m) return RF.apply(this, arguments);
+    DB = load() || DB; /* 다른 탭(진행자·손님)이 바꾼 것 읽기 (12-08) */
     var fn = m[1], d = {}; try { d = JSON.parse(o.body).data || {}; } catch (e) { }
     var body;
     try { if (!H[fn]) throw E('연습에 없는 기능이에요'); body = { result: JSON.parse(JSON.stringify(H[fn](d))) }; }
