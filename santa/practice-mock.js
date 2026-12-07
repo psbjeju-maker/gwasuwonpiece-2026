@@ -17,6 +17,8 @@
     }, sales: {}, prizes: {}, used: { figure: 0, figB: 0, scale: 0 }, keep: { seq: 0, items: [] }
   };
   function save() { S.call(localStorage, DK, JSON.stringify(DB)); }
+  /* 12-07: 연습 때 올린 얼굴 사진은 한 번 지움 */
+  if (!DB.ph1207) { for (var k in DB.roster) DB.roster[k].photo = ''; DB.ph1207 = 1; save(); }
   var TIERS = [{ n: 5, id: 'snack', name: '간식' }, { n: 10, id: 'mini', name: '미니굿즈' }, { n: 21, id: 'figure', name: '피규어 A' }, { n: 31, id: 'figB', name: '피규어 B' }, { n: 40, id: 'scale', name: '스페셜 피규어' }];
   var PRICE = { pass: 10000, free: 0, p5: 5000, p10: 10000, p30: 30000, passcos: 13000, setA: 33000, setB: 44000 };
   var PACK = { p5: 5, p10: 10, p30: 30 }, PRE = { 2222: 7, 3333: 24, 4444: 35 };
