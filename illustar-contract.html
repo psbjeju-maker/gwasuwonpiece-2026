@@ -244,7 +244,7 @@ input:focus{outline:2px solid var(--cobalt);border-color:var(--cobalt)}
 
   function notify(rec){
     try{fetch(KAKAO,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},
-      body:JSON.stringify({type:"illustar",teamName:"[일러스타 서약서] "+rec.team,name:rec.name,phone:rec.phone,code:rec.code})}).catch(function(){});}catch(e){}
+      body:JSON.stringify({type:"illustar",teamName:"[산타왔수다 서약서] "+rec.team,name:rec.name,phone:rec.phone,code:rec.code})}).catch(function(){});}catch(e){}
   }
 
   var busy=false;
