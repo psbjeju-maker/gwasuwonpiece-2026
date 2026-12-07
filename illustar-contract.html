@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>일러스타페스 부스 참가자 준수 서약서</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--cobalt:#1E5AA8;--navy:#0d2547;--bg:#eef4fb;--line:#c9d7ea;--ok:#1a9b57;--no:#c0392b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:#0d1b2e;font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;line-height:1.5;-webkit-text-size-adjust:100%}
+header{background:var(--navy);color:#fff;padding:18px 16px 16px}
+header small{opacity:.75;font-size:13px}
+header h1{font-size:22px;font-weight:900;margin-top:2px}
+main{max-width:640px;margin:0 auto;padding:14px 14px 90px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 2px 8px #0d254712}
+.card h2{font-size:16px;color:var(--cobalt);margin-bottom:8px}
+label.f{display:block;font-weight:800;font-size:14px;margin:12px 0 4px}
+label.f i{color:var(--no);font-style:normal}
+input[type=text],input[type=tel]{width:100%;font:inherit;font-size:16px;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+input:focus{outline:2px solid var(--cobalt);border-color:var(--cobalt)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:12px;border:2px solid var(--line);border-radius:12px;margin-top:8px;font-size:15px;font-weight:700;cursor:pointer;background:#fff}
+.chk input{flex:none;width:24px;height:24px;margin-top:1px;accent-color:var(--cobalt)}
+.chk.on{border-color:var(--ok);background:#effaf3}
+.pad-wrap{position:relative;border:2px dashed var(--cobalt);border-radius:12px;background:#fff;margin-top:4px}
+#pad{display:block;width:100%;height:190px;touch-action:none;border-radius:10px}
+.pad-hint{position:absolute;inset:0;display:grid;place-items:center;color:#9bb0cc;font-weight:800;font-size:18px;pointer-events:none}
+.pad-wrap.has .pad-hint{display:none}
+.row{display:flex;gap:8px;margin-top:8px}
+.btn{border:0;border-radius:12px;background:var(--cobalt);color:#fff;padding:14px 16px;font:inherit;font-weight:900;font-size:17px;cursor:pointer;width:100%}
+.btn.ghost{background:#fff;color:var(--cobalt);border:2px solid var(--cobalt)}
+.btn.sm{width:auto;font-size:14px;padding:9px 14px}
+.btn:disabled{opacity:.5}
+.err{color:var(--no);font-weight:800;font-size:14px;margin-top:8px;display:none}
+.err.on{display:block}
+.saved{display:none;text-align:center}
+.saved.on{display:block}
+.saved .big{font-size:56px}
+.saved h2{font-size:24px;color:var(--ok);margin:4px 0}
+.code{display:inline-block;font-size:28px;font-weight:900;letter-spacing:2px;background:#effaf3;border:2px solid var(--ok);border-radius:12px;padding:6px 18px;margin:8px 0}
+.warn{display:none;background:#fff5f3;border:3px solid var(--no);border-radius:14px;padding:14px;margin-bottom:14px}
+.warn.on{display:block}
+.warn b{color:var(--no);font-size:17px}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:#fffffff2;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(6px)}
+.sticky .in{max-width:640px;margin:0 auto}
+.draftnote{font-size:12px;color:#5b6b82;text-align:center;margin-top:4px}
+</style>
+<style id="termscss"></style>
+<script>
+/* 카카오톡·인스타·네이버 앱 안 브라우저에서는 저장·서명이 자주 깨진다 → 바로 외부 브라우저(안드로이드=크롬, 아이폰=기본 브라우저)로 다시 연다 */
+(function(){
+  var ua=navigator.userAgent||"",url=location.href;
+  var inapp=/KAKAOTALK|Instagram|NAVER\(inapp|FBAN|FBAV|Line\//i.test(ua);
+  if(!inapp||location.search.indexOf("noredir")>-1)return;
+  window.__INAPP=true;
+  if(/KAKAOTALK/i.test(ua)){
+    location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(url);
+  }else if(/Android/i.test(ua)){
+    location.href="intent://"+url.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end";
+  }
+})();
+</script>
+</head>
+<body>
+<header>
+  <small id="evline"></small>
+  <h1>부스 참가자 준수 서약서</h1>
+</header>
+<main>
+
+  <div id="inapp" style="display:none;background:#fff5f3;border:3px solid #c0392b;border-radius:14px;padding:14px;margin-bottom:14px">
+    <b style="color:#c0392b;font-size:17px">⚠ 지금 화면에서는 저장이 안 될 수 있어요</b>
+    <p style="margin:6px 0 10px">크롬(또는 사파리)에서 열어야 서명이 안전하게 저장됩니다. 자동으로 안 열렸다면 아래 버튼을 눌러 주세요.</p>
+    <button class="btn" id="openExt" type="button">크롬으로 열기</button>
+    <p class="draftnote">그래도 안 되면 오른쪽 위 ⋮(또는 공유) → “다른 브라우저로 열기”</p>
+  </div>
+
+  <div class="warn" id="pending">
+    <b>⚠ 아직 서버에 저장되지 않았습니다</b>
+    <p style="margin:6px 0 10px">서명은 이 폰에 안전하게 보관 중입니다. 인터넷이 연결되면 자동으로 다시 저장합니다. 지금 바로 눌러도 됩니다.</p>
+    <button class="btn" id="retry" type="button">다시 저장하기</button>
+  </div>
+
+  <div id="formArea">
+    <div id="terms"></div>
+
+    <div class="card">
+      <h2>참가자 정보</h2>
+      <label class="f" for="team">부스(팀)명 <i>*</i></label>
+      <input type="text" id="team" autocomplete="organization" placeholder="예: 메이커앤하비 전시팀">
+      <label class="f" for="name">대표자 이름 <i>*</i></label>
+      <input type="text" id="name" autocomplete="name" placeholder="실명">
+      <label class="f" for="phone">연락처 <i>*</i></label>
+      <input type="tel" id="phone" autocomplete="tel" inputmode="tel" placeholder="010-0000-0000">
+      <label class="f" for="goods">판매·전시 품목 <i>*</i></label>
+      <input type="text" id="goods" placeholder="예: 건프라 도색 완성작">
+    </div>
+
+    <div class="card">
+      <h2>동의 확인 (3개 모두 체크)</h2>
+      <div id="checks"></div>
+    </div>
+
+    <div class="card">
+      <h2>서명 <span style="color:var(--no)">*</span></h2>
+      <div class="pad-wrap" id="padWrap"><canvas id="pad"></canvas><div class="pad-hint">여기에 손가락으로 서명</div></div>
+      <div class="row"><button class="btn ghost sm" id="clear" type="button">서명 지우기</button></div>
+      <p class="draftnote" id="draftnote"></p>
+    </div>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="card saved" id="savedArea">
+    <div class="big">✅</div>
+    <h2>서명 저장 완료</h2>
+    <div>접수번호</div>
+    <div class="code" id="rcode">-</div>
+    <p style="font-size:14px;color:#444;margin:4px 0 12px">서버에 저장된 것을 확인했습니다.<br>혹시 모르니 아래 버튼으로 내 사본도 저장해 두세요.</p>
+    <button class="btn" id="dl" type="button">내 사본 이미지 저장</button>
+    <p class="draftnote" id="dlnote"></p>
+  </div>
+</main>
+
+<div class="sticky" id="stickyBar"><div class="in"><button class="btn" id="submit" type="button">서명하고 제출하기</button></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="illustar-terms.js"></script>
+<script>
+(function(){
+  var FIREBASE={apiKey:"AIzaSyBqmT2UBPpbSixiyju8CCpONoNnov959Ts",authDomain:"psbjeju-kuji.firebaseapp.com",projectId:"psbjeju-kuji",storageBucket:"psbjeju-kuji.firebasestorage.app",messagingSenderId:"627012765686",appId:"1:627012765686:web:41178983d00eb37fd029d7"};
+  var COL="gwasuwonpiece_applications";
+  var KAKAO="https://script.google.com/macros/s/AKfycbyU9PKs_J3ObrkRQ2AQr3jGLONxq6T_VIB0LnIkSBNAC42dRcyPIk2EjXmRUIJG5qyWoA/exec";
+  var K_DRAFT="illu_draft_v1", K_OUT="illu_outbox_v1", K_DONE="illu_done_v1";
+  var $=function(i){return document.getElementById(i)};
+
+  var db=null;
+  try{var app=firebase.apps.length?firebase.app():firebase.initializeApp(FIREBASE);db=firebase.firestore(app);}catch(e){}
+
+  /* ── 본문 ── */
+  $("termscss").textContent=ILLU.TERMS_CSS;
+  $("evline").textContent=ILLU.eventLine();
+  $("terms").innerHTML=ILLU.termsHTML();
+  var checksEl=$("checks");
+  ILLU.CHECKS.forEach(function(t,i){
+    var l=document.createElement("label");l.className="chk";
+    l.innerHTML='<input type="checkbox" data-i="'+i+'"><span>'+ILLU.esc(t)+'</span>';
+    checksEl.appendChild(l);
+  });
+  checksEl.addEventListener("change",function(e){
+    if(e.target.type==="checkbox")e.target.parentNode.classList.toggle("on",e.target.checked);
+    saveDraft();
+  });
+
+  /* ── 서명판: 점 좌표를 0~1 비율로 저장 → 화면 크기가 바뀌어도 안 깨짐 ── */
+  var cv=$("pad"),ctx=cv.getContext("2d"),strokes=[],cur=null;
+  function fit(){
+    var r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
+    cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
+    redraw();
+  }
+  function redraw(){
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#0d1b2e";
+    ctx.lineWidth=Math.max(2.5,cv.width/180);
+    strokes.forEach(function(s){
+      ctx.beginPath();
+      s.forEach(function(p,i){var x=p[0]*cv.width,y=p[1]*cv.height;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+      if(s.length===1){ctx.lineTo(s[0][0]*cv.width+.1,s[0][1]*cv.height+.1);}
+      ctx.stroke();
+    });
+    $("padWrap").classList.toggle("has",strokes.length>0);
+  }
+  function pt(e){var r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*1000)/1000,Math.round((e.clientY-r.top)/r.height*1000)/1000];}
+  cv.addEventListener("pointerdown",function(e){
+    e.preventDefault();cv.setPointerCapture(e.pointerId);
+    cur=[pt(e)];strokes.push(cur);redraw();
+  });
+  cv.addEventListener("pointermove",function(e){if(!cur)return;e.preventDefault();cur.push(pt(e));redraw();});
+  function up(){if(cur){cur=null;saveDraft();}}
+  cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+  $("clear").onclick=function(){strokes=[];redraw();saveDraft();};
+  window.addEventListener("resize",fit);
+
+  function sigPNG(w,h){
+    var c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d");
+    x.fillStyle="#fff";x.fillRect(0,0,w,h);
+    x.lineCap="round";x.lineJoin="round";x.strokeStyle="#0d1b2e";x.lineWidth=Math.max(2.5,w/180);
+    strokes.forEach(function(s){
+      x.beginPath();
+      s.forEach(function(p,i){var px=p[0]*w,py=p[1]*h;i?x.lineTo(px,py):x.moveTo(px,py);});
+      if(s.length===1)x.lineTo(s[0][0]*w+.1,s[0][1]*h+.1);
+      x.stroke();
+    });
+    return c.toDataURL("image/png");
+  }
+  function inkAmount(){var n=0;strokes.forEach(function(s){n+=s.length;});return n;}
+
+  /* ── 임시저장: 쓰다 말아도, 새로고침해도 다 남아있다 ── */
+  function vals(){return{team:$("team").value.trim(),name:$("name").value.trim(),phone:$("phone").value.trim(),goods:$("goods").value.trim()};}
+  function checked(){return Array.prototype.map.call(checksEl.querySelectorAll("input"),function(c){return c.checked;});}
+  function saveDraft(){
+    try{
+      localStorage.setItem(K_DRAFT,JSON.stringify({v:vals(),c:checked(),s:strokes}));
+      $("draftnote").textContent="자동 임시저장됨 · 나갔다 와도 그대로 남아 있습니다";
+    }catch(e){}
+  }
+  function loadDraft(){
+    try{
+      var d=JSON.parse(localStorage.getItem(K_DRAFT)||"null");if(!d)return;
+      ["team","name","phone","goods"].forEach(function(k){$(k).value=(d.v&&d.v[k])||"";});
+      (d.c||[]).forEach(function(b,i){var c=checksEl.querySelectorAll("input")[i];if(c){c.checked=!!b;c.parentNode.classList.toggle("on",!!b);}});
+      strokes=d.s||[];
+    }catch(e){}
+  }
+  ["team","name","phone","goods"].forEach(function(k){$(k).addEventListener("input",saveDraft);});
+
+  /* ── 저장: 쓰기 → 서버에서 다시 읽어 확인 → 그때서야 "완료" ── */
+  function digits(s){return String(s).replace(/\D/g,"");}
+  function withTimeout(p,ms){return new Promise(function(res,rej){var t=setTimeout(function(){rej(new Error("timeout"));},ms);p.then(function(v){clearTimeout(t);res(v);},function(e){clearTimeout(t);rej(e);});});}
+  function codeOf(id){var h=0;for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return("000000"+h.toString(36).toUpperCase()).slice(-5);}
+
+  function exists(id){
+    return withTimeout(db.collection(COL).doc(id).get({source:"server"}),12000).then(function(s){return s.exists;});
+  }
+  function write(rec){
+    if(!db)return Promise.reject(new Error("nodb"));
+    return exists(rec.id).then(function(there){
+      if(there)return true;
+      var data=Object.assign({},rec);delete data.id;
+      return withTimeout(db.collection(COL).doc(rec.id).set(data),15000).then(function(){return exists(rec.id);});
+    }).then(function(ok){if(!ok)throw new Error("verify");return true;});
+  }
+  function tryWrite(rec,n){
+    return write(rec).catch(function(e){
+      if(n<=1)throw e;
+      return new Promise(function(r){setTimeout(r,1500);}).then(function(){return tryWrite(rec,n-1);});
+    });
+  }
+  function getOutbox(){try{return JSON.parse(localStorage.getItem(K_OUT)||"null");}catch(e){return null;}}
+  function setOutbox(r){try{if(r)localStorage.setItem(K_OUT,JSON.stringify(r));else localStorage.removeItem(K_OUT);}catch(e){}}
+
+  function notify(rec){
+    try{fetch(KAKAO,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},
+      body:JSON.stringify({type:"illustar",teamName:"[일러스타 서약서] "+rec.team,name:rec.name,phone:rec.phone,code:rec.code})}).catch(function(){});}catch(e){}
+  }
+
+  var busy=false;
+  function flush(){
+    var rec=getOutbox();if(!rec||busy)return Promise.resolve(false);
+    busy=true;$("submit").disabled=true;$("submit").textContent="저장 중…";
+    return tryWrite(rec,3).then(function(){
+      setOutbox(null);
+      try{localStorage.setItem(K_DONE,JSON.stringify(rec));localStorage.removeItem(K_DRAFT);}catch(e){}
+      notify(rec);showDone(rec);busy=false;return true;
+    }).catch(function(e){
+      busy=false;$("submit").disabled=false;$("submit").textContent="서명하고 제출하기";
+      $("pending").classList.add("on");
+      showErr("서버 저장이 안 됐습니다. 서명은 폰에 보관돼 있으니 인터넷 확인 후 ‘다시 저장하기’를 눌러 주세요.");
+      return false;
+    });
+  }
+  window.addEventListener("online",flush);
+  window.addEventListener("beforeunload",function(e){if(getOutbox()){e.preventDefault();e.returnValue="";}});
+  $("retry").onclick=flush;
+
+  function showErr(m){var e=$("err");e.textContent=m;e.classList.add("on");}
+  function clearErr(){$("err").classList.remove("on");}
+
+  $("submit").onclick=function(){
+    clearErr();
+    var v=vals();
+    if(!v.team)return fail("부스(팀)명을 적어 주세요.","team");
+    if(!v.name)return fail("대표자 이름을 적어 주세요.","name");
+    if(digits(v.phone).length<10)return fail("연락처를 정확히 적어 주세요. (숫자 10자리 이상)","phone");
+    if(!v.goods)return fail("판매·전시 품목을 적어 주세요.","goods");
+    if(checked().some(function(b){return !b;}))return fail("동의 확인 3개를 모두 체크해 주세요.",null,checksEl);
+    if(inkAmount()<8)return fail("서명을 해 주세요.",null,$("padWrap"));
+    var ts=Date.now(),id="illustar_"+digits(v.phone)+"_"+ts;
+    var rec={id:id,type:"illustar",termsVersion:ILLU.TERMS_VERSION,event:ILLU.EVENT.name,
+      team:v.team,name:v.name,phone:v.phone,goods:v.goods,
+      agreed:ILLU.CHECKS,signature:sigPNG(560,200),signedAt:ts,
+      signedAtText:new Date(ts).toLocaleString("ko-KR"),code:codeOf(id),
+      ua:(navigator.userAgent||"").slice(0,160)};
+    setOutbox(rec);   // 서버에 닿기 전에 먼저 폰에 보관 → 어떤 일이 있어도 안 사라짐
+    flush();
+  };
+  function fail(m,id,el){
+    showErr(m);var t=id?$(id):el;if(t){t.scrollIntoView({behavior:"smooth",block:"center"});if(id)t.focus();}
+    return false;
+  }
+
+  /* ── 완료 화면 + 사본 이미지 ── */
+  var lastRec=null;
+  function showDone(rec){
+    lastRec=rec;$("formArea").style.display="none";$("stickyBar").style.display="none";
+    $("pending").classList.remove("on");$("terms").style.display="none";
+    $("savedArea").classList.add("on");$("rcode").textContent=rec.code;
+    window.scrollTo(0,0);
+  }
+  function wrap(x,text,maxW){
+    var lines=[],cur="";
+    String(text).split("").forEach(function(ch){
+      if(x.measureText(cur+ch).width>maxW){lines.push(cur);cur=ch;}else cur+=ch;
+    });
+    if(cur)lines.push(cur);return lines;
+  }
+  function copyImage(rec,cb){
+    var W=1080,pad=60,c=document.createElement("canvas"),x=c.getContext("2d");
+    c.width=W;c.height=3000;
+    var y=0;
+    function line(t,size,weight,color,gap){
+      x.font=weight+" "+size+'px Pretendard,"Malgun Gothic",sans-serif';x.fillStyle=color;
+      wrap(x,t,W-pad*2).forEach(function(l){y+=size*1.45;x.fillText(l,pad,y);});y+=gap||0;
+    }
+    x.fillStyle="#fff";x.fillRect(0,0,W,3000);
+    x.fillStyle="#0d2547";x.fillRect(0,0,W,150);
+    x.fillStyle="#fff";x.font='900 46px Pretendard,"Malgun Gothic",sans-serif';x.fillText("부스 참가자 준수 서약서",pad,92);
+    x.font='500 26px Pretendard,"Malgun Gothic",sans-serif';x.fillText(ILLU.eventLine(),pad,132);
+    y=150;
+    line("접수번호 "+rec.code+"  ·  "+rec.signedAtText,30,"800","#1a9b57",10);
+    line("부스(팀)명: "+rec.team,32,"700","#0d1b2e");
+    line("대표자: "+rec.name+"   연락처: "+rec.phone,32,"700","#0d1b2e");
+    line("품목: "+rec.goods,32,"700","#0d1b2e",14);
+    line("■ 필수 규정 (위반 시 1회 경고 후 즉시 퇴장)",34,"900","#c0392b",2);
+    ILLU.MUST.forEach(function(m){line(m.n+". "+m.big,32,"800","#0d1b2e");});
+    y+=8;ILLU.OUT.forEach(function(t){line("· "+t,28,"500","#7a1f14");});
+    y+=10;line("■ "+ILLU.REFUND_HEAD,34,"900","#0d2547",2);
+    ILLU.REFUND.forEach(function(t){line("· "+t,28,"500","#222");});
+    y+=10;line("■ "+ILLU.THEFT_HEAD,34,"900","#a04a00",2);
+    ILLU.THEFT.forEach(function(t){line("· "+t,28,"500","#222");});
+    y+=10;line("■ 기본 준수사항",34,"900","#1E5AA8",2);
+    ILLU.BASICS.forEach(function(t){line("· "+t,28,"500","#222");});
+    y+=14;line("위 내용을 모두 읽고 동의하여 서명합니다.",30,"800","#0d1b2e",6);
+    var img=new Image();
+    img.onload=function(){
+      x.drawImage(img,pad,y,560,200);x.strokeStyle="#999";x.strokeRect(pad,y,560,200);
+      y+=230;
+      x.font='500 22px Pretendard,"Malgun Gothic",sans-serif';x.fillStyle="#777";x.fillText("서약서 버전 "+rec.termsVersion,pad,y);
+      var out=document.createElement("canvas");out.width=W;out.height=y+40;
+      out.getContext("2d").drawImage(c,0,0);cb(out.toDataURL("image/png"));
+    };
+    img.src=rec.signature;
+  }
+  $("dl").onclick=function(){
+    if(!lastRec)return;
+    copyImage(lastRec,function(url){
+      var a=document.createElement("a");a.href=url;a.download="일러스타페스_서약서_"+lastRec.team+"_"+lastRec.code+".png";
+      document.body.appendChild(a);a.click();a.remove();
+      $("dlnote").textContent="저장이 안 열리면 이미지를 길게 눌러 저장하세요.";
+      if(!document.getElementById("preview")){var im=new Image();im.id="preview";im.src=url;im.style.cssText="width:100%;margin-top:10px;border:1px solid #c9d7ea;border-radius:8px";$("savedArea").appendChild(im);}
+    });
+  };
+
+  /* ── 시작 ── */
+  if(window.__INAPP){
+    $("inapp").style.display="block";
+    $("openExt").onclick=function(){
+      var u=location.href,ua=navigator.userAgent||"";
+      if(/KAKAOTALK/i.test(ua))location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(u);
+      else if(/Android/i.test(ua))location.href="intent://"+u.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end";
+      else{try{navigator.clipboard.writeText(u);}catch(e){}alert("주소를 복사했어요. 사파리에 붙여넣어 열어 주세요.");}
+    };
+  }
+  loadDraft();fit();
+  var ob=getOutbox();
+  if(ob){$("pending").classList.add("on");flush();}
+  else{
+    try{var dn=JSON.parse(localStorage.getItem(K_DONE)||"null");if(dn)showDone(dn);}catch(e){}
+  }
+})();
+</script>
+</body>
+</html>
