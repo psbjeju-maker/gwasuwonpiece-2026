@@ -72,6 +72,8 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
     <textarea id="msgOk"></textarea>
     <label for="msgNo">취소 문자</label>
     <textarea id="msgNo"></textarea>
+    <label for="msgGuide">요원 안내 문자 (12-07)</label>
+    <textarea id="msgGuide" style="min-height:260px"></textarea>
     <p class="hint">{이름}, {신청} 자리에 신청 내용이 들어갑니다. 고친 문구는 이 폰(브라우저)에 저장됩니다.</p>
   </details>
 
@@ -121,6 +123,13 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
     el.addEventListener("input",function(){ls(key,this.value);render()});
   });
 
+  var GUIDE="[산타왔수다] 비밀 요원 안내\n\n{이름}님, 요원 신청해 주셔서 감사합니다!\n\n■ 일시 : 12월 12일(토)·13일(일)\n■ 장소 : 중문 컨벤션 제2센터 (실내)\n■ 내 신청 : {신청}\n\n■ 미리 준비\n· 관람객이 외칠 암호(대사)를 직접 정해 오세요 (20자 이내)\n  캐릭터 명대사도 좋아요!\n\n■ 당일 아침\n1. 행사장에 와서 코스 준비\n2. 코스한 모습으로 사진 찍기\n3. 메이커앤하비 부스에서 요원 등록 (명찰 받기)\n\n■ 사진은 한 번 올리면 바꿀 수 없어요\n· 예쁘게 편집해서 올려 주세요\n· 실제 모습과 너무 다르면 관람객이 못 알아봐요\n· 전신이 잘 보여야 하면 전신, 아니면 반신으로\n\n■ 요원 화면\n· [근무] [휴식] 버튼으로 지금 상태를 바꿔요\n· 관람객이 암호를 외치면 명찰 QR을 보여 주세요\n\n■ 준비물 : 충전한 휴대폰\n\n■ 미리 연습해 보기\n요원 화면 : https://psbjeju-maker.github.io/gwasuwonpiece-2026/santa/agent/me.html?practice=1&no=1&t=tok1\n관람객 게임 : https://psbjeju-maker.github.io/gwasuwonpiece-2026/santa/agent/practice.html\n\n요원 혜택 : 요원 찾기 게임 무료";
+  $("msgGuide").value=ls("agent_msg_guide_1207")||GUIDE;
+  $("msgGuide").addEventListener("input",function(){ls("agent_msg_guide_1207",this.value);render()});
+  function guideHref(r){
+    var body=$("msgGuide").value.split("{이름}").join(r.name||"").split("{신청}").join(days(r.days)+" "+(r.time||"")+" · "+(r.character||""));
+    return "sms:"+String(r.phone||"").replace(/\D/g,"")+"?&body="+encodeURIComponent(body);
+  }
   function smsHref(r){
     var body=$(BOX[KIND[status(r)]]).value.split("{이름}").join(r.name||"").split("{신청}").join(lines(r).join("\n")).split("{금액}").join(won(r.fee));
     return "sms:"+String(r.phone||"").replace(/\D/g,"")+"?&body="+encodeURIComponent(body);
@@ -162,6 +171,7 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
         '<button type="button" class="btn sm wt" data-st="pending" data-id="'+id+'">대기로</button>'+
         '<button type="button" class="btn sm no" data-st="rejected" data-id="'+id+'">취소 처리</button>'+
         '</div>'+
+        (st!=="rejected"?'<div class="acts"><a class="btn sm ok" data-guide="'+id+'" href="'+esc(guideHref(r))+'">요원 안내 문자 보내기</a>'+(ls("agent_guide_sent_"+r._id)?'<span class="sent">안내 보냄 '+esc(when(ls("agent_guide_sent_"+r._id)))+'</span>':"")+'</div>':"")+
         '<div class="acts">'+sms+'</div></div>';
     }).join("");
   }
@@ -185,6 +195,8 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
   function find(id){return rows.filter(function(x){return x._id===id})[0]}
 
   document.addEventListener("click",function(e){
+    var gd=e.target.closest("a[data-guide]");
+    if(gd){ ls("agent_guide_sent_"+gd.dataset.guide,new Date().toISOString()); setTimeout(render,500); return; }
     var a=e.target.closest("a[data-sms]");
     if(a){
       var x=find(a.dataset.sms);
