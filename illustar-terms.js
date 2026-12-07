@@ -11,7 +11,7 @@ window.ILLU = (function () {
     date: "",     // 예: "2026년 2월 7일(토) ~ 8일(일)"  — 비워두면 표시 안 함
     place: ""     // 예: "OO 전시장"                      — 비워두면 표시 안 함
   };
-  var TERMS_VERSION = "2026-12-07-v6";
+  var TERMS_VERSION = "2026-12-07-v7";
 
   var WHY = "안녕하세요, 메이커앤하비입니다. 이번 행사는 저희가 어렵게 자리를 얻어 들어간 만큼, 여러분과 함께 멋진 부스를 만들어 보고 싶어요. 한 팀이라도 규정이 어긋나면 모두가 곤란해질 수 있어서, 아래 3가지만은 꼭 부탁드립니다.";
 
@@ -43,26 +43,25 @@ window.ILLU = (function () {
     "판매·세금·환불 책임은 참가자 본인에게 있어요."
   ];
 
-  var THEFT_HEAD = "소중한 물건은 꼭 챙겨 가세요";
+  var THEFT_HEAD = "도난, 항상 신경 써 주세요";
   var THEFT = [
-    "내 물건은 내가 지켜요. 도난·분실은 주최 측과 운영진이 책임지기 어렵습니다.",
-    "힘드시겠지만 귀중품·고가품은 부스에 두고 가지 마세요.",
-    "행사가 끝나면 그날그날 직접 챙겨 가 주세요. (천이나 박스로 덮어 두셔도 위험해요)",
-    "자리를 비울 때는 한 분이 꼭 남아 주시고, 현금·고가품은 몸에 지니세요."
+    "행사장에서는 도난이 생길 수 있어요. 내 물건에 늘 눈길을 두고, 항상 신경 써 주세요.",
+    "힘드시겠지만 귀중품·고가품은 부스에 두고 가지 마시고, 매일 행사 종료 후 꼭 챙겨 가 주세요.",
+    "자리를 비울 때는 한 분이 꼭 남아 주시고, 현금·고가품은 몸에 지니세요.",
+    "도난·분실은 주최 측이 대신 책임지기 어려운 점, 양해 부탁드려요."
   ];
 
-  var REFUND_HEAD = "참가비는 환불이 어려워요";
+  var REFUND_HEAD = "참가비 환불 안내";
   var REFUND = [
-    "참가비(부스비)는 입금하신 뒤에는 환불되지 않습니다.",
-    "개인 사정으로 못 오시거나, 규정 때문에 퇴장하셔도 환불과 보상은 어려워요.",
-    "하지만 천재지변이나 주최 측 사정(주최에서 비용을 돌려받는 경우 등)으로 행사가 열리지 못하면 참가비는 전액 돌려드립니다."
+    "천재지변이나 주최 측 사정(주최에서 비용을 돌려받는 경우 등)으로 행사가 열리지 못하면, 참가비는 전액 돌려드려요.",
+    "죄송하지만 그 외의 경우(개인 사정으로 불참·취소, 규정으로 인한 퇴장 등)에는 입금 후 환불이 어렵습니다. 양해 부탁드려요."
   ];
 
   var CHECKS = [
     "필수 규정 3가지와 ‘2회 경고 후 퇴장’을 읽었고, 꼭 지킬게요.",
-    "참가비는 입금 후 환불되지 않는다는 것을 확인했어요.",
+    "환불 안내를 확인했어요. (천재지변·주최 측 사정은 전액 환불, 그 외에는 환불이 어렵습니다)",
     "기본 약속을 읽었고, 지킬게요.",
-    "도난·분실은 제 책임이며, 귀중품·고가품은 매일 행사 종료 후 챙겨 갈게요."
+    "도난에 항상 신경 쓰고, 귀중품·고가품은 매일 행사 종료 후 챙겨 갈게요."
   ];
 
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
@@ -94,7 +93,7 @@ window.ILLU = (function () {
     h += '</ul></section>';
 
     h += '<section class="theft"><div class="theft-tag">소중한 내 물건</div><h3>' + esc(THEFT_HEAD) + '</h3><ul>';
-    THEFT.forEach(function (t, i) { h += '<li' + (i === 1 || i === 2 ? ' class="em"' : '') + '>' + esc(t) + '</li>'; });
+    THEFT.forEach(function (t, i) { h += '<li' + (i === 1 ? ' class="em"' : '') + '>' + esc(t) + '</li>'; });
     h += '</ul></section>';
 
     h += '<section class="basic"><h3>함께 지켜요 · 기본 약속</h3><ul>';
@@ -120,7 +119,7 @@ window.ILLU = (function () {
     ".refund-tag{display:inline-block;background:#0d2547;color:#fff;font-weight:900;font-size:13px;padding:3px 11px;border-radius:999px}" +
     ".refund h3{font-size:18px;margin:6px 0 4px;color:#0d2547}" +
     ".refund ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.6}" +
-    ".refund li.em{font-weight:900;color:#c0392b}" +
+    ".refund li.em{font-weight:900;color:#1a9b57}" +
     ".theft{border:3px solid #d17a00;border-radius:14px;background:#fff8e8;padding:12px 14px;margin:0 0 14px}" +
     ".theft-tag{display:inline-block;background:#d17a00;color:#fff;font-weight:900;font-size:13px;padding:3px 11px;border-radius:999px}" +
     ".theft h3{font-size:18px;margin:6px 0 4px;color:#5a3300}" +
