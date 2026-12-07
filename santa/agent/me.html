@@ -73,6 +73,8 @@ p{color:#6B7186;font-weight:700;margin-top:12px}
 <script src="common.js?v=1205q"></script>
 <script>
 var q=new URLSearchParams(location.search), no=Number(q.get('no')), t=q.get('t')||'', A=null, PH='';
+/* 연습 링크는 ?practice=1 하나로 (문자앱이 & 뒤를 자르는 문제) */
+if(/[?&]practice/.test(location.search)&&!no){no=1;t='tok1';}
 /* 12월 12일 전에는 이 폰 안에서만 연습, 12일부터 진짜 서버 (연습 때 적은 이름·암호는 첫날 자동으로 올라감) */
 var PRE=!/[?&]practice/.test(location.search) && Date.now()<Date.parse('2026-12-12T00:00:00+09:00');
 var LK='agent_pre_'+no, L=(function(){try{return JSON.parse(localStorage.getItem(LK))||{};}catch(e){return {};}})();
