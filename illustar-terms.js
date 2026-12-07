@@ -11,7 +11,7 @@ window.ILLU = (function () {
     date: "",     // 예: "2026년 2월 7일(토) ~ 8일(일)"  — 비워두면 표시 안 함
     place: ""     // 예: "OO 전시장"                      — 비워두면 표시 안 함
   };
-  var TERMS_VERSION = "2026-12-07-v5";
+  var TERMS_VERSION = "2026-12-07-v6";
 
   var WHY = "안녕하세요, 메이커앤하비입니다. 이번 행사는 저희가 어렵게 자리를 얻어 들어간 만큼, 여러분과 함께 멋진 부스를 만들어 보고 싶어요. 한 팀이라도 규정이 어긋나면 모두가 곤란해질 수 있어서, 아래 3가지만은 꼭 부탁드립니다.";
 
@@ -68,11 +68,20 @@ window.ILLU = (function () {
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 
+  /* 핵심 구절만 노란 형광펜으로 강조 */
+  function whyHTML() {
+    var h = esc(WHY);
+    ["어렵게 자리를 얻어", "규정이 어긋나면 모두가 곤란해질 수 있어서", "아래 3가지만은 꼭 부탁드립니다"].forEach(function (k) {
+      h = h.replace(esc(k), "<mark>" + esc(k) + "</mark>");
+    });
+    return h;
+  }
+
   /* 화면·인쇄 공용 본문 HTML */
   function termsHTML() {
     var h = "";
     h += '<section class="must"><div class="must-tag">꼭 약속해 주세요 · 필수 규정</div>' +
-         '<p class="why">' + esc(WHY) + '</p><ol class="mustl">';
+         '<p class="why">' + whyHTML() + '</p><ol class="mustl">';
     MUST.forEach(function (m) {
       h += '<li><span class="no">' + m.n + '</span><div><b>' + esc(m.big) + '</b><small>' + esc(m.sub) + '</small></div></li>';
     });
@@ -98,7 +107,8 @@ window.ILLU = (function () {
   var TERMS_CSS =
     ".must{border:3px solid #c0392b;border-radius:14px;background:#fff5f3;padding:14px 14px 12px;margin:0 0 14px}" +
     ".must-tag{display:inline-block;background:#c0392b;color:#fff;font-weight:900;font-size:14px;padding:4px 12px;border-radius:999px;margin-bottom:8px}" +
-    ".why{font-size:14.5px;font-weight:700;color:#7a1f14;margin:0 0 10px;line-height:1.55}" +
+    ".why{font-size:18px;font-weight:900;color:#7a1f14;margin:0 0 12px;line-height:1.65;background:#fff;border-left:8px solid #c0392b;border-radius:8px;padding:12px 14px;word-break:keep-all}" +
+    ".why mark{background:linear-gradient(transparent 55%,#ffe14d 55%);color:#c0392b;padding:0 2px}" +
     ".mustl{list-style:none;margin:0;padding:0;display:grid;gap:8px}" +
     ".mustl li{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid #c0392b;border-radius:12px;padding:10px 12px}" +
     ".mustl .no{flex:none;width:32px;height:32px;border-radius:50%;background:#c0392b;color:#fff;font-weight:900;font-size:18px;display:grid;place-items:center}" +
