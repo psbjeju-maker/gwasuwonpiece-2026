@@ -320,7 +320,7 @@ function dbSave(){try{localStorage.setItem(MK,JSON.stringify(DB))}catch(e){}}
 var W=GRADE.map(function(g){return {common:70/16,rare:22/12,plat:6/8,legend:2/4}[g];});  /* 일반 70%·레어 22%·플래티넘 6%·전설 2% (서버 agent_cfg와 같음) */
 function draw(){var s=0,i;for(i=0;i<NCARD;i++)s+=W[i];var r=Math.random()*s;for(i=0;i<NCARD;i++){r-=W[i];if(r<0)return i;}return NCARD-1;}
 var NAMES=['탄지로','네즈코','고죠','이타도리','프리렌','페른','아냐','요르','마키마','덴지','루피','조로','나미','안야','히나타','카카시','미쿠','레이','아스카','칸나','보쿠','신짱','짱구','도라','피카'];
-function mkRoster(){var n=12+Math.floor(Math.random()*9),nos=[],i;for(i=1;i<=20;i++)nos.push(i);nos.sort(function(){return Math.random()-.5});nos=nos.slice(0,n).sort(function(a,b){return a-b});
+function mkRoster(){var n=12+Math.floor(Math.random()*9),nos=[],i;for(i=1;i<=25;i++)nos.push(i);nos.sort(function(){return Math.random()-.5});nos=nos.slice(0,n).sort(function(a,b){return a-b});
   var nm=NAMES.slice().sort(function(){return Math.random()-.5});
   var pw=PWS.slice().sort(function(){return Math.random()-.5});
   DB.roster=nos.map(function(no,k){return{no:no,name:nm[k],photo:cardImg((no*7)%20),active:Math.random()>.15,pw:k%7===6?'':pw[k%pw.length]};});}

@@ -69,7 +69,7 @@ h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
 
   <div id="home" hidden>
     <button class="scan" id="scanBig"><b>QR 찍기</b><span>손님 폰 QR · 요원 명찰 QR</span></button>
-    <div class="alt"><input id="code" maxlength="4" placeholder="손님 번호 / 요원 1~20" autocomplete="off"><button id="codeGo">열기</button></div>
+    <div class="alt"><input id="code" maxlength="4" placeholder="손님 번호 / 요원 1~25" autocomplete="off"><button id="codeGo">열기</button></div>
   </div>
 
   <div id="cust" hidden>
@@ -105,7 +105,7 @@ h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
 
   <div id="stats" hidden>
     <div class="card"><div class="big" id="sWon"></div><div class="stat" id="sTxt"></div></div>
-    <div class="card"><b>요원 20명</b> <span style="color:var(--mute);font-size:14px">누르면 등록·수정</span><div class="list" id="sList"></div></div>
+    <div class="card"><b>요원 25명</b> <span style="color:var(--mute);font-size:14px">누르면 등록·수정</span><div class="list" id="sList"></div></div>
     <button class="scan sm next" id="next3"><b>QR 찍기로 돌아가기</b></button>
   </div>
 </div>
@@ -143,8 +143,8 @@ function scan(){ if(!window.MQScan)return toast('카메라를 쓸 수 없어요.
   MQScan.open({hint:'손님 QR 또는 요원 명찰',parse:parse,badHint:'손님 앱 QR이나 요원 명찰을 찍어 주세요',onToken:tok=>{tok[0]==='C'?openCust(tok.slice(1)):openAgent({code:tok.slice(1)});},onManual:()=>{view('home');$('code').focus();}}); }
 ['scanBig','next1','next2','next3'].forEach(id=>$(id).onclick=scan);
 $('codeGo').onclick=()=>{const v=$('code').value.trim().toUpperCase();$('code').value='';
-  if(/^\d{1,2}$/.test(v)&&+v>=1&&+v<=20)return openAgent({no:+v});
-  if(/^[A-Z0-9]{4}$/.test(v))return openCust(v); toast('손님 번호 4자리나 요원 번호 1~20',true); };
+  if(/^\d{1,2}$/.test(v)&&+v>=1&&+v<=25)return openAgent({no:+v});
+  if(/^[A-Z0-9]{4}$/.test(v))return openCust(v); toast('손님 번호 4자리나 요원 번호 1~25',true); };
 
 /* ---------- 손님 ---------- */
 function openCust(short){ api('agentPeek',{pin:PIN,short:short}).then(v=>{CUR=short;drawCust(v);view('cust');}).catch(e=>toast(e.message,true)); }
@@ -201,7 +201,7 @@ $('hStat').onclick=()=>{ Promise.all([api('agentStats',{pin:PIN}),api('agentRost
   $('sTxt').innerHTML='판매 · '+Object.keys(nm).filter(k=>sl[k]).map(k=>nm[k]+' <b>'+sl[k]+'</b>').join(' · ')+
     '<br>선물 · 간식 <b>'+(p.snack||0)+'</b> · 미니굿즈 <b>'+(p.mini||0)+'</b> · 피규어A <b>'+(p.figure||0)+'</b> (남음 '+s.figureLeft+') · 피규어B <b>'+(p.figB||0)+'</b> (남음 '+s.figBLeft+') · 스페셜 <b>'+(p.scale||0)+'</b>';
   const by={};r.agents.forEach(a=>by[a.no]=a);
-  $('sList').innerHTML=Array.from({length:20},(_,i)=>{const a=by[i+1];return '<button class="it'+(a&&a.active?'':' off')+'" data-no="'+(i+1)+'">'+(a&&a.photo?'<img src="'+a.photo+'" alt="">':'<div class="q">'+(i+1)+'</div>')+(i+1)+'. '+(a?esc(a.name):'비어 있음')+'</button>';}).join('');
+  $('sList').innerHTML=Array.from({length:25},(_,i)=>{const a=by[i+1];return '<button class="it'+(a&&a.active?'':' off')+'" data-no="'+(i+1)+'">'+(a&&a.photo?'<img src="'+a.photo+'" alt="">':'<div class="q">'+(i+1)+'</div>')+(i+1)+'. '+(a?esc(a.name):'비어 있음')+'</button>';}).join('');
   document.querySelectorAll('#sList [data-no]').forEach(b=>b.onclick=()=>openAgent({no:+b.dataset.no}));
   view('stats'); }).catch(e=>toast(e.message,true)); };
 

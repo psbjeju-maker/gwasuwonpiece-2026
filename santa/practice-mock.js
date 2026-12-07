@@ -38,8 +38,8 @@
   function agentOf(no) { return DB.roster[no] || { no: no, name: '', photo: '', active: false, token: '', pw: '' }; }
   function tagNo(d) {
     var no = Number(d.no);
-    if (no >= 1 && no <= 20) return no;
-    var raw = String(d.code || ''), s = 0, pm = /^P(\d+)$/i.exec(raw); if (pm && +pm[1] >= 1 && +pm[1] <= 20) return +pm[1]; for (var i = 0; i < raw.length; i++) s += raw.charCodeAt(i);
+    if (no >= 1 && no <= 25) return no;
+    var raw = String(d.code || ''), s = 0, pm = /^P(\d+)$/i.exec(raw); if (pm && +pm[1] >= 1 && +pm[1] <= 25) return +pm[1]; for (var i = 0; i < raw.length; i++) s += raw.charCodeAt(i);
     return raw ? (s % 20) + 1 : 0;
   }
   /* 현장 투표 연습 데이터 */
@@ -77,7 +77,7 @@
       save(); return Object.assign(view(p), { given: { id: id, name: name, kinds: t.n, note: note } }); },
     agentTag: function (d) { pin(d); var no = tagNo(d); if (!no) throw E('요원 명찰 QR이 아니에요'); var a = agentOf(no);
       return { no: no, name: a.name, photo: a.photo, active: a.active && !!a.name, token: a.token, pw: a.pw }; },
-    agentReg: function (d) { pin(d); var no = Number(d.no); if (!(no >= 1 && no <= 20)) throw E('요원 번호는 1~20'); if (!String(d.name || '').trim()) throw E('캐릭터 이름을 적어 주세요');
+    agentReg: function (d) { pin(d); var no = Number(d.no); if (!(no >= 1 && no <= 25)) throw E('요원 번호는 1~25'); if (!String(d.name || '').trim()) throw E('캐릭터 이름을 적어 주세요');
       var prev = agentOf(no); DB.roster[no] = { no: no, name: String(d.name).slice(0, 30), photo: d.photo || prev.photo || '', active: true, token: prev.token || ('tok' + no), pw: prev.pw || '' }; save(); return { no: no, name: d.name, token: DB.roster[no].token }; },
     agentUnreg: function (d) { pin(d); delete DB.roster[Number(d.no)]; save(); return { no: Number(d.no) }; },
     agentSelf: function (d) { var a = DB.roster[Number(d.no)]; if (!a || a.token !== d.t) throw E('요원 링크가 맞지 않아요');

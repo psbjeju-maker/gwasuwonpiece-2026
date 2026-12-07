@@ -17,6 +17,6 @@ p{font-size:15px;font-weight:700;color:#5d6b62;line-height:1.5;margin-bottom:12p
 <script src="../../qr.js"></script>
 <script>
 var base=location.href.replace(/tags\.html.*$/,'');
-for(var i=1;i<=20;i++){var c='P'+(i<10?'0':'')+i,q=qrcode(0,'M');q.addData(base+'?a='+c);q.make();
+for(var i=1;i<=25;i++){var c='P'+(i<10?'0':'')+i,q=qrcode(0,'M');q.addData(base+'?a='+c);q.make();
  var d=document.createElement('div');d.className='c';d.innerHTML='<img src="'+q.createDataURL(6,2)+'" alt=""><b>'+i+'번 요원</b>';document.getElementById('g').appendChild(d);}
 </script></body></html>

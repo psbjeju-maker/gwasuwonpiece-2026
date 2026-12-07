@@ -48,7 +48,7 @@ input,select{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:1
 <script>
 var $=function(i){return document.getElementById(i)}, KEY='agent_staff_pin', PHOTO='';
 try{$('pin').value=sessionStorage.getItem(KEY)||''}catch(e){}
-for(var i=1;i<=20;i++){var o=document.createElement('option');o.value=i;o.textContent=i+'번';$('no').appendChild(o);}
+for(var i=1;i<=25;i++){var o=document.createElement('option');o.value=i;o.textContent=i+'번';$('no').appendChild(o);}
 function msg(t){$('msg').textContent=t;}
 $('photo').onchange=function(){
   var f=this.files[0]; if(!f)return;
