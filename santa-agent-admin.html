@@ -123,9 +123,9 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
     el.addEventListener("input",function(){ls(key,this.value);render()});
   });
 
-  var GUIDE="[산타왔수다] 비밀 요원 안내\n\n{이름}님, 요원 신청해 주셔서 감사합니다!\n\n■ 일시 : 12월 12일(토)·13일(일)\n■ 장소 : 중문 컨벤션 제2센터 (실내)\n■ 내 신청 : {신청}\n\n■ 미리 준비\n· 관람객이 외칠 암호(대사)를 직접 정해 오세요 (20자 이내)\n  캐릭터 명대사도 좋아요!\n\n■ 당일 아침\n1. 행사장에 와서 코스 준비\n2. 코스한 모습으로 사진 찍기\n3. 메이커앤하비 부스에서 요원 등록 (명찰 받기)\n\n■ 사진은 한 번 올리면 바꿀 수 없어요\n· 예쁘게 편집해서 올려 주세요\n· 실제 모습과 너무 다르면 관람객이 못 알아봐요\n· 전신이 잘 보여야 하면 전신, 아니면 반신으로\n\n■ 요원 화면\n· [근무] [휴식] 버튼으로 지금 상태를 바꿔요\n· 관람객이 암호를 외치면 명찰 QR을 보여 주세요\n\n■ 준비물 : 충전한 휴대폰\n\n■ 미리 연습해 보기\n요원 화면 : https://psbjeju-maker.github.io/gwasuwonpiece-2026/santa/agent/me.html?practice=1&no=1&t=tok1\n관람객 게임 : https://psbjeju-maker.github.io/gwasuwonpiece-2026/santa/agent/practice.html\n\n요원 혜택 : 10,000원 상당의 요원 찾기 게임 무료";
-  $("msgGuide").value=ls("agent_msg_guide_1207")||GUIDE;
-  $("msgGuide").addEventListener("input",function(){ls("agent_msg_guide_1207",this.value);render()});
+  var GUIDE="[산타왔수다] 산타의 비밀 지령\n\n호호호! {이름} 요원, 반갑네.\n{신청}\n\n1. 코스하고 메이커앤하비 부스로 오게. 명찰을 주겠네.\n2. 요원 사진은 한 번만 올릴 수 있으니 예쁘게!\n3. 관람객이 자네 암호를 외치면 명찰 QR을 보여 주게.\n   암호(대사)는 자네가 정하게. (20자 이내)\n\n미리 연습해 보게\n요원 화면 https://psbjeju-maker.github.io/gwasuwonpiece-2026/santa/agent/me.html?practice=1&no=1&t=tok1\n관람객 게임 https://psbjeju-maker.github.io/gwasuwonpiece-2026/santa/agent/practice.html\n\n보상: 10,000원 상당 요원 찾기 게임 무료\n- 산타가";
+  $("msgGuide").value=ls("agent_msg_guide_1207b")||GUIDE;
+  $("msgGuide").addEventListener("input",function(){ls("agent_msg_guide_1207b",this.value);render()});
   function guideHref(r){
     var body=$("msgGuide").value.split("{이름}").join(r.name||"").split("{신청}").join(days(r.days)+" "+(r.time||"")+" · "+(r.character||""));
     return "sms:"+String(r.phone||"").replace(/\D/g,"")+"?&body="+encodeURIComponent(body);
