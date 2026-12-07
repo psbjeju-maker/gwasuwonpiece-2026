@@ -28,47 +28,87 @@ p{color:#6B7186;font-weight:700;margin-top:12px}
 #tagV img{width:min(86vw,60vh);aspect-ratio:1;border:0;margin:0;background:#fff;image-rendering:pixelated}
 #tagV b{font-size:34px;font-weight:900;color:#123D2A}
 #tagV .btn{max-width:360px;background:#123D2A;color:#fff}
+.pre{display:inline-block;background:#C8102E;color:#fff;font-weight:900;font-size:14px;padding:4px 10px;margin-bottom:6px}
+.pwbox label{display:block;font-size:15px;font-weight:800;margin-top:10px}
+.pwbox label:first-of-type{margin-top:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.seg button{border:2px solid #C9C2B2;background:#fff;color:#9A9384;font:inherit;font-size:22px;font-weight:900;padding:18px 4px}
+.seg .sel.on{background:#2E9E6A;border-color:#2E9E6A;color:#fff}
+.seg .sel.off{background:#C8102E;border-color:#C8102E;color:#fff}
+[hidden]{display:none!important}
+.phb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.phb .btn{margin-top:8px;padding:14px;font-size:17px}
 </style>
 </head>
 <body>
-<script>if(/[?&]practice/.test(location.search))document.write('<script src="../practice-mock.js?v=1'+'"><\/script>')</script>
+<script>if(/[?&]practice/.test(location.search))document.write('<script src="../practice-mock.js?v=2'+'"><\/script>')</script>
 <div class="wrap">
+  <div class="pre" id="pre" hidden>연습 중 · 12월 12일부터 진짜</div>
   <div>나는 비밀 요원</div>
   <img id="ph" alt="">
+  <input id="phF" type="file" accept="image/*" hidden>
+  <button class="btn rest" id="phGo" hidden>사진 올리기</button>
+  <div class="phb" id="phOk" hidden><button class="btn rest" id="phRe">다시 고르기</button><button class="btn go" id="phSave">이 사진으로</button></div>
   <h1 id="nm"></h1>
+  <div class="seg" id="seg"><button id="bOn">근무</button><button id="bOff">휴식</button></div>
   <div class="pwbox" id="pwBox" hidden>
-    <b>오늘 내 암호</b>
-    <div class="now" id="pwNow">아직 없음</div>
-    <input id="pw" maxlength="20" placeholder="손님이 말할 암호 (20자 이내)">
-    <button class="btn go" id="pwSave">암호 저장</button>
+    <label for="name">이름</label>
+    <input id="name" maxlength="30" placeholder="캐릭터 이름">
+    <label for="pw">암호</label>
+    <input id="pw" maxlength="20" placeholder="손님이 외칠 암호 (20자 이내)">
+    <button class="btn go" id="pwSave">저장</button>
   </div>
-  <div class="st" id="st"></div>
-  <button class="btn" id="tg"></button>
   <button class="btn tagb" id="tagGo" hidden>명찰 QR 띄우기</button>
-  <p id="msg">손님이 이 암호를 말하면 목에 건 QR을 보여주세요</p>
+  <p id="msg"></p>
 </div>
 <div id="tagV" hidden><b id="tagNo"></b><img id="tagImg" alt=""><button class="btn" id="tagX">닫기</button></div>
 <script src="../../qr.js"></script>
 <script src="common.js?v=1205q"></script>
 <script>
-var q=new URLSearchParams(location.search), no=Number(q.get('no')), t=q.get('t')||'', A=null;
+var q=new URLSearchParams(location.search), no=Number(q.get('no')), t=q.get('t')||'', A=null, PH='';
+/* 12월 12일 전에는 이 폰 안에서만 연습, 12일부터 진짜 서버 (연습 때 적은 이름·암호는 첫날 자동으로 올라감) */
+var PRE=!/[?&]practice/.test(location.search) && Date.now()<Date.parse('2026-12-12T00:00:00+09:00');
+var LK='agent_pre_'+no, L=(function(){try{return JSON.parse(localStorage.getItem(LK))||{};}catch(e){return {};}})();
+function saveL(){try{localStorage.setItem(LK,JSON.stringify(L));}catch(e){}}
 var $=function(i){return document.getElementById(i)};
-function show(a){ A=a; $('nm').textContent=a.no+'번 '+a.name; if(a.photo)$('ph').src=a.photo;
-  $('pwBox').hidden=false; $('pwNow').textContent=a.pw||'아직 없음';
-  $('st').textContent=a.active?'활동 중':'휴식 중'; $('st').className='st '+(a.active?'on':'off');
-  if(a.tag){ $('tagGo').hidden=false; }
-  $('tg').textContent=a.active?'잠깐 쉬기':'다시 활동하기'; $('tg').className='btn '+(a.active?'rest':'go'); }
-function load(d){ d=Object.assign({no:no,t:t},d||{});
-  return api('agentSelf',d).then(show).catch(function(e){$('msg').textContent=e.message;}); }
-$('tg').onclick=function(){ if(A) load({active:!A.active}); };
-$('pwSave').onclick=function(){ var v=$('pw').value.trim(); if(!v){$('pw').focus();return;}
-  load({pw:v}).then(function(){ $('pw').value=''; $('msg').textContent='저장했어요. 손님 화면에 이 암호가 떠요'; }); };
+function show(a){ A=a; $('nm').textContent=a.no+'번 '+a.name;
+  if(PH){$('ph').src=PH;} else if(a.photo){$('ph').src=a.photo;} else $('ph').removeAttribute('src');
+  $('phGo').hidden=!!a.photo||!!PH; $('phOk').hidden=!PH;
+  $('pwBox').hidden=false; if(document.activeElement!==$('name'))$('name').value=a.name||''; if(document.activeElement!==$('pw'))$('pw').value=a.pw||'';
+  $('bOn').textContent=a.active?'근무 중':'근무'; $('bOff').textContent=a.active?'휴식':'휴식 중';
+  $('bOn').className=a.active?'sel on':''; $('bOff').className=a.active?'':'sel off';
+  if(a.tag){ $('tagGo').hidden=false; } }
+function preView(s){ return {no:s.no,name:L.name||s.name,pw:L.pw!=null?L.pw:(s.pw||''),photo:L.photo||'',active:!!L.active,tag:s.tag}; }
+function load(d){
+  if(PRE){ return api('agentSelf',{no:no,t:t}).then(function(s){
+      d=d||{}; if('name' in d)L.name=d.name; if('pw' in d)L.pw=d.pw; if('photo' in d)L.photo=d.photo; if('active' in d)L.active=d.active; saveL(); show(preView(s)); }).catch(function(e){$('msg').textContent=e.message; throw e;}); }
+  d=Object.assign({no:no,t:t},d||{});
+  return api('agentSelf',d).then(show).catch(function(e){$('msg').textContent=e.message; throw e;}); }
+function first(){
+  if(PRE){ $('pre').hidden=false; return load().catch(function(){}); }
+  return api('agentSelf',{no:no,t:t}).then(function(s){
+    var up={}; if(!L.synced){ if(L.name&&L.name!==s.name)up.name=L.name; if(L.pw&&!s.pw)up.pw=L.pw; }
+    if(Object.keys(up).length) return load(up).then(function(){L.synced=1;saveL();});
+    L.synced=1; saveL(); show(s); }).catch(function(e){$('msg').textContent=e.message;}); }
+$('bOn').onclick=function(){ if(A&&!A.active) load({active:true}).catch(function(){}); };
+$('bOff').onclick=function(){ if(A&&A.active) load({active:false}).catch(function(){}); };
+$('pwSave').onclick=function(){ var n=$('name').value.trim(), v=$('pw').value.trim(); if(!n){$('name').focus();return;}
+  load({name:n,pw:v}).then(function(){ $('msg').textContent='저장했어요'; setTimeout(function(){$('msg').textContent='';},2000); }).catch(function(){}); };
+$('phGo').onclick=$('phRe').onclick=function(){ $('phF').value=''; $('phF').click(); };
+$('phF').onchange=function(){ var f=this.files[0]; if(!f)return;
+  var img=new Image(); img.onload=function(){
+    var h=640, w=Math.round(img.width*h/img.height); if(w>480){w=480;h=Math.round(img.height*w/img.width);}
+    var c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h);
+    var k=0.8; PH=c.toDataURL('image/jpeg',k); while(PH.length>200000&&k>0.3){k-=0.1;PH=c.toDataURL('image/jpeg',k);}
+    $('ph').src=PH; $('phGo').hidden=true; $('phOk').hidden=false; }; img.src=URL.createObjectURL(f); };
+$('phSave').onclick=function(){ if(!PH)return; var p=PH; PH='';
+  load({photo:p}).then(function(){ $('phOk').hidden=true; }).catch(function(){ if(A)show(A); }); };
 var WL=null;
 $('tagGo').onclick=function(){ if(!A||!A.tag)return; var u=location.href.replace(/me\.html.*$/,'')+'?a='+A.tag;
   var q=qrcode(0,'M');q.addData(u);q.make();$('tagImg').src=q.createDataURL(10,2);$('tagNo').textContent=A.no+'번 요원';$('tagV').hidden=false;
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(function(w){WL=w;});}catch(e){} };
 $('tagX').onclick=function(){ $('tagV').hidden=true; try{WL&&WL.release();}catch(e){} WL=null; };
-if(!no||!t){ $('msg').textContent='등록 때 받은 QR을 찍어서 여세요'; $('tg').style.display='none'; } else load();
+if(!no||!t){ $('msg').textContent='요원 링크로 열어 주세요'; $('seg').style.display='none'; } else first();
 </script>
 </body>
 </html>
