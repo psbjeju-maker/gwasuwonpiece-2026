@@ -321,13 +321,13 @@ function dbSave(){try{localStorage.setItem(MK,JSON.stringify(DB))}catch(e){}}
 var W=GRADE.map(function(g){return {common:70/16,rare:22/12,plat:6/8,legend:2/4}[g];});  /* 일반 70%·레어 22%·플래티넘 6%·전설 2% (서버 agent_cfg와 같음) */
 function draw(){var s=0,i;for(i=0;i<NCARD;i++)s+=W[i];var r=Math.random()*s;for(i=0;i<NCARD;i++){r-=W[i];if(r<0)return i;}return NCARD-1;}
 var NAMES=['탄지로','네즈코','고죠','이타도리','프리렌','페른','아냐','요르','마키마','덴지','루피','조로','나미','안야','히나타','카카시','미쿠','레이','아스카','칸나','보쿠','신짱','짱구','도라','피카'];
-function mkRoster(){var n=12+Math.floor(Math.random()*9),nos=[],i;for(i=1;i<=25;i++)nos.push(i);nos.sort(function(){return Math.random()-.5});nos=nos.slice(0,n).sort(function(a,b){return a-b});
-  var nm=NAMES.slice().sort(function(){return Math.random()-.5});
-  var pw=PWS.slice().sort(function(){return Math.random()-.5});
-  DB.roster=nos.map(function(no,k){return{no:no,name:nm[k],photo:cardImg((no*7)%20),active:Math.random()>.15,pw:k%7===6?'':pw[k%pw.length]};});}
+/* 연습 요원 25명: 요원 신청 캐릭터 + 코스어 출석부 사진 (12-07) */
+var PNAMES=['리바이','스파이더맨','푸리나','자스민','데드풀','레미엘','토키','사무라이 소드','묘대감','미코시바 켄타','하나코군','푸르손 소이','카구라','아스이 츠유','방랑자','토도 시온','하치와레','야토노카미 나유타','가우르 구라','베인','채나라','시라이시 안','도우마','곤육몬','네페르피트'];
+function mkRoster(){ var pw=PWS.slice().sort(function(){return Math.random()-.5});
+  DB.rv=2; DB.roster=PNAMES.map(function(nm,k){var no=k+1;return{no:no,name:nm,photo:'prac/'+(no<10?'0':'')+no+'.webp',active:Math.random()>.15,pw:k%7===6?'':pw[k%pw.length]};});}
 /* 연습용 암호: 실제로는 요원이 당일 자기 폰에서 정함. 일부는 '암호 준비 중' */
 var PWS=['루돌프 코는 빨개','산타 할아버지 사랑해요','귤 하나만 주세요','오늘 밤 굴뚝 조심','눈사람이 녹았어요','선물은 양말 속에','징글벨 세 번','썰매 타고 왔수다'];
-if(!DB.roster||!DB.roster.some(function(a){return 'pw' in a;}))mkRoster();
+if(!DB.roster||DB.rv!==2)mkRoster();
 DB.spent=DB.spent||0;
 var PITY=0;
 function give(){var p=DB.p,c;if(PITY&&(p.dup||0)>=PITY){var m=W.map(function(w,i){return p.cards[i]?0:w;}),s=0,i;for(i=0;i<NCARD;i++)s+=m[i];if(s>0){var r=Math.random()*s;for(i=0;i<NCARD;i++){r-=m[i];if(r<0&&m[i]>0){c=i;break;}}p.dup=0;}}
