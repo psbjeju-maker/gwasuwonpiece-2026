@@ -62,7 +62,7 @@ h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
 </style>
 </head>
 <body>
-<script>if(/[?&]practice/.test(location.search))document.write('<script src="../practice-mock.js?v=1'+'"><\/script>')</script>
+<script>if(/[?&]practice/.test(location.search))document.write('<script src="../practice-mock.js?v=1208'+'"><\/script>')</script>
 <header><b>요원 찾기 · 운영</b><button id="hStat" hidden>현황</button></header>
 <div class="wrap">
   <div id="pinBox" class="card"><b style="font-size:18px">운영 PIN</b><div class="alt"><input id="pin" type="password" inputmode="numeric" autocomplete="off"><button id="pinGo">시작</button></div><p id="pinMsg" style="margin-top:8px;color:var(--red);font-weight:800"></p></div>
@@ -134,7 +134,7 @@ function nextT(k){let n=null;TIERS.forEach(x=>{if(!n&&x.n>k)n=x;});return n;}
 function login(){ api('agentStats',{pin:PIN}).then(()=>{try{localStorage.setItem(KEY,PIN)}catch(e){} $('pinBox').hidden=true;$('hStat').hidden=false;view('home');
     const q=new URLSearchParams(location.search).get('c'); if(q)openCust(q); })
   .catch(e=>{$('pinBox').hidden=false;$('pinMsg').textContent=PIN?e.message:'';}); }
-$('pinGo').onclick=()=>{PIN=$('pin').value.trim();login();};
+$('pinGo').onclick=()=>{if(!window.PRACTICE&&$('pin').value.trim()==='0000'&&!/^2026-12-1[23]$/.test(new Date(Date.now()+324e5).toISOString().slice(0,10))){location.href=location.pathname+'?practice=1';return;}PIN=$('pin').value.trim();login();};
 
 /* ---------- QR ---------- */
 function parse(t){ t=t||''; let m=/AGENT-C:([A-Z0-9]{4})/i.exec(t); if(m)return 'C'+m[1].toUpperCase();

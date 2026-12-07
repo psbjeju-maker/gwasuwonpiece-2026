@@ -1,12 +1,16 @@
 /* 연습 모드: 주소 뒤에 ?practice=1 이 붙으면 진짜 서버 대신 이 폰 안의 가짜 서버로 동작.
    진짜 손님·돈·재고에는 영향 없음. 직원 PIN은 0000. 연습 데이터는 prac_ 이름으로만 저장. */
 (function () {
+  /* 행사 당일엔 직원 화면 연습 막기 (12-08) — 진짜 화면으로 */
+  if (/^2026-12-1[23]$/.test(new Date(Date.now() + 324e5).toISOString().slice(0, 10)) && /(agent\/staff|keep\/staff|stagevote-host)\.html$/.test(location.pathname)) { location.replace(location.pathname); return; }
   window.PRACTICE = true;
   var PIN = '0000', DAY = new Date().toISOString().slice(0, 10);
   /* 진짜 PIN이 저장된 칸을 건드리지 않게 연습용 칸으로 바꿔치기 */
   var G = Storage.prototype.getItem, S = Storage.prototype.setItem;
   Storage.prototype.getItem = function (k) { return G.call(this, k === 'agent_op_pin' ? 'prac_agent_op_pin' : k); };
   Storage.prototype.setItem = function (k, v) { return S.call(this, k === 'agent_op_pin' ? 'prac_agent_op_pin' : k, v); };
+  /* PIN 0000 바로 로그인 (12-08) */
+  try { if (!G.call(localStorage, 'prac_agent_op_pin')) S.call(localStorage, 'prac_agent_op_pin', PIN); } catch (e) {}
   var DK = 'prac_db';
   function load() { try { return JSON.parse(G.call(localStorage, DK)) || null; } catch (e) { return null; } }
   var DB = load() || {
@@ -129,7 +133,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     var b = document.createElement('div');
     b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#C8102E;color:#fff;font:800 14px Pretendard,sans-serif;padding:8px 12px;text-align:center';
-    b.innerHTML = '연습 중 · PIN 0000 · 진짜 돈·손님 아니에요 &nbsp;<a href="' + (/\/(agent|keep)\//.test(location.pathname) ? '../' : '') + 'practice.html" style="color:#FFC93C">연습 메뉴</a>';
+    b.innerHTML = '연습 중 · 진짜 돈·손님 아니에요 &nbsp;<a href="' + location.pathname + '" style="color:#FFC93C">연습 끝내기</a>';
     document.body.appendChild(b); document.body.style.paddingBottom = '48px';
   });
 })();

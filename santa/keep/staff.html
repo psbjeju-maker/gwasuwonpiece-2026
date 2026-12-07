@@ -52,7 +52,7 @@ input[type=tel],input[type=password],input[type=number]{width:100%;font:inherit;
 </style>
 </head>
 <body>
-<script>if(/[?&]practice/.test(location.search))document.write('<script src="../practice-mock.js?v=1'+'"><\/script>')</script>
+<script>if(/[?&]practice/.test(location.search))document.write('<script src="../practice-mock.js?v=1208'+'"><\/script>')</script>
 <header><b>물품 보관소 · 운영</b><button id="hHome" hidden>처음</button></header>
 <div class="wrap">
 
@@ -123,7 +123,7 @@ var won=function(n){return n.toLocaleString()};
 function login(){api('keepList',{pin:PIN}).then(function(l){try{localStorage.setItem(KEY,PIN)}catch(e){}draw(l);view('home');
     var t=new URLSearchParams(location.search).get('t');if(t)openT({code:t});})
   .catch(function(e){view('pinBox');$('pinMsg').textContent=PIN?e.message:'';});}
-$('pinGo').onclick=function(){PIN=$('pin').value.trim();login();};
+$('pinGo').onclick=function(){if(!window.PRACTICE&&$('pin').value.trim()==='0000'&&!/^2026-12-1[23]$/.test(new Date(Date.now()+324e5).toISOString().slice(0,10))){location.href=location.pathname+'?practice=1';return;}PIN=$('pin').value.trim();login();};
 function home(){api('keepList',{pin:PIN}).then(function(l){draw(l);view('home');}).catch(function(e){toast(e.message,true)});}
 function draw(l){$('sTot').textContent=l.total;$('sIn').textContent=l.inCount;$('sSale').textContent=won(l.sales);
   $('bags').innerHTML=l.items.length?l.items.map(function(t){return '<button data-no="'+t.no+'">'+t.no+'<small>번 · '+t.count+'개</small></button>'}).join(''):'<span style="color:var(--mute);font-weight:700">아직 없어요</span>';
