@@ -143,7 +143,7 @@ body.catch-on{overflow:hidden}
     <div class="ptitle">귤<br><em>자르기</em></div>
   </div>
 
-  <div class="status" id="status"><div class="t" id="stT">랭킹전</div><div class="b"><span id="stS">오늘</span><b id="stB">13:00</b></div></div>
+  <div class="status" id="status"><div class="t" id="stT">랭킹전</div><div class="b"><span id="stS">오늘</span><b id="stB">12:00</b></div></div>
   <div class="prize" id="prize"></div>
 
   <input id="nick" maxlength="10" placeholder="닉네임" autocomplete="off">
@@ -189,7 +189,7 @@ body.catch-on{overflow:hidden}
     <div class="bx">크리스마스 업데이트</div>
     <div class="bt">귤<br><em>자르기</em></div>
     <div class="qr"><img src="img/catch-qr.png" alt="" onerror="this.parentNode.style.display='none'">QR 찍고 도전!</div>
-    <div class="bs" id="bStatus"><div class="t" id="bT">랭킹전</div><div class="b"><span id="bS">오늘</span><b id="bB">13:00</b></div></div>
+    <div class="bs" id="bStatus"><div class="t" id="bT">랭킹전</div><div class="b"><span id="bS">오늘</span><b id="bB">12:00</b></div></div>
     <div class="bp" id="bPrize"></div>
   </div>
   <div class="r">
@@ -201,7 +201,7 @@ body.catch-on{overflow:hidden}
   <button id="bClose">닫기</button>
 </div>
 
-<script src="data.js?v=1129a"></script>
+<script src="data.js?v=1208a"></script>
 <script src="catch-xmas.js?v=1119d"></script>
 <script>
 (function(){
@@ -235,7 +235,7 @@ var myName=ls('santa_catch_nick')||(hunt&&hunt.nick)||'';
 $('nick').value=myName;
 
 /* ---------- 연습 횟수 / 랭킹전 시간 ---------- */
-/* 행사 시작(eventStart) 전에는 연습만 무제한. 시작 시각이 지나면 최고 기록을 한 번 지우고 연습 하루 2번 + 13:00 랭킹전 */
+/* 행사 시작(eventStart) 전에는 연습만 무제한. 시작 시각이 지나면 최고 기록을 한 번 지우고 연습 하루 2번 + 12:00 랭킹전 */
 var forceRank=/[?&]rank=1/.test(location.search);
 var LIVE=forceRank||/[?&]live=1/.test(location.search)||Date.now()>=Date.parse(D.eventStart||'2026-12-12T10:00:00+09:00');
 if(LIVE&&ls('santa_catch_live')!=='1'){try{localStorage.removeItem('santa_catch_best')}catch(e){}ls('santa_catch_live','1')}
@@ -290,7 +290,7 @@ function rankOf(n,l){var k=norm(n);for(var i=0;i<l.length;i++)if(norm(l[i].name)
 function li(e,i,flash){return '<li class="'+(norm(e.name)===norm(myName)?'me ':'')+(flash&&norm(e.name)===flash?'flash':'')+'"><span class="n">'+(i+1)+'</span><span class="nm">'+esc(e.name)+'</span><span class="sc">'+e.score.toLocaleString()+'</span></li>'}
 function render(flash){
   var l=board(),top=l.slice(0,10);
-  $('rankList').innerHTML=top.length?top.map(function(e,i){return li(e,i,flash)}).join(''):'<li class="empty">13:00 첫 기록을 기다려요</li>';
+  $('rankList').innerHTML=top.length?top.map(function(e,i){return li(e,i,flash)}).join(''):'<li class="empty">12:00 첫 기록을 기다려요</li>';
   $('bList').innerHTML=top.map(function(e,i){return li(e,i,flash)}).join('');
   var r=myName?rankOf(myName,l):0;
   $('mine').innerHTML=r?esc(myName)+' <b>'+r+'위</b> · '+l[r-1].score.toLocaleString()+'점':'';

@@ -57,18 +57,19 @@ window.SANTA = {
   // 부스 노트북 현황판(board.html) — 숫자·명단은 서버(santaStats)에서 가져옴
 
   // 귤 자르기 크리스마스판(catch.html) — 연습은 폰마다 하루 2번, 랭킹전은 정해진 시각부터 몇 분만
-  catchGame: { practice: 2, rankAt: '13:00', rankMin: 5, collection: 'santaCatch', prize: '1위 랜덤 굿즈' },   // 날마다 랭킹전 1위, 부스에서 닉네임 확인 후 지급
+  catchGame: { practice: 2, rankAt: '12:00', rankMin: 5, collection: 'santaCatch', prize: '1위 랜덤 굿즈' },   // 날마다 랭킹전 1위, 부스에서 닉네임 확인 후 지급
 
   // 일요일 산타 선물 받기(gift.html) — 순위 저장은 santaCatch를 같이 쓰고 day 값으로 날짜가 나뉜다
-  giftGame: { practice: 2, rankAt: '13:00', rankMin: 5, collection: 'santaCatch', prize: '1위 랜덤 굿즈', liveFrom: '2026-12-13T10:00:00+09:00' },
+  giftGame: { practice: 2, rankAt: '12:00', rankMin: 5, collection: 'santaCatch', prize: '1위 랜덤 굿즈', liveFrom: '2026-12-13T10:00:00+09:00' },
 
   schedule: [
-    { t: '10:00', name: '오픈 · 보물찾기 서버 오픈' },
-    { t: '13:00', name: '랭킹전 (토 귤 자르기 · 일 산타 선물 받기)' },
-    { t: '14:00', name: '방탈출 서버 오픈' },
-    { t: '14:30', name: '리허설 (토 무대 · 일 랜덤플레이댄스)' },
-    { t: '14:45', name: '시작 (토 무대 · 일 랜덤플레이댄스)' },
-    { t: '16:10', name: '시상' },
-    { t: '17:00', name: '마감' },
+    { t: '11:00', name: '비밀 요원 찾기 OPEN' },
+    { t: '12:00', name: '랭킹전 (토 귤 자르기 · 일 산타 선물 받기)' },
+    { t: '13:00', name: '토 가위바위보 · 일 미션 놀이' },
+    { t: '14:00', name: '코스어 촬영 · 행진' },
+    { t: '15:00', name: '토 무대 · 일 트리 만들기' },
+    { t: '16:00', name: '토 무대 투표·시상 · 일 랜플' },
+    { t: '16:30', name: '일 랜플 투표·시상' },
+    { t: '17:00', name: '종료' },
   ],
 };
