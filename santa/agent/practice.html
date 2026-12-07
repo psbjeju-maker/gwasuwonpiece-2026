@@ -167,7 +167,7 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 h2{margin:18px 0 8px}
 .tiers{font-size:11.5px;font-weight:800;color:var(--mute);text-align:center;margin-top:6px;word-break:keep-all}
 body.in .top,body.in .sub{display:none}
-.pay{display:block;width:100%;border:0;border-radius:0;padding:16px;font:inherit;font-size:20px;font-weight:900;background:var(--red);color:#fff;margin-top:14px}
+.pay{position:fixed;left:0;right:0;bottom:0;z-index:8;display:block;width:100%;border:0;border-radius:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));font:inherit;font-size:18px;font-weight:900;background:var(--red);color:#fff;box-shadow:0 -3px 10px rgba(0,0,0,.15)}
 .urge{background:var(--gold);color:var(--navy);padding:13px 14px;margin-top:12px;font-weight:900;font-size:17px;text-align:center;animation:urg 1.2s ease-in-out infinite}
 .urge small{display:block;font-size:13px;font-weight:800;margin-top:3px}
 @keyframes urg{50%{transform:scale(1.03)}}
@@ -267,12 +267,13 @@ body.in .top,body.in .sub{display:none}
 .paysh{overflow-y:auto;-webkit-overflow-scrolling:touch;justify-content:flex-start;padding:16px 20px calc(24px + env(safe-area-inset-bottom,0px))}
 .paysh>:first-child{margin-top:auto}.paysh>:last-child{margin-bottom:auto;flex:none}
 .paysh img{width:min(62vw,260px,36vh)!important}
+.hunt{display:block;width:100%;border:0;border-radius:16px;margin:4px 0 14px;padding:22px 16px;font:inherit;font-size:24px;font-weight:900;color:#fff;background:linear-gradient(145deg,#D71A38,#B30E2A);box-shadow:0 5px 0 #7d0a1d,0 10px 22px rgba(200,16,46,.3)}.hunt small{display:block;font-size:14px;font-weight:700;opacity:.9;margin-top:4px}.hunt:active{transform:translateY(3px);box-shadow:0 2px 0 #7d0a1d}
 </style>
 </head>
 <body>
 <header><div class="in"><img src="mhlogo.png" alt="메이커앤하비"><div class="t">산타왔수다 비밀 요원 찾기</div><button id="bgmBtn"></button></div></header>
 <div class="wrap">
-  <div class="top"><div><div class="xtag">산타왔수다 · 연습</div><div class="ptitle">산타의<br><em>비밀 요원</em><br>찾기</div></div><img class="masc" src="mascot.png?v=6" alt=""></div>
+  <div class="top"><div><div class="xtag">산타왔수다</div><div class="ptitle">산타의<br><em>비밀 요원</em><br>찾기</div></div><img class="masc" src="mascot.png?v=6" alt=""></div>
   <div class="sub">행사장에 숨은 요원(코스어)을 찾아라!</div>
 
   <div id="start" class="box" hidden>
@@ -282,20 +283,21 @@ body.in .top,body.in .sub{display:none}
   </div>
 
   <div id="main" hidden>
+    <button class="hunt" id="huntBtn" hidden>비밀 요원 찾기<small>요원 15명 중 10명 찾기 · 10,000원</small></button>
+    <div id="gameBox" hidden>
+      <h2>내가 찾을 요원 <span id="gcount"></span></h2>
+      <div class="agents" id="agents"></div>
+      <div class="two"><button class="btn" id="scanA">요원 QR 찍기</button><button class="btn alt" id="openBtn" style="background:var(--navy)">카드 까기</button></div>
+    </div>
     <div id="mini"><div class="mt"><b id="mK">0/40</b><span class="nx" id="mN"></span></div><div class="trk"><div class="bar"><i id="barI"></i></div><div id="tl"></div></div></div>
       <div class="tiers">선물 · 5종 간식 · 10종 미니굿즈 · 21종 피규어A · 31종 피규어B · 40종 스페셜</div>
     <div hidden><span id="nickT"></span><b id="short"></b><b id="kinds"></b><i id="mI"></i></div>
     <div class="pity" id="pity" hidden><div class="pbar"><i id="pityI"></i></div><span id="pityT"></span></div>
     <div id="gift" class="gift" hidden></div>
     <div id="urge" class="urge" hidden></div>
-    <button class="pay" id="payBtn" hidden>결제하기</button>
+    <button class="pay" id="payBtn">결제하기</button>
 
 
-    <div id="gameBox" hidden>
-      <h2>내가 찾을 요원 <span id="gcount"></span></h2>
-      <div class="agents" id="agents"></div>
-      <div class="two"><button class="btn" id="scanA">요원 QR 찍기</button><button class="btn alt" id="openBtn" style="background:var(--navy)">카드 까기</button></div>
-    </div>
 
     <h2>내 도감</h2>
     <div class="trade" id="trade" hidden><div class="tt"><span id="trT"></span></div><div class="tg" id="trG"></div></div>
@@ -305,8 +307,7 @@ body.in .top,body.in .sub{display:none}
   <div class="chk"></div>
 </div>
 
-<div id="tbar"><div class="r"><button onclick="buy('p5')">5회 5천</button><button onclick="buy('p10')">10회 1만</button><button onclick="buy('p30')">30회 3만</button></div><div class="r" style="margin-top:6px"><button class="g" onclick="claim()">선물 받기</button><button class="x" onclick="reroll()">요원 다시 뽑기</button><button class="x" onclick="resetAll()">처음부터</button><button class="x" onclick="location.href='../pass/?from=agent'">명찰 QR 카메라로 찍으면?</button></div><div id="tbInfo"></div></div>
-<div id="paySh" class="paysh" hidden><h3>결제</h3><p style="font-weight:800">연습: 눌러서 산 걸로 쳐요<br>(실제로는 부스 직원에게 이 화면을 보여줘요)</p><div class="pl"><div><span>요원 찾기 게임</span><span><b>10,000원</b><button data-k="pass">사기</button></span></div><div><span>카드 뽑기 5회</span><span><b>5,000원</b><button data-k="p5">사기</button></span></div><div><span>카드 뽑기 10회</span><span><b>10,000원</b><button data-k="p10">사기</button></span></div><div><span>카드 뽑기 30회</span><span><b>30,000원</b><button data-k="p30">사기</button></span></div></div><button class="cl">닫기</button></div>
+<div id="paySh" class="paysh" hidden><h3>결제</h3><p style="font-weight:800">부스 직원에게 이 화면을 보여주세요</p><img id="qrL" alt=""><div class="code" id="qrN"></div><div class="pl"><div data-k="pass"><span>요원 찾기 게임</span><b>10,000원</b></div><div data-k="p5"><span>카드 뽑기 5회</span><b>5,000원</b></div><div data-k="p10"><span>카드 뽑기 10회</span><b>10,000원</b></div><div data-k="p30"><span>카드 뽑기 30회</span><b>30,000원</b></div></div><button class="cl">닫기</button></div>
 <div id="reveal"><div id="fx"></div><div id="rvDots"></div><button id="rvAll">모두 공개</button><div id="rvGridT"></div><div id="rvGrid"></div><div id="rvMs"></div><div id="rvSrc"></div><div id="rvStage"></div></div>
 
 <script src="../../mqscan.js?v=1120b"></script>
@@ -399,7 +400,7 @@ function render(v){
   var left=playing?gm.need-gm.found.length-(gm.skip||0):0;
   if(playing&&left<=3)ug.push('🕵️ 패스 카드 '+left+'장 남았어요!');
   if(v.tier)ug=[]; $('urge').hidden=!ug.length; $('urge').innerHTML=ug.join('<br>')+(ug.length?'<small>'+(playing?'요원 더 찾거나 [남은 카드 다 까기]':'상자 열면 바로 채울 수 있어요')+'</small>':'');
-  $('gameBox').hidden=!playing;
+  $('gameBox').hidden=!playing; $('huntBtn').hidden=playing;
   if(playing){
     $('gcount').textContent=(gm.found.length+(gm.skip||0))+'/'+gm.need; $('openBtn').textContent='남은 '+left+'장 다 까기';
     $('agents').innerHTML=gm.list.map(function(no){var a=ROSTER[no]||{name:'요원 '+no};var f=gm.found.indexOf(no)>=0;
@@ -557,7 +558,7 @@ function find(code){
 function boot(){
   if(!S.pid){ $('start').hidden=false; $('main').hidden=true; return; }
   $('start').hidden=true; $('main').hidden=false; document.body.classList.add('in');
-  loadRoster().then(function(){ if(DB.p&&!DB.p.game&&!DB.p.paid){DB.p.paid=1;buy('pass');} }).then(refresh).then(function(){
+  loadRoster().then(function(){  }).then(refresh).then(function(){
     var m=location.search.match(/[?&]a=([A-Za-z0-9]+)/);
     if(m){ history.replaceState(null,'',location.pathname); find(m[1]); }
   });
@@ -572,11 +573,14 @@ setInterval(function(){ if(S.pid&&!document.hidden&&!$('reveal').classList.conta
 setInterval(function(){ if(S.pid&&!document.hidden) loadRoster(); },30000);
 /* 연습: 닉네임 없이 바로 시작 + 첫 게임 자동 */
 /* 12-05: 자동 시작 안 함 → 방법1(패스)·방법2(상자)를 직접 골라 봄 */
-if(!S.pid){ api('agentJoin',{nick:'연습'}).then(function(r){S={pid:r.pid,short:r.short};save();boot();}); }
-else boot();
+boot();
 tb();
-$('payBtn').onclick=function(){ $('paySh').hidden=false; };
-$('paySh').onclick=function(e){ var b=e.target.closest('button'); if(b&&b.dataset.k){ this.hidden=true; buy(b.dataset.k); } else if(b||e.target===this) this.hidden=true; };
+$('payBtn').onclick=paySh;
+/* 연습: 결제 화면의 상품 줄을 누르면 직원이 판 것처럼 처리 */
+$('paySh').onclick=function(e){ var r=e.target.closest('[data-k]'); if(r){ this.hidden=true; buy(r.dataset.k); } else if(e.target.closest('.cl')||e.target===this) this.hidden=true; };
+function paySh(){ try{var c=S.short||'PRAC',q=qrcode(0,'M');q.addData('AGENT-C:'+c);q.make();$('qrL').src=q.createDataURL(8,2);$('qrN').textContent=c;}catch(e){} $('paySh').hidden=false; }
+$('huntBtn').onclick=paySh;
+
 </script>
 <script>window.SFX_BGM=true;(function(){var b=document.getElementById('bgmBtn');function t(){b.textContent=BGM_ON?'음악 끄기':'음악 켜기';}t();b.onclick=function(e){e.stopPropagation();bgmToggle();t();};})();</script>
 </body>
