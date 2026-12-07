@@ -11,7 +11,7 @@ window.ILLU = (function () {
     date: "",     // 예: "2026년 2월 7일(토) ~ 8일(일)"  — 비워두면 표시 안 함
     place: ""     // 예: "OO 전시장"                      — 비워두면 표시 안 함
   };
-  var TERMS_VERSION = "2026-12-07-v7";
+  var TERMS_VERSION = "2026-12-07-v8";
 
   var WHY = "안녕하세요, 메이커앤하비입니다. 이번 행사는 저희가 어렵게 자리를 얻어 들어간 만큼, 여러분과 함께 멋진 부스를 만들어 보고 싶어요. 한 팀이라도 규정이 어긋나면 모두가 곤란해질 수 있어서, 아래 3가지만은 꼭 부탁드립니다.";
 
@@ -31,8 +31,15 @@ window.ILLU = (function () {
     "퇴장으로 생긴 손해는 본인 몫이 되고, 이후 메이커앤하비 행사 참여가 어려울 수 있어요."
   ];
 
+  var SCHEDULE_HEAD = "설치·운영 시간";
+  var SCHEDULE = [
+    { day: "금요일", time: "오후 2시 ~ 8시", note: "설치" },
+    { day: "토요일", time: "오전 8시 ~ 오후 8시", note: "" },
+    { day: "일요일", time: "오전 8시 ~ 오후 8시", note: "" }
+  ];
+
   var BASICS = [
-    "정해진 설치·철수 시간을 지켜 주세요.",
+    "위 설치·운영 시간을 지켜 주세요.",
     "배정받은 부스(칸) 안에서만 판매·전시해 주세요.",
     "허가된 상품만 판매해 주세요. 불법복제품·모조품은 안 돼요.",
     "운영진·스태프 안내는 바로 따라 주세요.",
@@ -88,6 +95,12 @@ window.ILLU = (function () {
     OUT.forEach(function (t) { h += '<li>' + esc(t) + '</li>'; });
     h += '</ul></div></section>';
 
+    h += '<section class="sched"><h3>' + esc(SCHEDULE_HEAD) + '</h3><div class="days">';
+    SCHEDULE.forEach(function (d) {
+      h += '<div class="day"><b>' + esc(d.day) + '</b><span>' + esc(d.time) + '</span>' + (d.note ? '<em>' + esc(d.note) + '</em>' : '') + '</div>';
+    });
+    h += '</div></section>';
+
     h += '<section class="refund"><div class="refund-tag">환불 안내</div><h3>' + esc(REFUND_HEAD) + '</h3><ul>';
     REFUND.forEach(function (t, i) { h += '<li' + (i === 0 ? ' class="em"' : '') + '>' + esc(t) + '</li>'; });
     h += '</ul></section>';
@@ -115,6 +128,13 @@ window.ILLU = (function () {
     ".mustl small{display:block;font-size:13.5px;color:#444;margin-top:2px;line-height:1.5}" +
     ".out{margin-top:10px;background:#c0392b;color:#fff;border-radius:12px;padding:10px 14px}" +
     ".out b{font-size:15px}.out ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.55}" +
+    ".sched{border:3px solid #1E5AA8;border-radius:14px;background:#f4f8fd;padding:12px 14px;margin:0 0 14px}" +
+    ".sched h3{font-size:18px;margin:0 0 8px;color:#1E5AA8}" +
+    ".days{display:grid;gap:6px}" +
+    ".day{display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid #c9d7ea;border-radius:10px;padding:9px 12px;font-size:16px}" +
+    ".day b{flex:none;width:64px;color:#0d2547;font-size:17px}" +
+    ".day span{font-weight:800}" +
+    ".day em{margin-left:auto;font-style:normal;background:#1E5AA8;color:#fff;font-weight:800;font-size:13px;padding:2px 10px;border-radius:999px}" +
     ".refund{border:3px solid #0d2547;border-radius:14px;background:#eef4fb;padding:12px 14px;margin:0 0 14px}" +
     ".refund-tag{display:inline-block;background:#0d2547;color:#fff;font-weight:900;font-size:13px;padding:3px 11px;border-radius:999px}" +
     ".refund h3{font-size:18px;margin:6px 0 4px;color:#0d2547}" +
@@ -138,7 +158,7 @@ window.ILLU = (function () {
 
   return {
     EVENT: EVENT, TERMS_VERSION: TERMS_VERSION, WHY: WHY, MUST: MUST, OUT: OUT,
-    BASICS: BASICS, REFUND_HEAD: REFUND_HEAD, REFUND: REFUND, THEFT_HEAD: THEFT_HEAD, THEFT: THEFT, CHECKS: CHECKS,
+    BASICS: BASICS, SCHEDULE_HEAD: SCHEDULE_HEAD, SCHEDULE: SCHEDULE, REFUND_HEAD: REFUND_HEAD, REFUND: REFUND, THEFT_HEAD: THEFT_HEAD, THEFT: THEFT, CHECKS: CHECKS,
     termsHTML: termsHTML, TERMS_CSS: TERMS_CSS, eventLine: eventLine, esc: esc
   };
 })();

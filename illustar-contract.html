@@ -327,6 +327,8 @@ input:focus{outline:2px solid var(--cobalt);border-color:var(--cobalt)}
     line("■ 필수 규정 (위반 시 2회 경고 후 퇴장)",34,"900","#c0392b",2);
     ILLU.MUST.forEach(function(m){line(m.n+". "+m.big,32,"800","#0d1b2e");});
     y+=8;ILLU.OUT.forEach(function(t){line("· "+t,28,"500","#7a1f14");});
+    y+=10;line("■ "+ILLU.SCHEDULE_HEAD,34,"900","#1E5AA8",2);
+    ILLU.SCHEDULE.forEach(function(d){line("· "+d.day+" "+d.time+(d.note?" ("+d.note+")":""),28,"700","#222");});
     y+=10;line("■ "+ILLU.REFUND_HEAD,34,"900","#0d2547",2);
     ILLU.REFUND.forEach(function(t){line("· "+t,28,"500","#222");});
     y+=10;line("■ "+ILLU.THEFT_HEAD,34,"900","#a04a00",2);
