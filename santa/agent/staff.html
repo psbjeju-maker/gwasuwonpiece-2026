@@ -96,7 +96,7 @@ h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
       <div id="aOn" hidden>
         <div class="row"><button class="k" id="aTog"></button><button class="k gray" id="aEdit">이름·사진 바꾸기</button></div>
         <div class="f"><b>오늘 암호 <span id="aPw" style="color:var(--red)"></span></b><div class="row" style="margin-top:0"><input type="text" id="aPwIn" maxlength="20" placeholder="요원이 정한 암호"><button class="k red" id="aPwGo" style="flex:none;width:90px">저장</button></div></div>
-        <div class="myq"><img id="aQr" alt=""><p>요원 본인 폰으로 찍으면 활동·휴식을 직접 바꿀 수 있어요</p></div>
+        <div class="myq"><img id="aQr" alt=""><p>요원 본인 폰으로 찍으면 활동·휴식을 직접 바꿀 수 있어요</p><div class="row" style="margin-top:8px"><input id="aTel" type="tel" inputmode="numeric" maxlength="13" placeholder="요원 전화번호" style="flex:1;min-width:0;font:inherit;font-size:18px;padding:12px;border:2px solid #0F4A2E"><button class="k" id="aSend" type="button">문자 보내기</button></div></div>
         <button class="k gray wide" id="aDel" style="width:100%;margin-top:10px">등록 해제</button>
       </div>
     </div>
@@ -177,9 +177,9 @@ function drawAgent(edit){ const a=AG, on=!!a.name;
   $('aSt').innerHTML=on?'<span class="pill'+(a.active?'':' off')+'">'+(a.active?'활동 중':'휴식 중')+'</span>':'<span class="pill off">미등록</span>';
   $('aForm').hidden=on&&!edit; $('aOn').hidden=!on||!!edit;
   $('aName').value=edit?a.name:''; PHOTO=''; $('aPrev').hidden=true; $('aSave').textContent=edit?'저장':'등록';
-  if(on){ $('aTog').textContent=a.active?'휴식으로':'활동으로'; $('aPw').textContent=a.pw||'(아직 없음)'; $('aPwIn').value='';
+  if(on){ $('aTog').textContent=a.active?'휴식으로':'활동으로'; $('aPw').textContent=a.pw||'(아직 없음)'; $('aPwIn').value='';$('aTel').value='';
     const u=location.href.replace(/staff\.html.*$/,'me.html')+'?no='+a.no+'&t='+a.token+(window.PRACTICE?'&practice=1':'');
-    try{const q=qrcode(0,'M');q.addData(u);q.make();$('aQr').src=q.createDataURL(6,2);}catch(e){} }
+    AG.me=u; try{const q=qrcode(0,'M');q.addData(u);q.make();$('aQr').src=q.createDataURL(6,2);}catch(e){} }
 }
 $('aFile2').onchange=$('aFile').onchange=function(){ const f=this.files&&this.files[0]; if(!f)return; const img=new Image();
   img.onload=()=>{const s=Math.min(1,480/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
@@ -188,6 +188,11 @@ $('aFile2').onchange=$('aFile').onchange=function(){ const f=this.files&&this.fi
   img.src=URL.createObjectURL(f); };
 $('aSave').onclick=()=>{ const name=$('aName').value.trim(); if(!name)return toast('캐릭터 이름을 적어 주세요',true);
   api('agentReg',{pin:PIN,no:AG.no,name:name,photo:PHOTO}).then(()=>openAgent({no:AG.no})).then(()=>toast(AG.no+'번 요원 등록 완료')).catch(e=>toast(e.message,true)); };
+$('aSend').onclick=()=>{ const u=AG&&AG.me; if(!u)return; const ph=$('aTel').value.replace(/[^0-9]/g,'');
+  if(!/^01[0-9]{8,9}$/.test(ph))return toast('전화번호를 확인해 주세요 (010으로 시작)',true);
+  const body='[산타왔수다] '+AG.no+'번 요원 화면이에요. 암호 저장·쉬기, 명찰 잃어버리면 [명찰 QR 띄우기]\n'+u;
+  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+  location.href='sms:'+ph+(ios?'&':'?')+'body='+encodeURIComponent(body); };
 $('aEdit').onclick=()=>drawAgent(true);
 $('aTog').onclick=()=>{ api('agentSelf',{no:AG.no,t:AG.token,active:!AG.active}).then(r=>{AG.active=r.active;drawAgent();toast(r.active?'활동 중으로 바꿨어요':'휴식 중으로 바꿨어요');}).catch(e=>toast(e.message,true)); };
 $('aPwGo').onclick=()=>{ const v=$('aPwIn').value.trim(); if(!v)return toast('암호를 적어 주세요',true);

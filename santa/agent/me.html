@@ -22,6 +22,12 @@ h1{font-size:24px;font-weight:900;margin-top:10px}
 .pwbox input{width:100%;font:inherit;font-size:20px;padding:12px;border:2px solid #0F4A2E;margin-top:10px}
 .pwbox .btn{margin-top:8px;padding:14px;font-size:18px}
 p{color:#6B7186;font-weight:700;margin-top:12px}
+.tagb{background:#123D2A;color:#F2C14E}
+#tagV{position:fixed;inset:0;z-index:9;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+#tagV[hidden]{display:none}
+#tagV img{width:min(86vw,60vh);aspect-ratio:1;border:0;margin:0;background:#fff;image-rendering:pixelated}
+#tagV b{font-size:34px;font-weight:900;color:#123D2A}
+#tagV .btn{max-width:360px;background:#123D2A;color:#fff}
 </style>
 </head>
 <body>
@@ -38,8 +44,11 @@ p{color:#6B7186;font-weight:700;margin-top:12px}
   </div>
   <div class="st" id="st"></div>
   <button class="btn" id="tg"></button>
+  <button class="btn tagb" id="tagGo" hidden>명찰 QR 띄우기</button>
   <p id="msg">손님이 이 암호를 말하면 목에 건 QR을 보여주세요</p>
 </div>
+<div id="tagV" hidden><b id="tagNo"></b><img id="tagImg" alt=""><button class="btn" id="tagX">닫기</button></div>
+<script src="../../qr.js"></script>
 <script src="common.js?v=1205q"></script>
 <script>
 var q=new URLSearchParams(location.search), no=Number(q.get('no')), t=q.get('t')||'', A=null;
@@ -47,12 +56,18 @@ var $=function(i){return document.getElementById(i)};
 function show(a){ A=a; $('nm').textContent=a.no+'번 '+a.name; if(a.photo)$('ph').src=a.photo;
   $('pwBox').hidden=false; $('pwNow').textContent=a.pw||'아직 없음';
   $('st').textContent=a.active?'활동 중':'휴식 중'; $('st').className='st '+(a.active?'on':'off');
+  if(a.tag){ $('tagGo').hidden=false; }
   $('tg').textContent=a.active?'잠깐 쉬기':'다시 활동하기'; $('tg').className='btn '+(a.active?'rest':'go'); }
 function load(d){ d=Object.assign({no:no,t:t},d||{});
   return api('agentSelf',d).then(show).catch(function(e){$('msg').textContent=e.message;}); }
 $('tg').onclick=function(){ if(A) load({active:!A.active}); };
 $('pwSave').onclick=function(){ var v=$('pw').value.trim(); if(!v){$('pw').focus();return;}
   load({pw:v}).then(function(){ $('pw').value=''; $('msg').textContent='저장했어요. 손님 화면에 이 암호가 떠요'; }); };
+var WL=null;
+$('tagGo').onclick=function(){ if(!A||!A.tag)return; var u=location.href.replace(/me\.html.*$/,'')+'?a='+A.tag;
+  var q=qrcode(0,'M');q.addData(u);q.make();$('tagImg').src=q.createDataURL(10,2);$('tagNo').textContent=A.no+'번 요원';$('tagV').hidden=false;
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(function(w){WL=w;});}catch(e){} };
+$('tagX').onclick=function(){ $('tagV').hidden=true; try{WL&&WL.release();}catch(e){} WL=null; };
 if(!no||!t){ $('msg').textContent='등록 때 받은 QR을 찍어서 여세요'; $('tg').style.display='none'; } else load();
 </script>
 </body>

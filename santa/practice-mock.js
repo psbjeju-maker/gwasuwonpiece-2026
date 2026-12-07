@@ -81,7 +81,7 @@
       var prev = agentOf(no); DB.roster[no] = { no: no, name: String(d.name).slice(0, 30), photo: d.photo || prev.photo || '', active: true, token: prev.token || ('tok' + no), pw: prev.pw || '' }; save(); return { no: no, name: d.name, token: DB.roster[no].token }; },
     agentUnreg: function (d) { pin(d); delete DB.roster[Number(d.no)]; save(); return { no: Number(d.no) }; },
     agentSelf: function (d) { var a = DB.roster[Number(d.no)]; if (!a || a.token !== d.t) throw E('요원 링크가 맞지 않아요');
-      if (typeof d.active === 'boolean') a.active = d.active; if (typeof d.pw === 'string') a.pw = d.pw.slice(0, 20); save(); return { no: a.no, name: a.name, photo: a.photo, active: a.active, pw: a.pw }; },
+      if (typeof d.active === 'boolean') a.active = d.active; if (typeof d.pw === 'string') a.pw = d.pw.slice(0, 20); save(); return { no: a.no, name: a.name, photo: a.photo, active: a.active, pw: a.pw, tag: 'P' + (a.no < 10 ? '0' : '') + a.no }; },
 
 
     /* 현장 투표 (무대·랜플) — 같은 폰의 다른 탭끼리 상태가 이어져서 진행자 화면과 손님 화면을 같이 연습 가능 */
