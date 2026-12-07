@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>일러스타페스 부스 참가자 준수 서약서</title>
+<title>산타왔수다 부스 참가자 준수 서약서</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{--cobalt:#1E5AA8;--navy:#0d2547;--bg:#eef4fb;--line:#c9d7ea;--ok:#1a9b57;--no:#c0392b}
@@ -349,7 +349,7 @@ input:focus{outline:2px solid var(--cobalt);border-color:var(--cobalt)}
   $("dl").onclick=function(){
     if(!lastRec)return;
     copyImage(lastRec,function(url){
-      var a=document.createElement("a");a.href=url;a.download="일러스타페스_서약서_"+lastRec.team+"_"+lastRec.code+".png";
+      var a=document.createElement("a");a.href=url;a.download="산타왔수다_서약서_"+lastRec.team+"_"+lastRec.code+".png";
       document.body.appendChild(a);a.click();a.remove();
       $("dlnote").textContent="저장이 안 열리면 이미지를 길게 눌러 저장하세요.";
       if(!document.getElementById("preview")){var im=new Image();im.id="preview";im.src=url;im.style.cssText="width:100%;margin-top:10px;border:1px solid #c9d7ea;border-radius:8px";$("savedArea").appendChild(im);}

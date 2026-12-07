@@ -1,17 +1,17 @@
 /* ══════════════════════════════════════════════════════════════
-   일러스타페스 부스 참가자 준수 서약서 — 문구 한 곳 관리
+   산타왔수다 부스 참가자 준수 서약서 — 문구 한 곳 관리
    계약서 페이지(illustar-contract.html)와 관리 페이지(illustar-admin.html)가
    모두 이 파일을 읽는다. 문구를 고치면 TERMS_VERSION 도 같이 올릴 것
    (서명할 때 어느 버전에 서명했는지 기록돼서 나중에 다툼이 없다).
    ══════════════════════════════════════════════════════════════ */
 window.ILLU = (function () {
   var EVENT = {
-    name: "일러스타페스",
+    name: "산타왔수다",
     host: "메이커앤하비",
-    date: "",     // 예: "2026년 2월 7일(토) ~ 8일(일)"  — 비워두면 표시 안 함
-    place: ""     // 예: "OO 전시장"                      — 비워두면 표시 안 함
+    date: "12월 12일(토)·13일(일)",
+    place: "중문 컨벤션 제2센터"
   };
-  var TERMS_VERSION = "2026-12-07-v8";
+  var TERMS_VERSION = "2026-12-07-v9";
 
   var WHY = "안녕하세요, 메이커앤하비입니다. 이번 행사는 저희가 어렵게 자리를 얻어 들어간 만큼, 여러분과 함께 멋진 부스를 만들어 보고 싶어요. 한 팀이라도 규정이 어긋나면 모두가 곤란해질 수 있어서, 아래 3가지만은 꼭 부탁드립니다.";
 
@@ -33,9 +33,9 @@ window.ILLU = (function () {
 
   var SCHEDULE_HEAD = "설치·운영 시간";
   var SCHEDULE = [
-    { day: "금요일", time: "오후 2시 ~ 8시", note: "설치" },
-    { day: "토요일", time: "오전 8시 ~ 오후 8시", note: "" },
-    { day: "일요일", time: "오전 8시 ~ 오후 8시", note: "" }
+    { day: "11일(금)", time: "오후 2시 ~ 8시", note: "설치" },
+    { day: "12일(토)", time: "오전 8시 ~ 오후 8시", note: "" },
+    { day: "13일(일)", time: "오전 8시 ~ 오후 8시", note: "" }
   ];
 
   var BASICS = [
@@ -132,7 +132,7 @@ window.ILLU = (function () {
     ".sched h3{font-size:18px;margin:0 0 8px;color:#1E5AA8}" +
     ".days{display:grid;gap:6px}" +
     ".day{display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid #c9d7ea;border-radius:10px;padding:9px 12px;font-size:16px}" +
-    ".day b{flex:none;width:64px;color:#0d2547;font-size:17px}" +
+    ".day b{flex:none;width:76px;color:#0d2547;font-size:17px}" +
     ".day span{font-weight:800}" +
     ".day em{margin-left:auto;font-style:normal;background:#1E5AA8;color:#fff;font-weight:800;font-size:13px;padding:2px 10px;border-radius:999px}" +
     ".refund{border:3px solid #0d2547;border-radius:14px;background:#eef4fb;padding:12px 14px;margin:0 0 14px}" +

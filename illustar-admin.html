@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>일러스타페스 서약서 보관함</title>
+<title>산타왔수다 서약서 보관함</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{--cobalt:#1E5AA8;--navy:#0d2547;--bg:#eef4fb;--line:#c9d7ea;--ok:#1a9b57;--no:#c0392b}
@@ -40,7 +40,7 @@ main{max-width:720px;margin:0 auto;padding:14px 14px 60px}
 <style id="termscss"></style>
 </head>
 <body>
-<header><h1>일러스타페스 서약서 보관함</h1><p>서명 즉시 여기에 쌓입니다 · 인쇄 · 백업</p></header>
+<header><h1>산타왔수다 서약서 보관함</h1><p>서명 즉시 여기에 쌓입니다 · 인쇄 · 백업</p></header>
 <main>
   <div class="sum" id="sum">불러오는 중…</div>
   <div class="tools">
@@ -90,9 +90,9 @@ main{max-width:720px;margin:0 auto;padding:14px 14px 60px}
     var h=["접수번호","부스명","대표자","연락처","품목","서명시각","서약서버전"];
     var t=[h].concat(rows.map(function(r){return[r.code,r.team,r.name,"'"+r.phone,r.goods,r.signedAtText,r.termsVersion];}))
       .map(function(a){return a.map(function(c){return '"'+String(c==null?"":c).replace(/"/g,'""')+'"';}).join(",");}).join("\r\n");
-    dl("일러스타_서약서_목록.csv","﻿"+t,"text/csv");
+    dl("산타왔수다_서약서_목록.csv","﻿"+t,"text/csv");
   };
-  $("json").onclick=function(){dl("일러스타_서약서_백업_"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(rows,null,1),"application/json");};
+  $("json").onclick=function(){dl("산타왔수다_서약서_백업_"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(rows,null,1),"application/json");};
   $("printAll").onclick=function(){
     if(!rows.length)return;
     $("print").innerHTML=rows.map(function(r){
