@@ -348,7 +348,11 @@ function render(v){
   $('gameBox').hidden=!playing; $('huntBtn').hidden=playing;
   if(playing){
     $('gcount').textContent=left+'개'; $('openBtn').textContent='상자 1개 까기'; $('allBtn').textContent=left+'개 전부 까기'; $('allBtn').hidden=left<2;
-    $('agents').innerHTML=gm.list.map(function(no){var a=ROSTER[no]||{name:'요원 '+no};var f=gm.found.indexOf(no)>=0;
+    /* 충전 뒤에 등록된 요원도 바로 보이게: 안 찾은 요원이 15명이 될 때까지 채움(서버도 같은 기준으로 인정) */
+    var list=gm.list.slice(), room=15-list.filter(function(no){return gm.found.indexOf(no)<0;}).length;
+    Object.keys(ROSTER).map(Number).forEach(function(no){ if(room>0&&list.indexOf(no)<0){list.push(no);room--;} });
+    list.sort(function(a,b){return a-b;});
+    $('agents').innerHTML=!list.length?'<p style="grid-column:1/-1;font-weight:800;padding:14px 0">아직 나온 요원이 없어요. 상자를 먼저 까도 돼요</p>':list.map(function(no){var a=ROSTER[no]||{name:'요원 '+no};var f=gm.found.indexOf(no)>=0;
       return '<div class="ag'+(f?' found':'')+(a.active===false?' rest':'')+'">'+(a.photo?'<img src="'+a.photo+'" alt="">':'<img alt="">')+'<p>'+no+'. '+esc(a.name)+'</p>'+(a.pw?'<div class="pw">'+esc(a.pw)+'</div>':'<div class="pw no">암호 준비 중</div>')+'</div>';}).join('');
   }
   var h='';['common','rare','plat','legend'].forEach(function(gr){var ids=[],got=0;for(var i=0;i<NCARD;i++)if(RARE(i)===gr){ids.push(i);if(v.cards[i])got++;}
