@@ -23,6 +23,14 @@ h1{font-size:30px;font-weight:900;color:#0F4A2E}
 .t.done{opacity:.4}
 .d{border:0;background:none;color:#5E6B62;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 .st{padding:30px;text-align:center;color:#5E6B62}
+.t.on{outline:3px solid #C8102E}
+#pl{position:sticky;bottom:0;max-width:760px;margin:0 auto;background:#0F4A2E;color:#fff;padding:10px 14px;border-radius:16px 16px 0 0;box-shadow:0 -4px 16px #0003}
+#pl[hidden]{display:none}
+#pl .pt{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#pl b{font-size:17px}
+#plStop{border:0;background:#C8102E;color:#fff;font:inherit;font-weight:900;border-radius:999px;padding:9px 16px}
+#pl .vw{margin-top:8px;aspect-ratio:16/9;max-height:34vh}
+#pl .vw:has(#yt[style*="none"]){display:none}
 </style>
 </head>
 <body>
@@ -31,6 +39,7 @@ h1{font-size:30px;font-weight:900;color:#0F4A2E}
 <p class="sub">순서대로 [재생] → 끝나면 [끝]. 받은 링크·음원 파일은 무대 신청 관리에서 넣기.</p>
 <div id="list"><div class="st">불러오는 중…</div></div>
 </main>
+<div id="pl" hidden><div class="pt"><b id="plT"></b><button id="plStop" type="button">정지 ■</button></div><div class="vw"><div id="yt"></div></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 <script>
@@ -42,18 +51,35 @@ h1{font-size:30px;font-weight:900;color:#0F4A2E}
   function links(r){var s=String(r.mrLink||r.mrUrl||"");var m=s.match(/https?:\/\/[^\s,]+|(?:youtu\.be|(?:www\.|m\.)?youtube\.com)\/[^\s,]+/g)||[];return m.map(function(u){return /^https?:/.test(u)?u:"https://"+u})}
   function done(k,v){try{if(v===undefined)return localStorage.getItem("smus_"+k);v?localStorage.setItem("smus_"+k,"1"):localStorage.removeItem("smus_"+k)}catch(e){}}
   var rows=[];
+  function ytId(u){var m=String(u).match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:""}
+  /* 팀마다 틀 곡 목록: 올린 파일 > 링크(유튜브는 화면 안 플레이어, mp3 주소는 바로 재생) */
+  function items(r){if(r.musicN)return[{f:1}];return links(r).map(function(u){var y=ytId(u);var e=String(u).match(/[?&#]end=(\d+)/),s=String(u).match(/[?&#](?:start|t)=(\d+)/);return y?{y:y,u:u,e:e?+e[1]:0,s:s?+s[1]:0}:{a:u,u:u}})}
   function draw(){
     document.getElementById("list").innerHTML=rows.map(function(r,i){
-      var L=links(r),k=r.teamName,d=done(k);
-      var fb=r.musicN?'<a href="#" data-play="'+esc(r._id)+'">'+(playing===r._id?"정지 ■":"파일 재생 ▶")+'</a>':"";
-      var lk=L.map(function(u,j){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">재생'+(L.length>1?" "+(j+1):"")+' ▶</a>'}).join("");
-      var btn=fb||lk||'<span class="no">'+(/직접/.test(r.mr||"")?"팀이 직접 준비":"링크 아직 없음")+'</span>';
-      return '<div class="t'+(d?" done":"")+'"><div class="n">'+(i+1)+'</div><div><b>'+esc(r.teamName)+'</b><small>'+esc(r.song||"")+'</small></div><div class="p">'+btn+'<button class="d" data-k="'+esc(k)+'">'+(d?"되돌리기":"끝")+'</button></div></div>';
+      var L=items(r),k=r.teamName,d=done(k),on=playing===r._id;
+      var btn=L.length?'<a href="#" data-play="'+esc(r._id)+'">'+(on?"정지 ■":"재생 ▶")+'</a>'+(L.length>1?'<span class="no" style="background:#E8F3EC;color:#0F4A2E">'+(on?(qi+1)+"/"+L.length+"곡 · 자동으로 이어서":L.length+"곡 자동으로 이어서")+'</span>':''):'<span class="no">'+(/직접/.test(r.mr||"")?"팀이 직접 준비":"링크 아직 없음")+'</span>';
+      return '<div class="t'+(d?" done":"")+(on?" on":"")+'"><div class="n">'+(i+1)+'</div><div><b>'+esc(r.teamName)+'</b><small>'+esc(r.song||"")+'</small></div><div class="p">'+btn+'<button class="d" data-k="'+esc(k)+'">'+(d?"되돌리기":"끝")+'</button></div></div>';
     }).join("");
   }
-  // 올린 음원 파일: santaStageMusic 조각을 모아 이 화면에서 바로 재생
-  var au=new Audio(),playing=null,cache={};
-  au.addEventListener("ended",function(){playing=null;draw()});
+  // 재생: 한 번 누르면 그 팀 곡을 이 화면에서 순서대로 자동 재생(2곡이면 끝나면 다음 곡)
+  var au=new Audio(),playing=null,cache={},Q=[],qi=0,yt=null,ytReady=false,pend=null;
+  window.onYouTubeIframeAPIReady=function(){yt=new YT.Player("yt",{width:"100%",height:"100%",playerVars:{autoplay:1,rel:0,playsinline:1},
+    events:{onReady:function(){ytReady=true;if(pend){var p=pend;pend=null;playY(p)}},
+      onStateChange:function(e){if(e.data===0)next()},
+      onError:function(){var it=Q[qi];document.getElementById("pl").hidden=false;document.getElementById("plT").innerHTML='여기서 못 트는 영상 → <a href="'+esc(it&&it.u||"")+'" target="_blank" rel="noopener" style="color:#FFD36B">새 탭에서 열기</a>'}}})};
+  (function(){var s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s)})();
+  /* 끝 시간(end=초)이 있으면 거기서 끊고 다음 곡으로 */
+  function playY(it){if(!ytReady){pend=it;return}var o={videoId:it.y,startSeconds:it.s||0};if(it.e)o.endSeconds=it.e;yt.loadVideoById(o)}
+  function stopAll(){au.pause();if(ytReady)yt.stopVideo();document.getElementById("pl").hidden=true}
+  function show(t){document.getElementById("pl").hidden=false;document.getElementById("plT").textContent=t}
+  function playIt(){var r=rows.filter(function(x){return x._id===playing})[0],it=Q[qi];if(!r||!it)return;
+    show((ORDER.indexOf(r.teamName)+1)+"번 "+r.teamName+(Q.length>1?" · "+(qi+1)+"/"+Q.length+"곡":""));
+    document.getElementById("yt").style.display=it.y?"":"none";
+    if(it.y){au.pause();playY(it)}
+    else{if(ytReady)yt.stopVideo();(it.f?loadFile(r):Promise.resolve(it.a)).then(function(url){au.src=url;return au.play()}).catch(function(){show("재생 실패 · 다시 눌러 주세요")})}
+    draw()}
+  function next(){if(!playing)return;qi++;if(qi<Q.length)playIt();else{playing=null;stopAll();draw()}}
+  au.addEventListener("ended",next);
   function loadFile(r){
     if(cache[r._id])return Promise.resolve(cache[r._id]);
     var ps=[];for(var i=0;i<r.musicN;i++)ps.push(db.collection("santaStageMusic").doc(r._id+"_"+i).get());
@@ -66,10 +92,10 @@ h1{font-size:30px;font-weight:900;color:#0F4A2E}
   document.addEventListener("click",function(e){
     var a=e.target.closest("a[data-play]");
     if(a){e.preventDefault();var id=a.dataset.play,r=rows.filter(function(x){return x._id===id})[0];
-      if(playing===id){au.pause();playing=null;draw();return}
-      au.pause();a.textContent="불러오는 중…";
-      loadFile(r).then(function(url){au.src=url;return au.play()}).then(function(){playing=id;draw()}).catch(function(){a.textContent="다시 눌러 주세요"});
+      if(playing===id){playing=null;stopAll();draw();return}
+      stopAll();playing=id;Q=items(r);qi=0;playIt();
       return}
+    if(e.target.closest("#plStop")){playing=null;stopAll();draw();return}
     var b=e.target.closest("button[data-k]");if(!b)return;done(b.dataset.k,!done(b.dataset.k));draw()});
   db.collection("gwasuwonpiece_applications").where("event","==","산타왔수다 무대").get().then(function(s){
     s.forEach(function(d){var x=d.data();x._id=d.id;if((x.status||"")==="accepted")rows.push(x)});
