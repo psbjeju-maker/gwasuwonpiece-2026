@@ -28,7 +28,7 @@ h1{font-size:30px;font-weight:900;color:#0F4A2E}
 <body>
 <main>
 <h1>12일 무대 음원</h1>
-<p class="sub">순서대로 [재생] → 끝나면 [끝]. 받은 링크는 무대 신청 관리에서 넣기.</p>
+<p class="sub">순서대로 [재생] → 끝나면 [끝]. 받은 링크·음원 파일은 무대 신청 관리에서 넣기.</p>
 <div id="list"><div class="st">불러오는 중…</div></div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
@@ -45,13 +45,34 @@ h1{font-size:30px;font-weight:900;color:#0F4A2E}
   function draw(){
     document.getElementById("list").innerHTML=rows.map(function(r,i){
       var L=links(r),k=r.teamName,d=done(k);
-      var btn=L.length?L.map(function(u,j){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">재생'+(L.length>1?" "+(j+1):"")+' ▶</a>'}).join(""):'<span class="no">'+(/직접/.test(r.mr||"")?"팀이 직접 준비":"링크 아직 없음")+'</span>';
+      var fb=r.musicN?'<a href="#" data-play="'+esc(r._id)+'">'+(playing===r._id?"정지 ■":"파일 재생 ▶")+'</a>':"";
+      var lk=L.map(function(u,j){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">재생'+(L.length>1?" "+(j+1):"")+' ▶</a>'}).join("");
+      var btn=fb||lk||'<span class="no">'+(/직접/.test(r.mr||"")?"팀이 직접 준비":"링크 아직 없음")+'</span>';
       return '<div class="t'+(d?" done":"")+'"><div class="n">'+(i+1)+'</div><div><b>'+esc(r.teamName)+'</b><small>'+esc(r.song||"")+'</small></div><div class="p">'+btn+'<button class="d" data-k="'+esc(k)+'">'+(d?"되돌리기":"끝")+'</button></div></div>';
     }).join("");
   }
-  document.addEventListener("click",function(e){var b=e.target.closest("button[data-k]");if(!b)return;done(b.dataset.k,!done(b.dataset.k));draw()});
+  // 올린 음원 파일: santaStageMusic 조각을 모아 이 화면에서 바로 재생
+  var au=new Audio(),playing=null,cache={};
+  au.addEventListener("ended",function(){playing=null;draw()});
+  function loadFile(r){
+    if(cache[r._id])return Promise.resolve(cache[r._id]);
+    var ps=[];for(var i=0;i<r.musicN;i++)ps.push(db.collection("santaStageMusic").doc(r._id+"_"+i).get());
+    return Promise.all(ps).then(function(ds){
+      var b64=ds.map(function(d){return d.exists?d.data().data:""}).join(""),bin=atob(b64),u=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+      return cache[r._id]=URL.createObjectURL(new Blob([u],{type:r.musicMime||"audio/mpeg"}));
+    });
+  }
+  document.addEventListener("click",function(e){
+    var a=e.target.closest("a[data-play]");
+    if(a){e.preventDefault();var id=a.dataset.play,r=rows.filter(function(x){return x._id===id})[0];
+      if(playing===id){au.pause();playing=null;draw();return}
+      au.pause();a.textContent="불러오는 중…";
+      loadFile(r).then(function(url){au.src=url;return au.play()}).then(function(){playing=id;draw()}).catch(function(){a.textContent="다시 눌러 주세요"});
+      return}
+    var b=e.target.closest("button[data-k]");if(!b)return;done(b.dataset.k,!done(b.dataset.k));draw()});
   db.collection("gwasuwonpiece_applications").where("event","==","산타왔수다 무대").get().then(function(s){
-    s.forEach(function(d){var x=d.data();if((x.status||"")==="accepted")rows.push(x)});
+    s.forEach(function(d){var x=d.data();x._id=d.id;if((x.status||"")==="accepted")rows.push(x)});
     rows.sort(function(a,b){var i=ORDER.indexOf(a.teamName),j=ORDER.indexOf(b.teamName);return (i<0?99:i)-(j<0?99:j)});
     draw();
   }).catch(function(){document.getElementById("list").innerHTML='<div class="st">불러오지 못했어요. 새로고침해 주세요.</div>'});

@@ -150,7 +150,8 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
         '<button type="button" class="btn sm wt" data-st="pending" data-id="'+esc(r._id)+'">대기로</button>'+
         '<button type="button" class="btn sm no" data-st="rejected" data-id="'+esc(r._id)+'">불가</button></div>'+
         '<div class="acts">'+sms+'</div>'+
-        (st==="accepted"?'<div class="acts"><button type="button" class="btn sm ok" data-mr="'+esc(r._id)+'">음원 요청 복사</button>'+(r.mrAskAt?'<span class="sent">복사함 '+esc(when(r.mrAskAt))+'</span>':'')+'</div>'+'<div class="acts"><input class="mrl" id="mrl_'+esc(r._id)+'" placeholder="받은 음원 링크 붙여넣기" value="'+esc(r.mrLink||r.mrUrl||'')+'" style="flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"><button type="button" class="btn sm" data-mrsave="'+esc(r._id)+'">링크 저장</button></div>':'')+'</div>';
+        (st==="accepted"?'<div class="acts"><button type="button" class="btn sm ok" data-mr="'+esc(r._id)+'">음원 요청 복사</button>'+(r.mrAskAt?'<span class="sent">복사함 '+esc(when(r.mrAskAt))+'</span>':'')+'</div>'+'<div class="acts"><input class="mrl" id="mrl_'+esc(r._id)+'" placeholder="받은 음원 링크 붙여넣기" value="'+esc(r.mrLink||r.mrUrl||'')+'" style="flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"><button type="button" class="btn sm" data-mrsave="'+esc(r._id)+'">링크 저장</button></div>'+
+          '<div class="acts"><button type="button" class="btn sm ok" data-up="'+esc(r._id)+'">음원 파일 올리기</button>'+(r.musicN?'<span class="sent">올린 파일: '+esc(r.musicFile||"")+' ('+(Math.round((r.musicSize||0)/1e5)/10)+'MB) '+esc(when(r.musicAt))+'</span>':'')+'</div>':'')+'</div>';
     }).join("");
   }
 
@@ -175,6 +176,7 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
     var t=e.target.closest("button");if(!t)return;
     if(t.dataset.f){filter=t.dataset.f;render();return}
     if(t.dataset.st){save(t.dataset.id,{status:t.dataset.st,statusAt:new Date().toISOString()},t);return}
+    if(t.dataset.up){upId=t.dataset.up;upBtn=t;$("upFile").value="";$("upFile").click();return}
     if(t.dataset.mrsave){var v=$("mrl_"+t.dataset.mrsave).value.trim();save(t.dataset.mrsave,{mrLink:v,mrLinkAt:new Date().toISOString()},t);return}
     if(t.dataset.mr){
       var m=rows.filter(function(x){return x._id===t.dataset.mr})[0];if(!m)return;
@@ -188,6 +190,27 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
       var st=status(r);
       save(r._id,r.smsSent===st?{smsSent:"",smsSentAt:""}:{smsSent:st,smsSentAt:new Date().toISOString()},t);
     }
+  });
+  // 음원 파일 올리기: Storage가 없어 base64 조각으로 santaStageMusic에 저장(문서당 70만 자)
+  var upId=null,upBtn=null,CH=700000;
+  var upIn=document.createElement("input");upIn.type="file";upIn.id="upFile";upIn.accept="audio/*,.mp3,.m4a,.wav";upIn.style.display="none";document.body.appendChild(upIn);
+  upIn.addEventListener("change",function(){
+    var f=upIn.files&&upIn.files[0],id=upId,btn=upBtn;if(!f||!id)return;
+    if(f.size>25e6){alert("25MB 이하 파일만 올릴 수 있어요.");return}
+    btn.disabled=true;btn.textContent="읽는 중…";
+    var fr=new FileReader();
+    fr.onload=function(){
+      var s=String(fr.result),b64=s.slice(s.indexOf(",")+1),n=Math.ceil(b64.length/CH),done=0,at=new Date().toISOString();
+      var mime=f.type||"audio/mpeg";
+      var jobs=[];for(var i=0;i<n;i++)(function(i){
+        jobs.push(db.collection("santaStageMusic").doc(id+"_"+i).set({app:id,i:i,n:n,name:f.name,mime:mime,data:b64.slice(i*CH,(i+1)*CH),at:at}).then(function(){done++;btn.textContent="올리는 중 "+Math.round(done/n*100)+"%"}));
+      })(i);
+      Promise.all(jobs).then(function(){
+        return save(id,{musicFile:f.name,musicN:n,musicSize:f.size,musicMime:mime,musicAt:at});
+      }).then(function(){btn.disabled=false}).catch(function(){btn.disabled=false;btn.textContent="음원 파일 올리기";alert("올리지 못했습니다. 인터넷을 확인하고 다시 해 주세요.")});
+    };
+    fr.onerror=function(){btn.disabled=false;btn.textContent="음원 파일 올리기";alert("파일을 읽지 못했습니다.")};
+    fr.readAsDataURL(f);
   });
   $("reload").addEventListener("click",load);
   $("vcf").addEventListener("click",function(){
