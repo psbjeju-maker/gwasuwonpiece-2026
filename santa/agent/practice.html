@@ -321,6 +321,7 @@ body.in .top,body.in .sub{display:none}
 
 <script src="../../mqscan.js?v=1120b"></script>
 <script src="../../qr.js"></script>
+<script src="double.js?v=1208"></script>
 <script src="common.js?v=1205r"></script>
 <script>
 /* ===== 연습 모드: 서버 안 씀, 이 폰 안에서만 ===== */
@@ -539,7 +540,9 @@ function reveal(list,lb){ if(!list||!list.length)return;
 
 function apply(v){ var t=sum(v.cards); var newCards=(total>=0&&t>total)?(v.last||[]):[]; var oldK=(V&&total>=0)?V.kinds:null; total=t; render(v);
   if(oldK!=null){ var cr=TIERS.filter(function(x){return oldK<x.n&&v.kinds>=x.n;}); MS=MS.concat(cr); }
-  if(newCards.length)reveal(newCards,srcLabel(v,newCards.length)); else if(MS.length&&!$('reveal').classList.contains('on'))showMs(MS.shift()); }
+  if(v.src==='agent'&&newCards.length===2&&window.showDouble){ var have={},k; for(k in v.cards)have[k]=v.cards[k]; newCards.forEach(function(i){have[i]--;});
+    showDouble(newCards.map(function(i){var n=!(have[i]>0);have[i]=(have[i]||0)+1;return{i:i,n:n};}),srcLabel(v,2),function(){if(MS.length)showMs(MS.shift());}); }
+  else if(newCards.length)reveal(newCards,srcLabel(v,newCards.length)); else if(MS.length&&!window.DBL_ON&&!$('reveal').classList.contains('on'))showMs(MS.shift()); }
 
 function loadRoster(){ return api('agentRoster',{}).then(function(r){ROSTER={};r.agents.forEach(function(a){ROSTER[a.no]=a;});}).catch(function(){}); }
 function refresh(){ return api('agentState',{pid:S.pid}).then(apply).catch(function(e){ if(/다시 시작/.test(e.message)){S={};save();boot();} }); }
@@ -612,5 +615,7 @@ $('payScan').onclick=function(e){ e.stopPropagation();
 </script>
 <script>window.SFX_BGM=true;(function(){var b=document.getElementById('bgmBtn');function t(){b.textContent=BGM_ON?'음악 끄기':'음악 켜기';}t();b.onclick=function(e){e.stopPropagation();bgmToggle();t();};})();</script>
 <script src="now.js?v=1208"></script>
+<script>if(/[?&]double/.test(location.search))(function(){var b=document.createElement('button');b.textContent='더블 연출 보기';b.style.cssText='position:fixed;left:16px;right:16px;top:45%;z-index:15;border:0;border-radius:14px;padding:18px;font:900 20px Pretendard,sans-serif;background:#C8102E;color:#fff';
+b.onclick=function(){sfxLoad();setTimeout(function(){showDouble([{i:13,n:true},{i:22,n:false}],'요원 찾기 · 3번 발견!');},500);};document.body.appendChild(b);})();</script>
 </body>
 </html>

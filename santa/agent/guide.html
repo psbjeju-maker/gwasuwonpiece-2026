@@ -9,34 +9,133 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#FFF8EE;color:#173C2B;font-family:Pretendard,sans-serif;word-break:keep-all}
-.wrap{max-width:480px;margin:0 auto;padding:16px 16px 40px}
-header{background:linear-gradient(145deg,#135337,#0F4A2E 65%,#0A3B26);color:#fff;margin:-16px -16px 16px;padding:22px 18px 20px;border-radius:0 0 18px 18px}
+.wrap{max-width:480px;margin:0 auto;padding:0 16px 40px}
+header{background:#0F4A2E;color:#fff;margin:0 -16px;padding:14px 18px 6px}
 header small{color:#FFC93C;font-weight:800;font-size:13px}
-header h1{font-size:26px;font-weight:900;margin-top:2px}
-.st{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:16px;box-shadow:0 3px 12px rgba(20,44,30,.08);padding:16px;margin-bottom:10px}
-.st i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#0F4A2E;color:#FFC93C;font-style:normal;font-weight:900;font-size:16px}
-.st p{font-size:20px;font-weight:700;line-height:1.5}.st b{color:#C8102E}
-.warn{background:#FBE8EB;color:#A70C26;border-radius:12px;padding:12px;font-weight:800;font-size:16px;margin:4px 0 16px}
+header h1{font-size:25px;font-weight:900;margin-top:2px}
+.bk{display:block;border:0;border-radius:100px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:14px;font-weight:800;padding:6px 13px;margin-bottom:8px}
+
+/* 움직이는 설명: 4장면이 차례로 */
+.mv{position:relative;margin:0 -16px;height:340px;background:#0F4A2E;border-radius:0 0 22px 22px;overflow:hidden;color:#fff;cursor:pointer}
+.sc{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .25s}
+.sc.on{opacity:1;visibility:visible}
+.cap{position:absolute;left:12px;right:12px;bottom:36px;text-align:center;font-size:21px;font-weight:900}
+.cap b{color:#FFC93C}
+.ph{position:absolute;left:50%;top:14px;width:150px;height:244px;margin-left:-75px;border-radius:24px;background:#FFF8EE;border:6px solid #08291a;overflow:hidden;color:#173C2B;text-align:center}
+.on .ph{animation:up .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes up{from{transform:translateY(90px);opacity:0}}
+.dots{position:absolute;left:0;right:0;bottom:12px;display:flex;gap:6px;justify-content:center}
+.dots i{width:34px;height:6px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden}
+.dots i.on::after{content:'';display:block;height:100%;background:#FFC93C;animation:fill 3.4s linear both}
+@keyframes fill{from{width:0}to{width:100%}}
+
+/* 1 충전 */
+.s1 .qr{display:block;width:104px;height:104px;margin:34px auto 8px}
+.s1 .ph p{font-size:12px;font-weight:800}
+.s1 .charge{display:block;margin:12px 10px 0;border-radius:10px;background:#0F4A2E;color:#fff;font-size:15px;font-weight:900;padding:11px 0;opacity:0}
+.s1.on .charge{animation:pop .5s 1.3s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+.s1 .beam{position:absolute;left:12px;right:12px;top:30px;height:3px;background:#C8102E;box-shadow:0 0 10px 3px rgba(200,16,46,.6);opacity:0}
+.s1.on .beam{animation:beam 1s .3s ease-in-out both}
+@keyframes beam{0%{opacity:1;transform:translateY(0)}50%{opacity:1;transform:translateY(112px)}99%{opacity:1;transform:translateY(0)}100%{opacity:0}}
+
+/* 2 요원 만나기 */
+.s2 .me,.s2 .ag{position:absolute;bottom:80px;height:168px}
+.s2 .me{left:4%;width:42%;object-fit:contain;object-position:bottom}
+.s2 .ag{right:4%;width:42%;object-fit:contain;object-position:bottom}
+.s2.on .me{animation:inL .6s cubic-bezier(.2,1.3,.4,1) both}
+.s2.on .ag{animation:inR .6s .15s cubic-bezier(.2,1.3,.4,1) both,hop .5s 1.9s 3 alternate ease-in-out}
+@keyframes inL{from{transform:translateX(-160px)}}
+@keyframes inR{from{transform:translateX(160px)}}
+@keyframes hop{to{transform:translateY(-14px)}}
+.bub{position:absolute;padding:10px 14px;border-radius:18px;background:#fff;color:#173C2B;font-size:17px;font-weight:900;opacity:0}
+.b1{left:5%;top:12px;border-bottom-left-radius:3px}
+.b2{right:5%;top:46px;background:#FFC93C;border-bottom-right-radius:3px}
+.s2.on .b1{animation:pop .4s .7s cubic-bezier(.2,1.8,.4,1) both}
+.s2.on .b2{animation:pop .4s 1.8s cubic-bezier(.2,1.8,.4,1) both}
+
+/* 3 명찰 찍고 카드 */
+.s3 .ph{background:#10231a}
+.s3 .tag{position:absolute;left:24px;top:54px;width:90px;padding:7px;border-radius:10px;background:#fff}
+.s3 .tag img{display:block;width:100%}
+.s3 .fr{position:absolute;left:15px;top:45px;width:108px;height:108px;border:4px solid #FFC93C;border-radius:14px}
+.s3.on .fr{animation:aim .45s 4 alternate ease-in-out}
+@keyframes aim{to{transform:scale(.9)}}
+.s3 .app{position:absolute;left:10px;right:10px;bottom:14px;border-radius:10px;background:#C8102E;color:#fff;font-size:13px;font-weight:900;padding:9px 0}
+.s3 .card{position:absolute;left:50%;top:34px;width:132px;height:182px;margin-left:-66px;border-radius:14px;background:#fff;border:4px solid #FFC93C;box-shadow:0 0 34px 8px rgba(255,201,60,.7);opacity:0;overflow:hidden}
+.s3 .card img{width:100%;height:100%;object-fit:contain}
+.s3.on .card{animation:card .8s 1.8s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes card{from{opacity:0;transform:translateY(60px) rotateY(180deg) scale(.3)}30%{opacity:1}to{opacity:1;transform:rotate(-5deg) scale(1.08)}}
+
+/* 4 모아서 선물 */
+.s4 .row{position:absolute;left:0;right:0;top:20px;display:flex;justify-content:center;gap:6px}
+.s4 .row img{width:56px;height:78px;object-fit:contain;background:#fff;border-radius:8px;opacity:0}
+.s4.on .row img{animation:pop .35s cubic-bezier(.2,1.8,.4,1) both}
+.s4 .figs{position:absolute;left:0;right:0;top:122px;display:flex;justify-content:center;align-items:flex-end;gap:8px}
+.s4 .figs img{width:29%;height:134px;object-fit:cover;border-radius:12px;background:#fff;border:3px solid #FFC93C;opacity:0}
+.s4.on .figs img{animation:rise .55s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(80px) scale(.7)}to{opacity:1;transform:none}}
+
+.app-go{display:block;text-align:center;text-decoration:none;border-radius:14px;padding:16px;margin:14px 0;font-size:19px;font-weight:900;color:#fff;background:#C8102E;box-shadow:0 3px 0 #7d0a1d}
+.st{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;border:2px solid transparent;padding:12px 14px;margin-bottom:8px;transition:border-color .2s,transform .2s;cursor:pointer}
+.st i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0F4A2E;color:#FFC93C;font-style:normal;font-weight:900;font-size:15px}
+.st p{font-size:17px;font-weight:700;line-height:1.45}.st b{color:#C8102E}
+.st.on{border-color:#C8102E;transform:scale(1.02)}
+.warn{background:#FBE8EB;color:#A70C26;border-radius:12px;padding:12px;font-weight:800;font-size:15px;margin:4px 0 16px}
 h2{font-size:18px;font-weight:900;color:#0F4A2E;margin:6px 2px 8px}
-.gift{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;background:#fff;border-radius:16px;box-shadow:0 3px 12px rgba(20,44,30,.08);padding:12px 8px}
+.gift{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;background:#fff;border-radius:16px;padding:12px 8px}
 .gift div{background:#F4F7F2;border-radius:10px;padding:8px 2px;font-size:13px;font-weight:800}
 .gift div b{display:block;font-size:20px;color:#C8102E}
-.bk{display:block;border:0;border-radius:100px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:15px;font-weight:800;padding:7px 14px;margin-bottom:10px}
-.app{display:block;text-align:center;text-decoration:none;border-radius:14px;padding:16px;margin-top:16px;font-size:19px;font-weight:900;color:#fff;background:#0F4A2E;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><button class="bk" id="bk">← 뒤로</button><small>산타왔수다</small><h1>비밀 요원 찾기<br>이렇게 해요</h1></header>
-<div class="st"><i>1</i><p>앱 아래 <b>[결제하기]</b>를 부스 직원에게 보여 주세요</p></div>
+<header><button class="bk" id="bk">← 뒤로</button><small>산타왔수다</small><h1>비밀 요원 찾기</h1></header>
+
+<div class="mv" id="mv">
+  <div class="sc s1">
+    <div class="ph"><img class="qr" id="q1" alt=""><p>부스에 보여 주기</p><span class="charge">뽑기 10개 충전!</span><i class="beam"></i></div>
+    <div class="cap">① 부스에서 <b>뽑기 충전</b></div>
+  </div>
+  <div class="sc s2">
+    <img class="me" src="mascot.png" alt=""><img class="ag" src="cards/c37.webp" alt="">
+    <div class="bub b1">암호가 뭐야?</div><div class="bub b2">귤 하나만 주세요!</div>
+    <div class="cap">② 요원을 찾아 <b>암호</b> 말하기</div>
+  </div>
+  <div class="sc s3">
+    <div class="ph"><div class="tag"><img id="q2" alt=""></div><div class="fr"></div><div class="app">요원 QR 찍기</div></div>
+    <div class="card"><img src="cards/c13.webp" alt=""></div>
+    <div class="cap">③ 앱에서 명찰 찍고 <b>카드 받기</b></div>
+  </div>
+  <div class="sc s4">
+    <div class="row"><img src="cards/c0.webp" alt="" style="animation-delay:.1s"><img src="cards/c22.webp" alt="" style="animation-delay:.25s"><img src="cards/c5.webp" alt="" style="animation-delay:.4s"><img src="cards/c13.webp" alt="" style="animation-delay:.55s"><img src="cards/c28.webp" alt="" style="animation-delay:.7s"></div>
+    <div class="figs"><img src="../pass/fig/power.jpg" alt="" style="animation-delay:1.1s"><img src="../pass/fig/4573102717672.jpg" alt="" style="animation-delay:1.35s"><img src="../pass/fig/reze.jpg" alt="" style="animation-delay:1.6s"></div>
+    <div class="cap">④ 모아서 <b>선물</b> 받기</div>
+  </div>
+  <div class="dots"><i></i><i></i><i></i><i></i></div>
+</div>
+
+<a class="app-go" href="./">게임 앱 열기</a>
+<div class="st"><i>1</i><p>앱 아래 <b>[결제하기]</b>를 부스에 보여 주고 뽑기 충전</p></div>
 <div class="st"><i>2</i><p>앱에 뜬 요원을 찾아 <b>암호</b>를 말해요</p></div>
-<div class="st"><i>3</i><p>앱 안의 <b>[요원 QR 찍기]</b>로 요원 명찰을 찍어요 → 카드 1장</p></div>
-<div class="st"><i>4</i><p>카드를 모아 <b>"획득!!"</b>이 뜨면 부스에서 선물 받기</p></div>
+<div class="st"><i>3</i><p>앱 안의 <b>[요원 QR 찍기]</b>로 명찰을 찍어요 → 카드</p></div>
+<div class="st"><i>4</i><p>카드를 모아 <b>"획득!!"</b>이 뜨면 부스에서 선물</p></div>
 <div class="warn">명찰을 폰 기본 카메라로 찍으면 카드가 안 나와요. 꼭 앱 안에서 찍어 주세요</div>
 <h2>선물 (모은 카드 종류)</h2>
 <div class="gift"><div><b>5</b>간식</div><div><b>10</b>미니굿즈</div><div><b>21</b>피규어A</div><div><b>31</b>피규어B</div><div><b>40</b>스페셜</div></div>
-<a class="app" href="./">게임 앱 열기</a>
 </div>
-<script>document.getElementById("bk").onclick=function(){if(history.length>1)history.back();else location.href="./";};</script>
+<script src="../../qr.js"></script>
+<script>
+document.getElementById("bk").onclick=function(){if(history.length>1)history.back();else location.href="./";};
+try{var q=qrcode(0,'M');q.addData(location.href.replace(/guide\.html.*$/,''));q.make();var u=q.createDataURL(6,1);document.getElementById('q1').src=u;document.getElementById('q2').src=u;}catch(e){}
+(function(){
+  var sc=document.querySelectorAll('.sc'),d=document.querySelectorAll('.dots i'),st=document.querySelectorAll('.st'),n=0,t;
+  function show(k){n=k;[sc,d,st].forEach(function(l){for(var i=0;i<l.length;i++){l[i].classList.remove('on');}void l[k].offsetWidth;l[k].classList.add('on');});
+    clearTimeout(t);t=setTimeout(function(){show((n+1)%4);},3400);}
+  document.getElementById('mv').onclick=function(){show((n+1)%4);};
+  Array.prototype.forEach.call(st,function(e,i){e.onclick=function(){show(i);window.scrollTo({top:0,behavior:'smooth'});};});
+  show(0);
+})();
+</script>
 </body>
 </html>

@@ -311,6 +311,7 @@ body.in .top,body.in .sub{display:none}
 
 <script src="../../mqscan.js?v=1120b"></script>
 <script src="../../qr.js"></script>
+<script src="double.js?v=1208"></script>
 <script src="common.js?v=1205r"></script>
 <script>
 var K='agent_me_v1', S={};
@@ -480,7 +481,9 @@ function leftOf(v){var g=v&&v.game;return g&&!g.done?g.need-g.found.length-(g.sk
 function apply(v){ if(V&&leftOf(v)>leftOf(V)){ $('qrBig').hidden=true; msg('뽑기 '+(leftOf(v)-leftOf(V))+'개 충전 완료!'); SFX.ding(); }
   var t=sum(v.cards); var newCards=(total>=0&&t>total)?(v.last||[]):[]; var oldK=(V&&total>=0)?V.kinds:null; total=t; render(v);
   if(oldK!=null){ var cr=TIERS.filter(function(x){return oldK<x.n&&v.kinds>=x.n;}); MS=MS.concat(cr); }
-  if(newCards.length)reveal(newCards,srcLabel(v,newCards.length)); else if(MS.length&&!$('reveal').classList.contains('on'))showMs(MS.shift()); }
+  if(v.src==='agent'&&newCards.length===2&&window.showDouble){ var have={},k; for(k in v.cards)have[k]=v.cards[k]; newCards.forEach(function(i){have[i]--;});
+    showDouble(newCards.map(function(i){var n=!(have[i]>0);have[i]=(have[i]||0)+1;return{i:i,n:n};}),srcLabel(v,2),function(){if(MS.length)showMs(MS.shift());}); }
+  else if(newCards.length)reveal(newCards,srcLabel(v,newCards.length)); else if(MS.length&&!window.DBL_ON&&!$('reveal').classList.contains('on'))showMs(MS.shift()); }
 
 function loadRoster(){ return api('agentRoster',{}).then(function(r){ROSTER={};r.agents.forEach(function(a){ROSTER[a.no]=a;});}).catch(function(){}); }
 function refresh(){ return api('agentState',{pid:S.pid}).then(apply).catch(function(e){ if(/다시 시작/.test(e.message)){S={};save();boot();} }); }
