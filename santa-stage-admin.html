@@ -74,7 +74,7 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
   <details open>
     <summary>음원 요청 카톡 문구 (수정 가능)</summary>
     <textarea id="msgMr" style="min-height:220px"></textarea>
-    <p class="hint">{팀명}, {순서}, {곡} 자리에 채워져요. 팀마다 [음원 요청 복사] → 카톡에 붙여넣기.</p>
+    <p class="hint">{팀명}, {순서}, {곡}, {보낼것}(노래 팀은 노래방 링크) 자리에 채워져요. 팀마다 [음원 요청 복사] → 카톡에 붙여넣기.</p>
   </details>
 
   <div id="list"><div class="status">불러오는 중…</div></div>
@@ -90,7 +90,7 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
   var DEF_OK="[메이커앤하비 산타왔수다]\n{팀명}님, 무대 출연이 확정되었습니다!\n\n일시: 12/12(토)\n장소: 중문 컨벤션 제2센터\n종목: {종목}\n곡: {곡}\n무대 시간·순서는 다시 안내드립니다.\n\n문의는 이 번호로 답장 주세요.";
   var DEF_NO="[메이커앤하비 산타왔수다]\n{팀명}님, 무대 신청해 주셔서 감사합니다.\n이번에는 무대 정원이 차서 함께하지 못하게 되었습니다.\n행사장에 놀러 오시면 반갑게 맞이하겠습니다.";
   var ORDER=["나의 아이돌 아카데미아!","다은아고마워","윈터페스타에 입문했습니다! 보쿠동맹","오또케든되어랏","Snowman","홍예주","멜트 때부터 보카로 들었음","프로젝트 39","울트라슈퍼여켐","해파리","레미엘의 무대","이젠바칠심장도모자름"];
-  var DEF_MR="[메이커앤하비 산타왔수다]\n{팀명}님, 12월 12일(토) 무대 음원을 보내 주세요!\n\n· 순서: {순서}번째 (바뀌면 다시 알려 드려요)\n· 곡: {곡}\n· 보낼 것: 음원 파일(mp3) 또는 링크\n· 시작·끝 구간이 있으면 같이 적어 주세요\n· 12월 10일(목)까지 이 카톡으로 보내 주세요\n\n리허설 14:40 · 무대 15:00\n중문 컨벤션 제2센터";
+  var DEF_MR="[메이커앤하비 산타왔수다]\n{팀명}님, 12월 12일(토) 무대 음원을 보내 주세요!\n\n· 순서: {순서}번째 (바뀌면 다시 알려 드려요)\n· 곡: {곡}\n· 보낼 것: {보낼것}\n· 시작·끝 구간이 있으면 같이 적어 주세요\n· 12월 10일(목)까지 이 카톡으로 보내 주세요\n\n리허설 14:40 · 무대 15:00\n중문 컨벤션 제2센터";
   function ordNo(r){var i=ORDER.indexOf(String(r.teamName||"").trim());return i<0?"":String(i+1)}
   var db=null;
   try{var app=firebase.apps.length?firebase.app():firebase.initializeApp(FIREBASE);db=firebase.firestore(app);}catch(e){}
@@ -108,9 +108,9 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
   $("msgOk").addEventListener("input",function(){ls("stage_msg_ok_1118",this.value);render()});
   $("msgNo").addEventListener("input",function(){ls("stage_msg_no_1118",this.value);render()});
 
-  $("msgMr").value=ls("stage_msg_mr_1208")||DEF_MR;
-  $("msgMr").addEventListener("input",function(){ls("stage_msg_mr_1208",this.value)});
-  function mrText(r){return $("msgMr").value.split("{팀명}").join(r.teamName||r.name||"").split("{순서}").join(ordNo(r)||"?").split("{곡}").join(r.song||"")}
+  $("msgMr").value=ls("stage_msg_mr_1208b")||DEF_MR;
+  $("msgMr").addEventListener("input",function(){ls("stage_msg_mr_1208b",this.value)});
+  function mrText(r){return $("msgMr").value.split("{팀명}").join(r.teamName||r.name||"").split("{순서}").join(ordNo(r)||"?").split("{곡}").join(r.song||"").split("{보낼것}").join(/노래/.test(r.genre||"")?"노래방(MR) 버전 링크":"음원 파일(mp3) 또는 링크")}
   function smsHref(r){
     var tpl=status(r)==="accepted"?$("msgOk").value:$("msgNo").value;
     var body=tpl.split("{팀명}").join(r.teamName||r.name||"").split("{종목}").join(r.genre||"").split("{곡}").join(r.song||"");
