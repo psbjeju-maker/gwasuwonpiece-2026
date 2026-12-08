@@ -65,11 +65,12 @@ h1{font-size:30px;font-weight:900;color:#0F4A2E}
   var au=new Audio(),playing=null,cache={},Q=[],qi=0,yt=null,ytReady=false,pend=null;
   window.onYouTubeIframeAPIReady=function(){yt=new YT.Player("yt",{width:"100%",height:"100%",playerVars:{autoplay:1,rel:0,playsinline:1},
     events:{onReady:function(){ytReady=true;if(pend){var p=pend;pend=null;playY(p)}},
-      onStateChange:function(e){if(e.data===0)next()},
+      onStateChange:function(e){if(e.data===0&&Date.now()-loadAt>2500)next()},
       onError:function(){var it=Q[qi];document.getElementById("pl").hidden=false;document.getElementById("plT").innerHTML='여기서 못 트는 영상 → <a href="'+esc(it&&it.u||"")+'" target="_blank" rel="noopener" style="color:#FFD36B">새 탭에서 열기</a>'}}})};
   (function(){var s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s)})();
   /* 끝 시간(end=초)이 있으면 거기서 끊고 다음 곡으로 */
-  function playY(it){if(!ytReady){pend=it;return}var o={videoId:it.y,startSeconds:it.s||0};if(it.e)o.endSeconds=it.e;yt.loadVideoById(o)}
+  var loadAt=0; /* 곡을 바꾼 직후 앞 곡의 '끝남' 신호가 한 번 더 와서 2곡이 바로 넘어가는 것 막기 */
+  function playY(it){if(!ytReady){pend=it;return}loadAt=Date.now();var o={videoId:it.y,startSeconds:it.s||0};if(it.e)o.endSeconds=it.e;yt.loadVideoById(o)}
   function stopAll(){au.pause();if(ytReady)yt.stopVideo();document.getElementById("pl").hidden=true}
   function show(t){document.getElementById("pl").hidden=false;document.getElementById("plT").textContent=t}
   function playIt(){var r=rows.filter(function(x){return x._id===playing})[0],it=Q[qi];if(!r||!it)return;
