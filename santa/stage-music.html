@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>12일 무대 음원</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#FBF6EC;color:#173C2B;font:18px/1.45 Pretendard,-apple-system,"Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:760px;margin:0 auto;padding:20px 14px 60px}
+h1{font-size:30px;font-weight:900;color:#0F4A2E}
+.sub{margin:4px 0 16px;color:#5E6B62;font-size:15px}
+.t{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px #0f4a2e14}
+.t .n{font-size:26px;font-weight:900;color:#C8102E;text-align:center}
+.t b{display:block;font-size:19px}
+.t small{color:#5E6B62;font-size:14px}
+.p{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.p a{text-decoration:none;background:#C8102E;color:#fff;font-weight:900;border-radius:999px;padding:11px 18px;box-shadow:0 4px 0 #8E0B20;white-space:nowrap}
+.p a:active{transform:translateY(3px);box-shadow:0 1px 0 #8E0B20}
+.p .no{background:#FFF0C2;color:#8A5A00;font-weight:800;border-radius:10px;padding:8px 12px;font-size:14px}
+.t.done{opacity:.4}
+.d{border:0;background:none;color:#5E6B62;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.st{padding:30px;text-align:center;color:#5E6B62}
+</style>
+</head>
+<body>
+<main>
+<h1>12일 무대 음원</h1>
+<p class="sub">순서대로 [재생] → 끝나면 [끝]. 받은 링크는 무대 신청 관리에서 넣기.</p>
+<div id="list"><div class="st">불러오는 중…</div></div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  var F={apiKey:"AIzaSyBqmT2UBPpbSixiyju8CCpONoNnov959Ts",authDomain:"psbjeju-kuji.firebaseapp.com",projectId:"psbjeju-kuji",storageBucket:"psbjeju-kuji.firebasestorage.app",messagingSenderId:"627012765686",appId:"1:627012765686:web:41178983d00eb37fd029d7"};
+  var ORDER=["나의 아이돌 아카데미아!","다은아고마워","윈터페스타에 입문했습니다! 보쿠동맹","오또케든되어랏","Snowman","홍예주","멜트 때부터 보카로 들었음","프로젝트 39","울트라슈퍼여켐","해파리","레미엘의 무대","이젠바칠심장도모자름"];
+  var db=firebase.firestore(firebase.initializeApp(F));
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function links(r){var s=String(r.mrLink||r.mrUrl||"");var m=s.match(/https?:\/\/[^\s,]+|(?:youtu\.be|(?:www\.|m\.)?youtube\.com)\/[^\s,]+/g)||[];return m.map(function(u){return /^https?:/.test(u)?u:"https://"+u})}
+  function done(k,v){try{if(v===undefined)return localStorage.getItem("smus_"+k);v?localStorage.setItem("smus_"+k,"1"):localStorage.removeItem("smus_"+k)}catch(e){}}
+  var rows=[];
+  function draw(){
+    document.getElementById("list").innerHTML=rows.map(function(r,i){
+      var L=links(r),k=r.teamName,d=done(k);
+      var btn=L.length?L.map(function(u,j){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">재생'+(L.length>1?" "+(j+1):"")+' ▶</a>'}).join(""):'<span class="no">'+(/직접/.test(r.mr||"")?"팀이 직접 준비":"링크 아직 없음")+'</span>';
+      return '<div class="t'+(d?" done":"")+'"><div class="n">'+(i+1)+'</div><div><b>'+esc(r.teamName)+'</b><small>'+esc(r.song||"")+'</small></div><div class="p">'+btn+'<button class="d" data-k="'+esc(k)+'">'+(d?"되돌리기":"끝")+'</button></div></div>';
+    }).join("");
+  }
+  document.addEventListener("click",function(e){var b=e.target.closest("button[data-k]");if(!b)return;done(b.dataset.k,!done(b.dataset.k));draw()});
+  db.collection("gwasuwonpiece_applications").where("event","==","산타왔수다 무대").get().then(function(s){
+    s.forEach(function(d){var x=d.data();if((x.status||"")==="accepted")rows.push(x)});
+    rows.sort(function(a,b){var i=ORDER.indexOf(a.teamName),j=ORDER.indexOf(b.teamName);return (i<0?99:i)-(j<0?99:j)});
+    draw();
+  }).catch(function(){document.getElementById("list").innerHTML='<div class="st">불러오지 못했어요. 새로고침해 주세요.</div>'});
+})();
+</script>
+</body>
+</html>

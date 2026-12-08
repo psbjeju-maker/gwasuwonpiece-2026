@@ -60,6 +60,7 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
     <button class="btn ghost sm" id="reload" type="button">새로고침</button>
     <button class="btn ghost sm" id="csv" type="button">CSV 내려받기</button>
     <button class="btn sm ok" id="vcf" type="button">확정 팀 연락처 폰에 저장</button>
+    <a class="btn sm" href="santa/stage-music.html" target="_blank">무대 음원 재생 화면</a>
   </div>
 
   <details>
@@ -149,7 +150,7 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
         '<button type="button" class="btn sm wt" data-st="pending" data-id="'+esc(r._id)+'">대기로</button>'+
         '<button type="button" class="btn sm no" data-st="rejected" data-id="'+esc(r._id)+'">불가</button></div>'+
         '<div class="acts">'+sms+'</div>'+
-        (st==="accepted"?'<div class="acts"><button type="button" class="btn sm ok" data-mr="'+esc(r._id)+'">음원 요청 복사</button>'+(r.mrAskAt?'<span class="sent">복사함 '+esc(when(r.mrAskAt))+'</span>':'')+'</div>':'')+'</div>';
+        (st==="accepted"?'<div class="acts"><button type="button" class="btn sm ok" data-mr="'+esc(r._id)+'">음원 요청 복사</button>'+(r.mrAskAt?'<span class="sent">복사함 '+esc(when(r.mrAskAt))+'</span>':'')+'</div>'+'<div class="acts"><input class="mrl" id="mrl_'+esc(r._id)+'" placeholder="받은 음원 링크 붙여넣기" value="'+esc(r.mrLink||r.mrUrl||'')+'" style="flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"><button type="button" class="btn sm" data-mrsave="'+esc(r._id)+'">링크 저장</button></div>':'')+'</div>';
     }).join("");
   }
 
@@ -174,6 +175,7 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
     var t=e.target.closest("button");if(!t)return;
     if(t.dataset.f){filter=t.dataset.f;render();return}
     if(t.dataset.st){save(t.dataset.id,{status:t.dataset.st,statusAt:new Date().toISOString()},t);return}
+    if(t.dataset.mrsave){var v=$("mrl_"+t.dataset.mrsave).value.trim();save(t.dataset.mrsave,{mrLink:v,mrLinkAt:new Date().toISOString()},t);return}
     if(t.dataset.mr){
       var m=rows.filter(function(x){return x._id===t.dataset.mr})[0];if(!m)return;
       var txt=mrText(m),done=function(){t.textContent="복사됐어요 ✓";setTimeout(function(){save(m._id,{mrAskAt:new Date().toISOString()})},700)};
