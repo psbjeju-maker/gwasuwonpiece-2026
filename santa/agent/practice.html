@@ -293,6 +293,7 @@ body.in .top,body.in .sub{display:none}
     <button class="hunt" id="huntBtn" hidden>비밀 요원 찾기<small>요원 15명 중 10명 찾기 · 10,000원</small></button>
     <div id="gameBox" hidden>
       <h2>내가 찾을 요원 <span id="gcount"></span></h2>
+      <p style="margin:-4px 0 8px;font-size:14px;font-weight:800;color:#C8102E">연습: 요원 사진을 누르면 QR 찍은 것처럼 찾아져요</p>
       <div class="agents" id="agents"></div>
       <div class="two"><button class="btn" id="scanA">요원 QR 찍기</button><button class="btn alt" id="openBtn" style="background:var(--navy)">카드 까기</button></div>
     </div>
@@ -314,7 +315,7 @@ body.in .top,body.in .sub{display:none}
   <div class="chk"></div>
 </div>
 
-<div id="paySh" class="paysh" hidden><h3>결제</h3><p style="font-weight:800">부스 직원에게 이 화면을 보여주세요</p><img id="qrL" alt=""><div class="code" id="qrN"></div><div class="pl"><div data-k="pass"><span>요원 찾기 게임</span><b>10,000원</b></div><div data-k="p5"><span>카드 뽑기 5회</span><b>5,000원</b></div><div data-k="p10"><span>카드 뽑기 10회</span><b>10,000원</b></div><div data-k="p30"><span>카드 뽑기 30회</span><b>30,000원</b></div></div><button class="cl">닫기</button></div>
+<div id="paySh" class="paysh" hidden><h3>결제</h3><p style="font-weight:800">부스 직원에게 이 화면을 보여주세요</p><img id="qrL" alt=""><div class="code" id="qrN"></div><p style="font-weight:900;color:#C8102E;margin:6px 0">연습: 아래 상품을 누르면 결제한 걸로 돼요</p><div class="pl"><div data-k="pass"><span>요원 찾기 게임</span><b>10,000원</b></div><div data-k="p5"><span>카드 뽑기 5회</span><b>5,000원</b></div><div data-k="p10"><span>카드 뽑기 10회</span><b>10,000원</b></div><div data-k="p30"><span>카드 뽑기 30회</span><b>30,000원</b></div></div><button class="cl">닫기</button></div>
 <div id="reveal"><div id="fx"></div><div id="rvDots"></div><button id="rvAll">모두 공개</button><div id="rvGridT"></div><div id="rvGrid"></div><div id="rvMs"></div><div id="rvSrc"></div><div id="rvStage"></div></div>
 
 <script src="../../mqscan.js?v=1120b"></script>
@@ -411,7 +412,7 @@ function render(v){
   if(playing){
     $('gcount').textContent=(gm.found.length+(gm.skip||0))+'/'+gm.need; $('openBtn').textContent='남은 '+left+'장 다 까기';
     $('agents').innerHTML=gm.list.map(function(no){var a=ROSTER[no]||{name:'요원 '+no};var f=gm.found.indexOf(no)>=0;
-      return '<div class="ag'+(f?' found':'')+(a.active===false?' rest':'')+'">'+(a.photo?'<img src="'+a.photo+'" alt="">':'<img alt="">')+'<p>'+no+'. '+esc(a.name)+'</p>'+(a.pw?'<div class="pw">'+esc(a.pw)+'</div>':'<div class="pw no">암호 준비 중</div>')+'</div>';}).join('');
+      return '<div class="ag'+(f?' found':'')+(a.active===false?' rest':'')+'" data-no="'+no+'" style="cursor:pointer">'+(a.photo?'<img src="'+a.photo+'" alt="">':'<img alt="">')+'<p>'+no+'. '+esc(a.name)+'</p>'+(a.pw?'<div class="pw">'+esc(a.pw)+'</div>':'<div class="pw no">암호 준비 중</div>')+'</div>';}).join('');
   }
   var h='';['common','rare','plat','legend'].forEach(function(gr){var ids=[],got=0;for(var i=0;i<NCARD;i++)if(RARE(i)===gr){ids.push(i);if(v.cards[i])got++;}
     
@@ -557,6 +558,8 @@ $('scanA').onclick=function(){
     parse:function(t){var m=/[?&]a=([A-Za-z0-9]+)/.exec(t||'');return m?m[1]:'';},
     onToken:function(code){ find(code); }});
 };
+/* 연습: 명찰 QR 없이 요원 사진을 누르면 찾은 걸로 */
+$('agents').onclick=function(e){ var c=e.target.closest('.ag[data-no]'); if(!c||c.classList.contains('found'))return; find(c.getAttribute('data-no')); };
 function find(code){
   return api('agentFind',{pid:S.pid,code:code}).then(function(v){ msg(''); total=sum(v.cards)-1; apply(v); })
     .catch(function(e){ SFX.bad(); msg(e.message); });
