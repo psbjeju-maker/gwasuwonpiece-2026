@@ -278,7 +278,7 @@ body.in .top,body.in .sub{display:none}
 </style>
 </head>
 <body>
-<header><div class="in"><img src="mhlogo.png" alt="메이커앤하비"><div class="t">산타왔수다 비밀 요원 찾기</div><button id="bgmBtn"></button></div></header>
+<header><div class="in"><img src="mhlogo.png" alt="메이커앤하비"><div class="t">산타왔수다 비밀 요원 찾기</div><button id="rstBtn" style="border:0;background:#C8102E;color:#fff;font:inherit;font-size:13px;font-weight:800;border-radius:100px;padding:5px 10px;margin-right:6px;white-space:nowrap">초기화</button><button id="bgmBtn"></button></div></header>
 <div class="wrap">
   <div class="top"><div><div class="xtag">산타왔수다</div><div class="ptitle">산타의<br><em>비밀 요원</em><br>찾기</div></div><img class="masc" src="mascot.png?v=6" alt=""></div>
   <div class="sub">행사장에 숨은 요원(코스어)을 찾아라!</div>
@@ -590,6 +590,11 @@ $('payBtn').onclick=paySh;
 $('paySh').onclick=function(e){ var r=e.target.closest('[data-k]'); if(r){ this.hidden=true; buy(r.dataset.k); } else if(e.target.closest('.cl')||e.target===this) this.hidden=true; };
 function paySh(){ try{var c=S.short||'PRAC',q=qrcode(0,'M');q.addData('AGENT-C:'+c);q.make();$('qrL').src=q.createDataURL(8,2);$('qrN').textContent=c;}catch(e){} $('paySh').hidden=false; }
 $('huntBtn').onclick=paySh;
+/* 연습 초기화: 한 번 누르면 확인 문구, 3초 안에 한 번 더 누르면 처음부터 */
+$('rstBtn').onclick=function(e){ e.stopPropagation(); var b=this;
+  if(b.dataset.ok){ resetAll(); return; }
+  b.dataset.ok='1'; b.textContent='한 번 더 누르면 처음부터';
+  setTimeout(function(){ delete b.dataset.ok; b.textContent='초기화'; },3000); };
 /* 연습: 결제 QR(tags.html의 practice.html?pay=pass|p5|p10|p30)을 찍으면 결제 */
 $('payScan').onclick=function(e){ e.stopPropagation();
   if(!window.MQScan){ msg('카메라를 쓸 수 없어요'); return; }
