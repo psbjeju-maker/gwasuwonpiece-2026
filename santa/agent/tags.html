@@ -1,22 +1,31 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>연습용 요원 명찰 QR</title>
+<meta name="robots" content="noindex,nofollow"><title>게임 연습 QR 모음</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}body{background:#FFF8EE;color:#173C2B;font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;word-break:keep-all}
-.wrap{max-width:560px;margin:0 auto;padding:16px}h1{font-size:23px;font-weight:900;color:#0F4A2E;margin:4px 0 6px}
+.wrap{max-width:900px;margin:0 auto;padding:16px}h1{font-size:26px;font-weight:900;color:#0F4A2E;margin:4px 0 6px}
+h2{font-size:21px;font-weight:900;color:#C8102E;margin:22px 0 8px}
 p{font-size:15px;font-weight:700;color:#5d6b62;line-height:1.5;margin-bottom:12px}
 .bk{display:inline-block;margin-bottom:10px;background:#fff;border-radius:100px;padding:8px 16px;font-weight:800;font-size:15px;color:#0F4A2E;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.08)}
-.g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .c{background:#fff;border-radius:16px;padding:10px;text-align:center;box-shadow:0 3px 12px rgba(20,44,30,.08)}
-.c img{width:100%;image-rendering:pixelated}.c b{display:block;font-size:20px;margin-top:4px}
+.c img{width:100%;image-rendering:pixelated}.c b{display:block;font-size:18px;margin-top:4px}.c small{display:block;font-size:14px;font-weight:800;color:#C8102E}
+.pay .c{border:3px solid #C8102E}
 </style></head><body><div class="wrap">
-<a class="bk" href="../practice.html">← 연습 메뉴</a>
-<h1>연습용 요원 명찰 QR</h1>
-<p>이 화면을 PC나 다른 폰에 띄우고, 연습 앱의 <b>[요원 QR 찍기]</b>로 찍어 보세요. 폰 기본 카메라로 찍으면 설명 페이지가 떠요(진짜랑 똑같이).<br>직원 연습 화면의 [QR 찍기]로 찍으면 그 요원 번호가 열려요.</p>
+<a class="bk" href="practice.html">← 게임 연습</a>
+<h1>게임 연습 QR 모음</h1>
+<p>이 화면을 PC에 띄우고 폰 연습 앱으로 찍어요.<br>① [결제하기] → [결제 QR 찍기]로 아래 결제 QR → ② [요원 QR 찍기]로 요원 QR</p>
+<h2>① 결제 QR</h2>
+<div class="g pay" id="p"></div>
+<h2>② 요원 명찰 QR (25명)</h2>
 <div class="g" id="g"></div></div>
 <script src="../../qr.js"></script>
 <script>
 var base=location.href.replace(/tags\.html.*$/,'');
-for(var i=1;i<=25;i++){var c='P'+(i<10?'0':'')+i,q=qrcode(0,'M');q.addData(base+'?a='+c);q.make();
- var d=document.createElement('div');d.className='c';d.innerHTML='<img src="'+q.createDataURL(6,2)+'" alt=""><b>'+i+'번 요원</b>';document.getElementById('g').appendChild(d);}
+function qr(t){var q=qrcode(0,'M');q.addData(t);q.make();return q.createDataURL(6,2);}
+[['pass','요원 찾기 게임','10,000원'],['p5','카드 뽑기 5회','5,000원'],['p10','카드 뽑기 10회','10,000원'],['p30','카드 뽑기 30회','30,000원']].forEach(function(x){
+ var d=document.createElement('div');d.className='c';d.innerHTML='<img src="'+qr(base+'practice.html?pay='+x[0])+'" alt=""><b>'+x[1]+'</b><small>'+x[2]+'</small>';document.getElementById('p').appendChild(d);});
+var N=['리바이','스파이더맨','푸리나','자스민','데드풀','레미엘','토키','사무라이 소드','묘대감','미코시바 켄타','하나코군','푸르손 소이','카구라','아스이 츠유','방랑자','토도 시온','하치와레','야토노카미 나유타','가우르 구라','베인','채나라','시라이시 안','도우마','곤육몬','네페르피트'];
+for(var i=1;i<=25;i++){var c='P'+(i<10?'0':'')+i;
+ var d=document.createElement('div');d.className='c';d.innerHTML='<img src="'+qr(base+'?a='+c)+'" alt=""><b>'+i+'. '+N[i-1]+'</b>';document.getElementById('g').appendChild(d);}
 </script></body></html>

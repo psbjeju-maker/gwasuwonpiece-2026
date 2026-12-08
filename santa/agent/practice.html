@@ -293,7 +293,7 @@ body.in .top,body.in .sub{display:none}
     <button class="hunt" id="huntBtn" hidden>비밀 요원 찾기<small>요원 15명 중 10명 찾기 · 10,000원</small></button>
     <div id="gameBox" hidden>
       <h2>내가 찾을 요원 <span id="gcount"></span></h2>
-      <p style="margin:-4px 0 8px;font-size:14px;font-weight:800;color:#C8102E">연습: 요원 사진을 누르면 QR 찍은 것처럼 찾아져요</p>
+      <p style="margin:-4px 0 8px;font-size:14px;font-weight:800;color:#C8102E">연습: <a href="tags.html" target="_blank" style="color:inherit">연습 QR 모음</a>의 요원 QR을 찍거나, 요원 사진을 눌러도 돼요</p>
       <div class="agents" id="agents"></div>
       <div class="two"><button class="btn" id="scanA">요원 QR 찍기</button><button class="btn alt" id="openBtn" style="background:var(--navy)">카드 까기</button></div>
     </div>
@@ -315,7 +315,7 @@ body.in .top,body.in .sub{display:none}
   <div class="chk"></div>
 </div>
 
-<div id="paySh" class="paysh" hidden><h3>결제</h3><p style="font-weight:800">부스 직원에게 이 화면을 보여주세요</p><img id="qrL" alt=""><div class="code" id="qrN"></div><p style="font-weight:900;color:#C8102E;margin:6px 0">연습: 아래 상품을 누르면 결제한 걸로 돼요</p><div class="pl"><div data-k="pass"><span>요원 찾기 게임</span><b>10,000원</b></div><div data-k="p5"><span>카드 뽑기 5회</span><b>5,000원</b></div><div data-k="p10"><span>카드 뽑기 10회</span><b>10,000원</b></div><div data-k="p30"><span>카드 뽑기 30회</span><b>30,000원</b></div></div><button class="cl">닫기</button></div>
+<div id="paySh" class="paysh" hidden><h3>결제</h3><p style="font-weight:800">부스 직원에게 이 화면을 보여주세요</p><img id="qrL" alt=""><div class="code" id="qrN"></div><button class="btn" id="payScan" type="button" style="max-width:340px;width:100%">결제 QR 찍기 (연습)</button><p style="font-weight:800;color:#C8102E;margin:2px 0;font-size:14px">연습 QR 모음의 결제 QR을 찍거나, 아래 상품을 눌러도 돼요</p><div class="pl"><div data-k="pass"><span>요원 찾기 게임</span><b>10,000원</b></div><div data-k="p5"><span>카드 뽑기 5회</span><b>5,000원</b></div><div data-k="p10"><span>카드 뽑기 10회</span><b>10,000원</b></div><div data-k="p30"><span>카드 뽑기 30회</span><b>30,000원</b></div></div><button class="cl">닫기</button></div>
 <div id="reveal"><div id="fx"></div><div id="rvDots"></div><button id="rvAll">모두 공개</button><div id="rvGridT"></div><div id="rvGrid"></div><div id="rvMs"></div><div id="rvSrc"></div><div id="rvStage"></div></div>
 
 <script src="../../mqscan.js?v=1120b"></script>
@@ -590,6 +590,16 @@ $('payBtn').onclick=paySh;
 $('paySh').onclick=function(e){ var r=e.target.closest('[data-k]'); if(r){ this.hidden=true; buy(r.dataset.k); } else if(e.target.closest('.cl')||e.target===this) this.hidden=true; };
 function paySh(){ try{var c=S.short||'PRAC',q=qrcode(0,'M');q.addData('AGENT-C:'+c);q.make();$('qrL').src=q.createDataURL(8,2);$('qrN').textContent=c;}catch(e){} $('paySh').hidden=false; }
 $('huntBtn').onclick=paySh;
+/* 연습: 결제 QR(tags.html의 practice.html?pay=pass|p5|p10|p30)을 찍으면 결제 */
+$('payScan').onclick=function(e){ e.stopPropagation();
+  if(!window.MQScan){ msg('카메라를 쓸 수 없어요'); return; }
+  $('paySh').hidden=true;
+  MQScan.open({hint:'결제 QR을 네모 안에 맞춰 주세요 (연습 QR 모음)',badHint:'결제 QR이 아니에요',
+    parse:function(t){var m=/[?&]pay=(pass|p5|p10|p30)\b/.exec(t||'');return m?m[1]:'';},
+    onToken:function(k){ $('paySh').hidden=true; buy(k); }});
+};
+(function(){ var m=location.search.match(/[?&]pay=(pass|p5|p10|p30)\b/); if(!m)return; history.replaceState(null,'',location.pathname);
+  if(S.pid){ setTimeout(function(){buy(m[1]);},600); } else msg('닉네임 넣고 시작한 뒤 결제 QR을 다시 찍어 주세요'); })();
 
 </script>
 <script>window.SFX_BGM=true;(function(){var b=document.getElementById('bgmBtn');function t(){b.textContent=BGM_ON?'음악 끄기':'음악 켜기';}t();b.onclick=function(e){e.stopPropagation();bgmToggle();t();};})();</script>
