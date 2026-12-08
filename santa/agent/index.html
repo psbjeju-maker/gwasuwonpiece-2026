@@ -281,11 +281,12 @@ body.in .top,body.in .sub{display:none}
   </div>
 
   <div id="main" hidden>
-    <button class="hunt" id="huntBtn" hidden>비밀 요원 찾기<small>요원 15명 중 10명 찾기 · 10,000원</small></button>
+    <button class="hunt" id="huntBtn" hidden>뽑기 충전하기<small>10개 10,000원 · 요원을 찾거나 상자를 까요</small></button>
     <div id="gameBox" hidden>
-      <h2>내가 찾을 요원 <span id="gcount"></span></h2>
+      <h2>남은 뽑기 <span id="gcount"></span></h2>
       <div class="agents" id="agents"></div>
       <div class="two"><button class="btn" id="scanA">요원 QR 찍기</button><button class="btn alt" id="openBtn">카드 까기</button></div>
+      <button class="btn alt" id="allBtn" style="width:100%;margin-top:8px;background:var(--navy)" hidden></button>
     </div>
     <div id="mini"><div class="mt"><b id="mK">0/40</b><span class="nx" id="mN"></span></div><div class="trk"><div class="bar"><i id="barI"></i></div><div id="tl"></div></div></div>
       <div class="tiers">선물 · 5종 간식 · 10종 미니굿즈 · 21종 피규어A · 31종 피규어B · 40종 스페셜</div>
@@ -305,7 +306,7 @@ body.in .top,body.in .sub{display:none}
   <div class="chk"></div>
 </div>
 
-<div id="qrBig" class="paysh" hidden><h3>결제</h3><p style="font-weight:800">부스 직원에게 이 화면을 보여주세요</p><img id="qrL" alt=""><div class="code" id="qrN"></div><div class="pl"><div><span>요원 찾기 게임</span><b>10,000원</b></div><div><span>카드 뽑기 5회</span><b>5,000원</b></div><div><span>카드 뽑기 10회</span><b>10,000원</b></div><div><span>카드 뽑기 30회</span><b>30,000원</b></div></div><button class="cl">닫기</button></div>
+<div id="qrBig" class="paysh" hidden><h3>결제</h3><p style="font-weight:800">부스 직원에게 이 화면을 보여주세요</p><img id="qrL" alt=""><div class="code" id="qrN"></div><div class="pl"><div><span>게임패스 · 뽑기 10개</span><b>10,000원</b></div><div><span>뽑기 5개</span><b>5,000원</b></div><div><span>뽑기 10개</span><b>10,000원</b></div><div><span>뽑기 30개</span><b>30,000원</b></div></div><button class="cl">닫기</button></div>
 <div id="reveal"><div id="fx"></div><div id="rvDots"></div><button id="rvAll">모두 공개</button><div id="rvGridT"></div><div id="rvGrid"></div><div id="rvMs"></div><div id="rvSrc"></div><div id="rvStage"></div></div>
 
 <script src="../../mqscan.js?v=1120b"></script>
@@ -342,11 +343,11 @@ function render(v){
   var nt=null;TIERS.forEach(function(x){if(!nt&&x.n>v.kinds)nt=x;});
   if(nt&&nt.n-v.kinds<=3)ug.push('🔥 '+esc(nt.name)+'까지 딱 '+(nt.n-v.kinds)+'종!');
   var left=playing?gm.need-gm.found.length-(gm.skip||0):0;
-  if(playing&&left<=3)ug.push('🕵️ 패스 카드 '+left+'장 남았어요!');
-  if(v.tier)ug=[]; $('urge').hidden=!ug.length; $('urge').innerHTML=ug.join('<br>')+(ug.length?'<small>'+(playing?'요원 더 찾거나 [남은 카드 다 까기]':'상자 열면 바로 채울 수 있어요')+'</small>':'');
+  if(playing&&left<=3)ug.push('🕵️ 남은 뽑기 '+left+'개!');
+  if(v.tier)ug=[]; $('urge').hidden=!ug.length; $('urge').innerHTML=ug.join('<br>')+(ug.length?'<small>'+(playing?'요원을 찾거나 상자를 까세요':'뽑기를 충전하면 바로 채울 수 있어요')+'</small>':'');
   $('gameBox').hidden=!playing; $('huntBtn').hidden=playing;
   if(playing){
-    $('gcount').textContent=(gm.found.length+(gm.skip||0))+'/'+gm.need; $('openBtn').textContent='남은 '+left+'장 다 까기';
+    $('gcount').textContent=left+'개'; $('openBtn').textContent='상자 1개 까기'; $('allBtn').textContent=left+'개 전부 까기'; $('allBtn').hidden=left<2;
     $('agents').innerHTML=gm.list.map(function(no){var a=ROSTER[no]||{name:'요원 '+no};var f=gm.found.indexOf(no)>=0;
       return '<div class="ag'+(f?' found':'')+(a.active===false?' rest':'')+'">'+(a.photo?'<img src="'+a.photo+'" alt="">':'<img alt="">')+'<p>'+no+'. '+esc(a.name)+'</p>'+(a.pw?'<div class="pw">'+esc(a.pw)+'</div>':'<div class="pw no">암호 준비 중</div>')+'</div>';}).join('');
   }
@@ -464,14 +465,16 @@ $('reveal').onclick=function(){
   } else { lock=true; stopRain(); card.classList.add('out'); setTimeout(function(){lock=false;showNext();},240); }
 };
 function srcLabel(v,n){ if(v.src==='agent'){var a=ROSTER[v.srcAgent];return '요원 찾기 · '+v.srcAgent+'번'+(a?' '+a.name:'')+' 발견!';}
-  if(v.src==='box')return '카드 뽑기 '+n+'회'; if(v.src==='trade')return '새로운 카드 해금'; if(v.src==='open')return '패스 카드 바로 까기'; return ''; }
+  if(v.src==='box')return '카드 뽑기 '+n+'회'; if(v.src==='trade')return '새로운 카드 해금'; if(v.src==='open')return '상자 '+n+'개'; return ''; }
 function reveal(list,lb){ if(!list||!list.length)return;
   var base={},k; for(k in V.cards)base[k]=V.cards[k]; list.forEach(function(i){base[i]=(base[i]||0)-1;});
   var items=list.map(function(i){var n=!(base[i]>0);base[i]=(base[i]||0)+1;return{i:i,n:n,lb:lb};});
   var busy=$('reveal').classList.contains('on'); queue=queue.concat(items); qn+=items.length;
   if(!busy){$('reveal').classList.add('on');showNext();} else dots(); }
 
-function apply(v){ var t=sum(v.cards); var newCards=(total>=0&&t>total)?(v.last||[]):[]; var oldK=(V&&total>=0)?V.kinds:null; total=t; render(v);
+function leftOf(v){var g=v&&v.game;return g&&!g.done?g.need-g.found.length-(g.skip||0):0;}
+function apply(v){ if(V&&leftOf(v)>leftOf(V)){ $('qrBig').hidden=true; msg('뽑기 '+(leftOf(v)-leftOf(V))+'개 충전 완료!'); SFX.ding(); }
+  var t=sum(v.cards); var newCards=(total>=0&&t>total)?(v.last||[]):[]; var oldK=(V&&total>=0)?V.kinds:null; total=t; render(v);
   if(oldK!=null){ var cr=TIERS.filter(function(x){return oldK<x.n&&v.kinds>=x.n;}); MS=MS.concat(cr); }
   if(newCards.length)reveal(newCards,srcLabel(v,newCards.length)); else if(MS.length&&!$('reveal').classList.contains('on'))showMs(MS.shift()); }
 
@@ -483,11 +486,12 @@ function trade(g){ var bs=$('trG').querySelectorAll('button'); for(var k=0;k<bs.
     .catch(function(e){ SFX.bad(); msg(e.message); if(V)render(V); });
 }
 $('trG').onclick=function(e){ var b=e.target.closest('button'); if(b&&!b.disabled)trade(b.getAttribute('data-g')); };
-function openOne(){ var b=$('openBtn'); b.disabled=true;
-  return api('agentOpen',{pid:S.pid,all:true}).then(function(v){ msg(''); total=sum(v.cards)-1; apply(v); })
-    .catch(function(e){ SFX.bad(); msg(e.message); }).then(function(){ b.disabled=false; });
+function openBox(all){ var b=$('openBtn'),b2=$('allBtn'); b.disabled=b2.disabled=true;
+  return api('agentOpen',{pid:S.pid,all:all}).then(function(v){ msg(''); total=sum(v.cards)-1; apply(v); })
+    .catch(function(e){ SFX.bad(); msg(e.message); }).then(function(){ b.disabled=b2.disabled=false; });
 }
-$('openBtn').onclick=openOne;
+$('openBtn').onclick=function(){openBox(false);};
+$('allBtn').onclick=function(){openBox(true);};
 function find(code){
   return api('agentFind',{pid:S.pid,code:code}).then(function(v){ msg(''); total=sum(v.cards)-1; apply(v); })
     .catch(function(e){ SFX.bad(); msg(e.message); });

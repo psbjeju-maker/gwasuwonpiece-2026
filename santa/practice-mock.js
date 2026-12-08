@@ -67,10 +67,10 @@
     agentPeek: function (d) { pin(d); return view(cust(d.short)); },
     agentBuy: function (d) { pin(d); var p = cust(d.short), k = d.kind;
       if (!(k in PRICE)) throw E('상품이 올바르지 않아요');
-      if (PACK[k]) { for (var i = 0; i < PACK[k]; i++) { var c = Math.floor(Math.random() * 40); p.cards[c] = (p.cards[c] || 0) + 1; } }
-      else { if (p.game && !p.game.done) throw E('진행 중인 게임이 있어요');
-        var act = H.agentRoster().agents; if (!act.length) throw E('아직 등록된 요원이 없어요');
-        p.game = { list: act.map(function (a) { return a.no; }), found: [], need: Math.min(10, act.length), done: false }; }
+      var g = p.game || { list: [], found: [], need: 0, skip: 0 };
+      g.need += PACK[k] || 10; g.done = false;
+      H.agentRoster().agents.forEach(function (a) { if (g.list.indexOf(a.no) < 0 && g.list.length < 15) g.list.push(a.no); });
+      p.game = g;
       (DB.sales[DAY] = DB.sales[DAY] || []).push(k); save(); return view(p); },
     agentClaim: function (d) { pin(d); var p = cust(d.short), t = tierOf(kinds(p));
       if (!t) throw E('받을 선물이 없어요 (5·10·21·31·40종)');

@@ -71,11 +71,10 @@ h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
 .sfoot .msg{font-weight:900;color:var(--red);text-align:center;margin-bottom:8px}
 .sfoot .row{margin-top:0}.sfoot .k{min-height:60px;font-size:19px}.sfoot .k.no{flex:none;width:92px}
 .done{text-align:center;padding:26px 16px 20px;font-size:24px;font-weight:900;color:var(--green)}.done span{display:block;margin-top:6px;font-size:16px;color:var(--ink)}
-.why{font-size:14px;font-weight:800;color:var(--red);margin-bottom:8px}
 </style>
 </head>
 <body>
-<script>if(/[?&]practice/.test(location.search))document.write('<script src="../practice-mock.js?v=1208b'+'"><\/script>')</script>
+<script>if(/[?&]practice/.test(location.search))document.write('<script src="../practice-mock.js?v=1208c'+'"><\/script>')</script>
 <header><b>요원 찾기 · 운영</b><button id="hStat" hidden>현황</button></header>
 <div class="wrap">
   <div id="pinBox" class="card"><b style="font-size:18px">운영 PIN</b><div class="alt"><input id="pin" type="password" inputmode="numeric" autocomplete="off"><button id="pinGo">시작</button></div><p id="pinMsg" style="margin-top:8px;color:var(--red);font-weight:800"></p></div>
@@ -91,7 +90,7 @@ h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
       <div id="cGift" class="gift" hidden></div>
       <h3>결제</h3>
       <div class="grid" id="cPay"></div>
-      <h3>카드 뽑기 (1회 1,000원)</h3>
+      <h3>뽑기만 충전 (1개 1,000원)</h3>
       <div class="grid" id="cBox"></div>
     </div>
     <button class="scan sm next" id="next1"><b>다음 QR 찍기</b></button>
@@ -164,8 +163,8 @@ $('codeGo').onclick=()=>{const v=$('code').value.trim().toUpperCase();$('code').
 function openCust(short){ toast('불러오는 중…'); api('agentPeek',{pin:PIN,short:short}).then(v=>{$('toast').hidden=true;CUR=short;drawCust(v);view('cust');}).catch(e=>toast(e.message,true)); }
 function drawCust(v){
   $('cNick').textContent=v.nick; $('cKinds').textContent=v.kinds+'/40';
-  const playing=v.game&&!v.game.done;
-  $('cSub').textContent=CUR+' · '+(playing?'요원 찾는 중 '+v.game.found.length+'/'+v.game.need:'게임 대기')+(v.extra?' · 겹친 카드 '+v.extra+'장':'');
+  const gm=v.game, left=gm&&!gm.done?gm.need-gm.found.length-(gm.skip||0):0;
+  $('cSub').textContent=CUR+' · 남은 뽑기 '+left+'개'+(v.extra?' · 겹친 카드 '+v.extra+'장':'');
   const g=$('cGift');
   if(v.tier){ const n=nextT(v.kinds); g.hidden=false;
     g.innerHTML='<div class="t">지금 줄 수 있는 선물</div><div class="p">'+esc(v.tier.name)+'</div>'+
@@ -173,14 +172,13 @@ function drawCust(v){
       '<button class="gbtn red" id="give" style="width:100%">'+esc(v.tier.name)+' 주기</button>';
     $('give').onclick=()=>sheet({title:v.tier.name+' 주기',sub:'카드 '+v.tier.n+'종이 빠져요',fig:v.tier.id,ok:v.tier.name+' 줬어요',run:give});
   } else g.hidden=true;
-  $('cPay').innerHTML=PAY.map(p=>'<button class="k" data-k="'+p[0]+'"'+(playing?' disabled':'')+'>'+p[1]+'<small>'+won(p[2])+'</small></button>').join('')+
-    '<button class="k gray wide" data-k="free"'+(playing?' disabled':'')+'>요원(코스어) 무료 패스</button>';
-  if(playing)$('cPay').insertAdjacentHTML('afterbegin','<div class="why wide">게임 중인 손님이라 패스·세트는 끝난 뒤에 돼요</div>');
-  $('cBox').innerHTML=BOX.map(b=>'<button class="k box" data-k="'+b[0]+'">'+b[1]+'회<small>'+won(b[1]*1000)+'</small></button>').join('');
+  $('cPay').innerHTML=PAY.map(p=>'<button class="k" data-k="'+p[0]+'">'+p[1]+'<small>'+won(p[2])+' · 뽑기 10개</small></button>').join('')+
+    '<button class="k gray wide" data-k="free">요원(코스어) 무료 패스</button>';
+  $('cBox').innerHTML=BOX.map(b=>'<button class="k box" data-k="'+b[0]+'">'+b[1]+'개<small>'+won(b[1]*1000)+'</small></button>').join('');
   document.querySelectorAll('#cPay [data-k],#cBox [data-k]').forEach(b=>b.onclick=function(){askBuy(this.dataset.k);});
 }
 /* ---------- 확인창: 누르면 아래에서 올라옴 → 받을 것 확인 → 버튼 한 번 (12-08) ---------- */
-const INFO={pass:['게임패스','게임 4종'],passcos:['패스 + 코스프레','게임패스 + 코스프레 체험'],setA:['피규어 A 세트','게임패스 + 코스프레 + 피규어 A 하나','figure'],setB:['피규어 B 세트','게임패스 + 코스프레 + 피규어 B 하나','figB'],free:['요원 무료 패스','요원(코스어)만'],p5:['카드 뽑기 5회','손님 폰에서 열어요'],p10:['카드 뽑기 10회','손님 폰에서 열어요'],p30:['카드 뽑기 30회','손님 폰에서 열어요']};
+const INFO={pass:['게임패스','뽑기 10개 충전'],passcos:['패스 + 코스프레','뽑기 10개 + 코스프레 체험'],setA:['피규어 A 세트','뽑기 10개 + 코스프레 + 피규어 A 하나','figure'],setB:['피규어 B 세트','뽑기 10개 + 코스프레 + 피규어 B 하나','figB'],free:['요원 무료 패스','뽑기 10개 · 요원(코스어)만'],p5:['뽑기 5개','5개 충전'],p10:['뽑기 10개','10개 충전'],p30:['뽑기 30개','30개 충전']};
 /* 피규어 사진·이름은 가격 안내 페이지(pass/)에서 그대로 읽음 */
 let FIGS=null;
 function loadFigs(){ return FIGS||(FIGS=fetch('../pass/index.html').then(r=>{if(!r.ok)throw 0;return r.text();}).then(t=>{const d=new DOMParser().parseFromString(t,'text/html'),o={};
@@ -199,14 +197,13 @@ function sheet(o){
   ok.onclick=()=>{ ok.disabled=no.disabled=true; ok.textContent='처리 중…'; msg.hidden=true;
     o.run().then(r=>{ box.innerHTML='<div class="done">✓ '+esc(r[0])+'<span>'+esc(r[1])+'</span></div><div class="sfoot"><div class="row"><button class="k gray no">닫기</button><button class="k ok">다음 QR 찍기</button></div></div>';
         box.querySelector('.no').onclick=closeSheet; box.querySelector('.ok').onclick=()=>{closeSheet();scan();}; })
-      .catch(e=>{ ok.disabled=no.disabled=false; ok.textContent='다시 시도'; msg.hidden=false;
-        msg.textContent=e.message+(/등록된 요원/.test(e.message)?' · 요원 명찰을 먼저 찍어 등록해 주세요':''); }); };
+      .catch(e=>{ ok.disabled=no.disabled=false; ok.textContent='다시 시도'; msg.hidden=false; msg.textContent=e.message; }); };
 }
 function askBuy(k){ const i=INFO[k], p=PAY.find(x=>x[0]===k), n=/^p\d/.test(k)?+k.slice(1):0, id=tid(), who=CUR;
   sheet({title:i[0],sub:i[1],fig:i[2],price:p?p[2]:n?n*1000:0,ok:k==='free'?'무료 패스 주기':'돈 받았어요',
     /* 다시 시도해도 같은 번호(id)라 두 번 결제되지 않음 */
     run:()=>api('agentBuy',{pin:PIN,short:who,kind:k,tid:id}).then(v=>{drawCust(v);
-      return n?['카드 '+n+'장 지급','손님 폰에서 열어요']:i[2]?['결제 완료',i[0].replace(' 세트','')+' 하나를 골라 드리세요']:['결제 완료','손님 폰에서 요원 찾기 시작'];})}); }
+      return ['뽑기 '+(n||10)+'개 충전',i[2]?i[0].replace(' 세트','')+' 하나를 골라 드리세요':'손님 폰에서 요원 찾기나 상자 까기'];})}); }
 function give(){ return api('agentClaim',{pin:PIN,short:CUR}).then(r=>{drawCust(r);return [r.given.name+' 지급 완료',r.given.note||''];}); }
 
 /* ---------- 요원 ---------- */
@@ -242,7 +239,7 @@ $('aDel').onclick=function(){arm(this,'등록 해제',()=>api('agentUnreg',{pin:
 /* ---------- 현황 ---------- */
 $('hStat').onclick=()=>{ Promise.all([api('agentStats',{pin:PIN}),api('agentRoster',{})]).then(([s,r])=>{
   const sl=s.sales||{},p=s.prizes||{}; $('sWon').textContent='오늘 '+won(s.won||0);
-  const nm={pass:'게임패스',passcos:'패스+코스',setA:'A세트',setB:'B세트',free:'요원 무료',p1:'뽑기1',p5:'뽑기5',p10:'뽑기10',p30:'뽑기30'};
+  const nm={pass:'게임패스',passcos:'패스+코스',setA:'A세트',setB:'B세트',free:'요원 무료',p1:'뽑기1',p5:'충전5',p10:'충전10',p30:'충전30'};
   $('sTxt').innerHTML='판매 · '+Object.keys(nm).filter(k=>sl[k]).map(k=>nm[k]+' <b>'+sl[k]+'</b>').join(' · ')+
     '<br>선물 · 간식 <b>'+(p.snack||0)+'</b> · 미니굿즈 <b>'+(p.mini||0)+'</b> · 피규어A <b>'+(p.figure||0)+'</b> (남음 '+s.figureLeft+') · 피규어B <b>'+(p.figB||0)+'</b> (남음 '+s.figBLeft+') · 스페셜 <b>'+(p.scale||0)+'</b>';
   const by={};r.agents.forEach(a=>by[a.no]=a);
