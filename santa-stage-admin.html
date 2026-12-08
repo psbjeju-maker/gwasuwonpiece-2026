@@ -59,6 +59,7 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
   <div class="tools">
     <button class="btn ghost sm" id="reload" type="button">새로고침</button>
     <button class="btn ghost sm" id="csv" type="button">CSV 내려받기</button>
+    <button class="btn sm ok" id="vcf" type="button">확정 팀 연락처 폰에 저장</button>
   </div>
 
   <details>
@@ -68,6 +69,12 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
     <label for="msgNo">미확정 문자</label>
     <textarea id="msgNo"></textarea>
     <p class="hint">{팀명}, {종목}, {곡} 자리에 신청 내용이 들어갑니다. 고친 문구는 이 폰(브라우저)에 저장됩니다.</p>
+  </details>
+
+  <details open>
+    <summary>음원 요청 카톡 문구 (수정 가능)</summary>
+    <textarea id="msgMr" style="min-height:220px"></textarea>
+    <p class="hint">{팀명}, {순서}, {곡} 자리에 채워져요. 팀마다 [음원 요청 복사] → 카톡에 붙여넣기.</p>
   </details>
 
   <div id="list"><div class="status">불러오는 중…</div></div>
@@ -82,6 +89,9 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
   var EVENT="산타왔수다 무대",CAP=12;
   var DEF_OK="[메이커앤하비 산타왔수다]\n{팀명}님, 무대 출연이 확정되었습니다!\n\n일시: 12/12(토)\n장소: 중문 컨벤션 제2센터\n종목: {종목}\n곡: {곡}\n무대 시간·순서는 다시 안내드립니다.\n\n문의는 이 번호로 답장 주세요.";
   var DEF_NO="[메이커앤하비 산타왔수다]\n{팀명}님, 무대 신청해 주셔서 감사합니다.\n이번에는 무대 정원이 차서 함께하지 못하게 되었습니다.\n행사장에 놀러 오시면 반갑게 맞이하겠습니다.";
+  var ORDER=["나의 아이돌 아카데미아!","다은아고마워","윈터페스타에 입문했습니다! 보쿠동맹","오또케든되어랏","Snowman","홍예주","멜트 때부터 보카로 들었음","프로젝트 39","울트라슈퍼여켐","해파리","레미엘의 무대","이젠바칠심장도모자름"];
+  var DEF_MR="[메이커앤하비 산타왔수다]\n{팀명}님, 12월 12일(토) 무대 음원을 보내 주세요!\n\n· 순서: {순서}번째 (바뀌면 다시 알려 드려요)\n· 곡: {곡}\n· 보낼 것: 음원 파일(mp3) 또는 링크\n· 시작·끝 구간이 있으면 같이 적어 주세요\n· 12월 10일(목)까지 이 카톡으로 보내 주세요\n\n리허설 14:40 · 무대 15:00\n중문 컨벤션 제2센터";
+  function ordNo(r){var i=ORDER.indexOf(String(r.teamName||"").trim());return i<0?"":String(i+1)}
   var db=null;
   try{var app=firebase.apps.length?firebase.app():firebase.initializeApp(FIREBASE);db=firebase.firestore(app);}catch(e){}
 
@@ -98,6 +108,9 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
   $("msgOk").addEventListener("input",function(){ls("stage_msg_ok_1118",this.value);render()});
   $("msgNo").addEventListener("input",function(){ls("stage_msg_no_1118",this.value);render()});
 
+  $("msgMr").value=ls("stage_msg_mr_1208")||DEF_MR;
+  $("msgMr").addEventListener("input",function(){ls("stage_msg_mr_1208",this.value)});
+  function mrText(r){return $("msgMr").value.split("{팀명}").join(r.teamName||r.name||"").split("{순서}").join(ordNo(r)||"?").split("{곡}").join(r.song||"")}
   function smsHref(r){
     var tpl=status(r)==="accepted"?$("msgOk").value:$("msgNo").value;
     var body=tpl.split("{팀명}").join(r.teamName||r.name||"").split("{종목}").join(r.genre||"").split("{곡}").join(r.song||"");
@@ -135,7 +148,8 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
         '<button type="button" class="btn sm ok" data-st="accepted" data-id="'+esc(r._id)+'">확정</button>'+
         '<button type="button" class="btn sm wt" data-st="pending" data-id="'+esc(r._id)+'">대기로</button>'+
         '<button type="button" class="btn sm no" data-st="rejected" data-id="'+esc(r._id)+'">불가</button></div>'+
-        '<div class="acts">'+sms+'</div></div>';
+        '<div class="acts">'+sms+'</div>'+
+        (st==="accepted"?'<div class="acts"><button type="button" class="btn sm ok" data-mr="'+esc(r._id)+'">음원 요청 복사</button>'+(r.mrAskAt?'<span class="sent">복사함 '+esc(when(r.mrAskAt))+'</span>':'')+'</div>':'')+'</div>';
     }).join("");
   }
 
@@ -160,6 +174,13 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
     var t=e.target.closest("button");if(!t)return;
     if(t.dataset.f){filter=t.dataset.f;render();return}
     if(t.dataset.st){save(t.dataset.id,{status:t.dataset.st,statusAt:new Date().toISOString()},t);return}
+    if(t.dataset.mr){
+      var m=rows.filter(function(x){return x._id===t.dataset.mr})[0];if(!m)return;
+      var txt=mrText(m),done=function(){t.textContent="복사됐어요 ✓";setTimeout(function(){save(m._id,{mrAskAt:new Date().toISOString()})},700)};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,function(){prompt("길게 눌러 복사하세요",txt)});
+      else{prompt("길게 눌러 복사하세요",txt)}
+      return;
+    }
     if(t.dataset.sent){
       var r=rows.filter(function(x){return x._id===t.dataset.sent})[0];if(!r)return;
       var st=status(r);
@@ -167,6 +188,16 @@ textarea{width:100%;height:170px;font:inherit;font-size:14px;padding:10px;border
     }
   });
   $("reload").addEventListener("click",load);
+  $("vcf").addEventListener("click",function(){
+    var acc=rows.filter(function(r){return status(r)==="accepted"&&r.phone});
+    if(!acc.length){alert("확정 팀이 없습니다.");return}
+    acc.sort(function(a,b){return (+ordNo(a)||99)-(+ordNo(b)||99)});
+    var v=acc.map(function(r){var n=ordNo(r),nm="산타무대 "+(n?(n.length<2?"0"+n:n)+" ":"")+(r.teamName||r.name||"");
+      var tel=String(r.phone).replace(/\D/g,"");
+      return "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:"+nm+"\r\nN:;"+nm+";;;\r\nTEL;TYPE=CELL:"+tel+"\r\nNOTE:대표 "+(r.name||"")+" · "+(r.song||"")+"\r\nEND:VCARD"}).join("\r\n");
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([v],{type:"text/vcard;charset=utf-8"}));
+    a.download="산타무대_연락처_"+acc.length+"팀.vcf";document.body.appendChild(a);a.click();a.remove();
+  });
   $("csv").addEventListener("click",function(){
     if(!rows.length){alert("내려받을 신청이 없습니다.");return}
     var cols=["code","status","over","teamName","name","phone","genre","song","mic","mr","mrUrl","memo","createdAt","smsSent","smsSentAt"];
