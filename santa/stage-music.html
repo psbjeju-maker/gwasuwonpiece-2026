@@ -80,6 +80,7 @@ h1{font-size:30px;font-weight:900;color:#0F4A2E}
     draw()}
   function next(){if(!playing)return;qi++;if(qi<Q.length)playIt();else{playing=null;stopAll();draw()}}
   au.addEventListener("ended",next);
+  window.SM={yt:function(){return yt},au:au,q:function(){return{playing:playing,qi:qi,n:Q.length}}}; /* 점검용 */
   function loadFile(r){
     if(cache[r._id])return Promise.resolve(cache[r._id]);
     var ps=[];for(var i=0;i<r.musicN;i++)ps.push(db.collection("santaStageMusic").doc(r._id+"_"+i).get());
