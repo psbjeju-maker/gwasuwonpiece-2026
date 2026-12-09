@@ -34,7 +34,8 @@ h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .k{border:0;min-height:64px;font:inherit;font-weight:900;font-size:16px;line-height:1.25;color:#fff;background:var(--green);padding:8px}
 .k small{display:block;font-size:13px;font-weight:700;opacity:.85}
-.k.box{background:#2b5a43}.k.red,.gbtn.red{background:var(--red)}.k.gray{background:#8a94ad}
+.k.box{background:#2b5a43}.k.red,.gbtn.red{background:var(--red)}
+.lows{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.lows .gbtn{flex:1 1 30%;background:#fff;color:var(--ink);border:2px solid var(--ink);font-size:14px;min-height:44px;padding:0 8px}.lows small{font-weight:700;opacity:.7}.k.gray{background:#8a94ad}
 .k.arm,.gbtn.arm{background:var(--gold)!important;color:var(--ink)}
 .k:disabled{background:#d6cfbf;color:#fff}
 .wide{grid-column:1/-1}
@@ -175,8 +176,10 @@ function drawCust(v){
     g.innerHTML='<div class="t">지금 줄 수 있는 선물 · 별 '+t.s+'개</div><div class="p">'+esc(t.name)+(t.closed?' <small>(오늘 마감)</small>':'')+'</div>'+
       (t.closed?'<div class="say">오늘 '+esc(t.name)+' 선물은 다 나갔어요. 카드는 그대로 두고 내일 받기를 권해 주세요.</div>'+(v.alt?'<button class="gbtn red" id="giveAlt" style="width:100%">대신 '+esc(v.alt.name)+' 주기</button>':'')
        :(goal?'<div class="say">멘트: "'+more+'만 더 모으면 '+esc(goal.name)+'! 더 도전하시겠어요?"</div>':'')+
-      '<button class="gbtn red" id="give" style="width:100%">'+esc(t.name)+' 주기</button>');
+      '<button class="gbtn red" id="give" style="width:100%">'+esc(t.name)+' 주기</button>'+
+      (function(){var lo=TIERS.filter(x=>x.s<=(v.stars||0)&&GRANK[x.id]<GRANK[t.id]).reverse();return lo.length?'<div class="say" style="margin-top:8px">손님이 낮은 걸 원하면 (별은 남겨 둬요)</div><div class="lows">'+lo.map(x=>'<button class="gbtn" data-w="'+x.id+'">'+esc(x.name)+' <small>★'+x.s+'</small></button>').join('')+'</div>':'';})());
     if($('give'))$('give').onclick=()=>sheet({title:t.name+' 주기',sub:'별 '+t.s+'개를 써요 · 카드는 도감에 그대로',fig:t.id,ok:t.name+' 줬어요',run:()=>give(false)});
+    g.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const x=TIERS.find(y=>y.id===b.dataset.w);sheet({title:x.name+' 주기',sub:'별 '+x.s+'개만 써요 · 남은 별은 그대로',fig:x.id,ok:x.name+' 줬어요',run:()=>give(false,x.id)});});
     if($('giveAlt'))$('giveAlt').onclick=()=>sheet({title:v.alt.name+' 주기 (대신)',sub:'별 '+v.alt.s+'개를 써요',fig:v.alt.id,ok:v.alt.name+' 줬어요',run:()=>give(true)});
   } else g.hidden=true;
   $('cPay').innerHTML=PAY.map(p=>'<button class="k" data-k="'+p[0]+'">'+p[1]+'<small>'+won(p[2])+' · 뽑기 10개</small></button>').join('')+
@@ -211,7 +214,7 @@ function askBuy(k){ const i=INFO[k], p=PAY.find(x=>x[0]===k), n=/^p\d/.test(k)?+
     /* 다시 시도해도 같은 번호(id)라 두 번 결제되지 않음 */
     run:()=>api('agentBuy',{pin:PIN,short:who,kind:k,tid:id}).then(v=>{drawCust(v);
       return ['뽑기 '+(n||10)+'개 충전',i[2]?i[0].replace(' 세트','')+' 하나를 골라 드리세요':'손님 폰에서 요원 찾기나 상자 까기'];})}); }
-function give(down){ return api('agentClaim',{pin:PIN,short:CUR,down:!!down}).then(r=>{drawCust(r);return [r.given.name+' 지급 완료',r.given.note||''];}); }
+function give(down,want){ return api('agentClaim',{pin:PIN,short:CUR,down:!!down,want:want||''}).then(r=>{drawCust(r);return [r.given.name+' 지급 완료',r.given.note||''];}); }
 
 /* ---------- 요원 ---------- */
 function openAgent(q){ api('agentTag',Object.assign({pin:PIN},q)).then(a=>{AG=a;drawAgent();view('agent');}).catch(e=>toast(e.message,true)); }

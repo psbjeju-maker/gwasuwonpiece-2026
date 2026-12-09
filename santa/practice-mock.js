@@ -37,6 +37,7 @@
   function kinds(p) { return Object.keys(p.cards).filter(function (i) { return p.cards[i] > 0; }).length; }
   function tierOf(k) { var t = null; TIERS.forEach(function (x) { if (k >= x.n) t = x; }); return t; }
   /* 선물 계산은 common.js(bestGift·takeStars·takeKinds)와 같은 규칙 — 별 길 포함(12-09) */
+  function TIERS2() { return window.STARSHOP || []; }
   function closedMap() { return { scale: DB.used.scale >= 1, figB: false, figure: false }; }
   function view(p) {
     var k = kinds(p), e = 0; for (var i in p.cards) e += Math.max(0, p.cards[i] - 1);
@@ -80,6 +81,7 @@
     agentWho: function (d) { pin(d); for (var k in DB.cust) if ((DB.cust[k].nick || '').replace(/\s+/g, '').toLowerCase() === String(d.nick || '').replace(/\s+/g, '').toLowerCase()) return { short: k, nick: DB.cust[k].nick, pw: '0000' }; throw E('그 닉네임 손님이 없어요'); },
     agentClaim: function (d) { pin(d); var p = cust(d.short); checkSetsC(p); var t = bestGift(walletOf(p)), cl = closedMap(), note = '';
       if (!t) throw E('받을 선물이 없어요 (별 10·22·32·75·120·450)');
+      if (d.want) { var w = TIERS2().filter(function (x) { return x.id === d.want; })[0]; if (!w || walletOf(p) < w.s) throw E('별이 모자라요'); t = { id: w.id, name: w.name, s: w.s, via: 'star' }; }
       if (cl[t.id]) { if (!d.down) throw E('오늘 ' + t.name + ' 선물은 마감됐어요. 카드는 그대로 남아요 (내일 받거나 아래 선물로)'); note = '오늘 ' + t.name + ' 마감이라 대신 드려요'; t = bestGift(walletOf(p), cl); if (!t) throw E('대신 줄 선물이 없어요'); }
       if (DB.used[t.id] != null) DB.used[t.id]++;
       (DB.prizes[DAY] = DB.prizes[DAY] || []).push(t.id);
