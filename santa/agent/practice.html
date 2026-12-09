@@ -168,7 +168,7 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 .agents{grid-template-columns:repeat(5,1fr)!important;gap:5px}
 .ag{padding:2px}.ag p{font-size:10px}
 .ag .pw{font-size:10px;padding:2px 1px}
-.dex{grid-template-columns:repeat(8,1fr)!important;gap:4px}.dc{padding:2px}.dc .q{font-size:16px}.dc .x{font-size:9px;padding:0 3px}
+.dex{grid-template-columns:repeat(8,1fr)!important;gap:4px}.dc .stp{position:absolute;left:1px;bottom:1px;z-index:3;background:#FFC93C;color:#0F4A2E;font-size:9px;font-weight:900;padding:0 3px;border-radius:5px;line-height:1.4}.dc.no .stp{opacity:.55}.dex .sh{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;margin:8px 2px 0;font-size:13px}.dex .sh b{font-weight:900}.dex .sh span{font-size:12px;font-weight:800;color:#C8102E}.dex .sh.ok span{color:#1f7a4a}.dc{padding:2px}.dc .q{font-size:16px}.dc .x{font-size:9px;padding:0 3px}
 .gh{height:8px}
 .dc{--fc:#8a94ad;--ft:rgba(138,148,173,.30);border:2px solid var(--fc)!important;background:var(--ft)!important}.dc::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.75) 0,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 55%,rgba(255,255,255,.4) 68%,rgba(255,255,255,0) 82%),var(--ft);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}.dc.g-rare{--fc:#3d7fe0;--ft:rgba(61,127,224,.28)}.dc.g-plat{--fc:#9b7cff;--ft:rgba(155,124,255,.30)}.dc.g-legend{--fc:#d99a1e;--ft:rgba(230,170,40,.34)}.dc.no img{filter:brightness(0) opacity(.55)}.dc.no .q{color:#fff;position:relative;z-index:1}.dc .x{z-index:2}
 h2{margin:18px 0 8px}
@@ -306,7 +306,7 @@ body.in .top,body.in .sub{display:none}
       <button class="btn alt" id="allBtn" style="width:100%;margin-top:8px;background:var(--navy)" hidden></button>
     </div>
     <div id="mini"><div class="mt"><b id="mK">0/40</b><span class="nx" id="mN"></span></div><div class="trk"><div class="bar"><i id="barI"></i></div><div id="tl"></div></div></div>
-      <div class="tiers">별로 선물 · ★12 간식 · ★25 굿즈류 · ★40 미니피규어 · ★90 피규어A · ★140 피규어B · ★600 스페셜<br>카드마다 별 · 일반 ★1 · 레어 ★2 · 플래티넘 ★10 · 레전드 ★50</div>
+      <div class="tiers">별로 선물 · ★12 간식 · ★22 굿즈류 · ★32 미니피규어 · ★75 피규어A · ★120 피규어B · ★450 스페셜<br>카드 종류마다 별 · 일반 ★1 · 레어 ★2 · 플래티넘 ★10 · 레전드 ★50 · 겹친 카드는 교환해야 별</div>
     <div hidden><span id="nickT"></span><b id="short"></b><b id="kinds"></b><i id="mI"></i></div>
     <div class="pity" id="pity" hidden><div class="pbar"><i id="pityI"></i></div><span id="pityT"></span></div>
     <div id="gift" class="gift" hidden></div>
@@ -329,7 +329,7 @@ body.in .top,body.in .sub{display:none}
 <script src="../../mqscan.js?v=1120b"></script>
 <script src="../../qr.js"></script>
 <script src="double.js?v=1208"></script>
-<script src="common.js?v=1209t"></script>
+<script src="common.js?v=1209u"></script>
 <script>
 /* ===== 연습 모드: 서버 안 씀, 이 폰 안에서만 ===== */
 var MK='agent_mock_db', DB={};
@@ -349,8 +349,8 @@ DB.spent=DB.spent||0;
 var PITY=0;
 function give(){var p=DB.p,c;if(PITY&&(p.dup||0)>=PITY){var m=W.map(function(w,i){return p.cards[i]?0:w;}),s=0,i;for(i=0;i<NCARD;i++)s+=m[i];if(s>0){var r=Math.random()*s;for(i=0;i<NCARD;i++){r-=m[i];if(r<0&&m[i]>0){c=i;break;}}p.dup=0;}}
   if(c==null){c=draw();if(p.cards[c])p.dup=(p.dup||0)+1;}p.cards[c]=(p.cards[c]||0)+1;return c;}
-function view(){var p=DB.p,kinds=kindsOf(p.cards),t=bestGift(p.cards),sv=starsOf(p.cards);
-  return{pid:'mock',short:p.short,nick:p.nick,kinds:kinds,cards:p.cards,game:p.game,tier:t,stars:sv,starNext:starNextOf(sv),last:p.last||[],src:p.src||'',srcAgent:p.srcAgent||0,dup:p.dup||0,pity:PITY,extra:(function(){var e=0;for(var k in p.cards)e+=Math.max(0,p.cards[k]-1);return e;})()};}
+function view(){var p=DB.p;checkSetsC(p);var kinds=kindsOf(p.cards),sv=walletOf(p),t=bestGift(sv);
+  return{bonus:p.bonus||0,sets:p.sets||{},newSets:p.newSets||[],pid:'mock',short:p.short,nick:p.nick,kinds:kinds,cards:p.cards,game:p.game,tier:t,stars:sv,starNext:starNextOf(sv),last:p.last||[],src:p.src||'',srcAgent:p.srcAgent||0,dup:p.dup||0,pity:PITY,extra:(function(){var e=0;for(var k in p.cards)e+=Math.max(0,p.cards[k]-1);return e;})()};}
 function err(m){return Promise.reject(new Error(m));}
 api=function(fn,d){
   if(fn==='agentRoster')return Promise.resolve({agents:DB.roster});
@@ -358,9 +358,10 @@ api=function(fn,d){
   if(!DB.p)return err('다시 시작해 주세요');
   if(fn==='agentState')return Promise.resolve(view());
   if(fn==='agentTrade'){var p=DB.p,v0=view(),N=0;TRADE.forEach(function(t){if(t[0]===d.g)N=t[2];});if(!N)return err('교환 등급이 올바르지 않아요');
-    var ex0=extraOf(p.cards);if(starsOf(ex0)<N)return err('겹친 카드 별 '+N+'개가 필요해요');
+    if(v0.extra<N)return err('겹친 카드 '+N+'장이 필요해요');
     var miss=[],i;for(i=0;i<NCARD;i++)if(!p.cards[i]&&RARE(i)===d.g)miss.push(i);if(!miss.length)return err('이 등급은 다 모았어요');
-    var ex1=JSON.parse(JSON.stringify(ex0));takeStars(ex1,N,W);for(var k in ex0)p.cards[k]-=ex0[k]-(ex1[k]||0);
+    var ord=Object.keys(p.cards).map(Number).filter(function(i){return p.cards[i]>1;}).sort(function(a,b){return (W[b]-W[a])||(p.cards[b]-p.cards[a]);}),left=N;
+    ord.forEach(function(i){while(left>0&&p.cards[i]>1){p.cards[i]--;left--;}});
     var c=miss[Math.floor(Math.random()*miss.length)];p.cards[c]=1;p.last=[c];p.src='trade';dbSave();return Promise.resolve(view());}
   if(fn==='agentFind'){var g=DB.p.game,no=Number(String(d.code).replace(/^P/i,''));
     if(!g||g.done)return err('남은 뽑기가 없어요. 부스에서 충전해 주세요');
@@ -381,8 +382,8 @@ function buy(k){if(!DB.p)return;
   g.need+=pk[0];g.done=false;DB.p.game=g;DB.spent+=pk[1];
   dbSave();msg('');refresh();tb();}
 function claim(){if(!DB.p)return;var v=view();if(!v.tier)return msg('받을 선물이 없어요 (별 12·25·40·90·140·600)');
-  takeStars(DB.p.cards,v.tier.s,W);DB.p.dup=0;DB.p.last=[];DB.log=(DB.log||[]).concat([v.tier.name]);dbSave();refresh();msg('');
-  SFX.gift();alertTxt(v.tier.name+' 받음! '+giftNeed(v.tier)+'만큼 카드가 빠지고 나머지는 남아요');tb();}
+  DB.p.spent=(DB.p.spent||0)+v.tier.s;DB.p.dup=0;DB.p.last=[];DB.log=(DB.log||[]).concat([v.tier.name]);dbSave();refresh();msg('');
+  SFX.gift();alertTxt(v.tier.name+' 받음! 별 '+v.tier.s+'개를 쓰고 카드는 도감에 그대로예요');tb();}
 function alertTxt(t){var m=$('msg');m.textContent=t;m.classList.add('show');m.style.background='#1f5a34';m.style.color='#d8ffe4';setTimeout(function(){m.style.background='';m.style.color='';},2500);}
 function tb(){var e=document.getElementById('tbInfo');if(e)e.textContent='쓴 돈 '+DB.spent.toLocaleString()+'원'+(DB.log&&DB.log.length?' · 받은 선물: '+DB.log.join(', '):'');}
 function resetAll(){try{localStorage.removeItem(MK);localStorage.removeItem('agent_practice')}catch(e){}location.href=location.pathname+'?r='+Date.now();}
@@ -425,13 +426,13 @@ function render(v){
       return '<div class="ag'+(f?' found':'')+(a.active===false?' rest':'')+'" data-no="'+no+'" style="cursor:pointer">'+(a.photo?'<img src="'+a.photo+'" alt="">':'<img alt="">')+'<p>'+no+'. '+esc(a.name)+'</p>'+(a.pw?'<div class="pw">'+esc(a.pw)+'</div>':'<div class="pw no">암호 준비 중</div>')+'</div>';}).join('');
   }
   var h='';['common','rare','plat','legend'].forEach(function(gr){var ids=[],got=0;for(var i=0;i<NCARD;i++)if(RARE(i)===gr){ids.push(i);if(v.cards[i])got++;}
+    var done=(v.sets||{})[SETG[gr]]; h+='<div class="sh'+(done?' ok':'')+'"><b>'+GNAME[gr]+' '+got+'/'+ids.length+'</b><span>'+(done?'✓ 완성 보너스 ★'+SETB[gr]+' 받음':'다 모으면 보너스 ★'+SETB[gr])+'</span></div>';
     
-    ids.forEach(function(i){var c=v.cards[i]||0;h+='<div class="dc g-'+gr+(c?'':' no')+'">'+(c>1?'<span class="x">+'+(c-1)+'</span>':'')+'<img src="'+cardImg(i)+'" alt="'+(c?CARDS[i]:'?')+'">'+'</div>';});});
+    ids.forEach(function(i){var c=v.cards[i]||0;h+='<div class="dc g-'+gr+(c?'':' no')+'">'+(c>1?'<span class="x">+'+(c-1)+'</span>':'')+'<span class="stp">★'+starOf(i)+'</span>'+'<img src="'+cardImg(i)+'" alt="'+(c?CARDS[i]:'?')+'">'+'</div>';});});
   $('dex').innerHTML='<div class="dex">'+h+'</div>';
   var ex=v.extra||0, miss={};for(var j=0;j<NCARD;j++)if(!v.cards[j])miss[RARE(j)]=1;
-  var exs=starsOf(extraOf(v.cards));
-  if(false){ /* 12-09 별 통일: 교환 없앰 */ $('trade').hidden=false; $('trT').textContent='겹친 카드 별 ★'+exs+' → 없는 카드로 교환';
-    $('trG').innerHTML=TRADE.map(function(t){var off=exs<t[2]||!miss[t[0]];return '<button class="g-'+t[0]+'" data-g="'+t[0]+'"'+(off?' disabled':'')+'>'+t[1]+'<small>'+(miss[t[0]]?'★'+t[2]:'다 모음')+'</small></button>';}).join(''); } else $('trade').hidden=true;
+  if(v.kinds<NCARD&&ex>0){ $('trade').hidden=false; $('trT').textContent='겹친 카드 '+ex+'장 (별 없음) → 교환하면 새 카드 + 별';
+    $('trG').innerHTML=TRADE.map(function(t){var off=ex<t[2]||!miss[t[0]];return '<button class="g-'+t[0]+'" data-g="'+t[0]+'"'+(off?' disabled':'')+'>'+t[1]+' ★'+STARV[t[0]]+'<small>'+(miss[t[0]]?t[2]+'장':'다 모음')+'</small></button>';}).join(''); } else $('trade').hidden=true;
 }
 
 /* 새 카드 연출: 화면 누르면 뒤집기, 한 번 더 누르면 다음. 등급마다 흐름이 다름 */
@@ -503,9 +504,9 @@ function openAll(){
   var R=$('reveal'), items=(cur?[cur]:[]).concat(queue); queue=[]; stopRain(); if(!items.length)return closeRv();
   var best='common';
   $('rvGrid').innerHTML=items.map(function(it,k){var g=RARE(it.i);if(ORD[g]>ORD[best])best=g;
-    return '<div class="mc t-'+g+'" style="animation-delay:'+(k*45)+'ms">'+(it.n?'<span class="nw">NEW</span>':'')+(starOf(it.i)?'<span class="sp">★'+starOf(it.i)+'</span>':'')+'<img src="'+cardImg(it.i)+'" alt=""><p>'+cardName(it.i)+'</p></div>';}).join('');
+    return '<div class="mc t-'+g+'" style="animation-delay:'+(k*45)+'ms">'+(it.n?'<span class="nw">NEW</span>':'')+(it.n?'<span class="sp">★'+starOf(it.i)+'</span>':'')+'<img src="'+cardImg(it.i)+'" alt=""><p>'+cardName(it.i)+'</p></div>';}).join('');
   var nw=items.filter(function(it){return it.n;}).length;
-  var sg=items.reduce(function(a,it){return a+starOf(it.i);},0);$('rvGridT').innerHTML=(items[0].lb||'카드 '+items.length+'장')+(nw?' · 새 카드 '+nw+'장':'')+(sg?' · ★+'+sg:'')+'<small>화면을 누르면 닫혀요</small>';
+  var sg=items.reduce(function(a,it){return a+(it.n?starOf(it.i):0);},0);$('rvGridT').innerHTML=(items[0].lb||'카드 '+items.length+'장')+(nw?' · 새 카드 '+nw+'장':'')+(sg?' · ★+'+sg:'')+'<small>화면을 누르면 닫혀요</small>';
   $('rvStage').innerHTML=''; R.classList.remove('gold','blue','gray','dim','shake','plat','multi'); R.classList.add('grid');
   var P=pick(PAL[best]); lock=true; setTimeout(function(){lock=false;},items.length*45+400);
   if(best==='legend'){SFX.legend(); R.classList.add('gold'); flash('#fffbe8',.9,700); confetti(60,P); rain=setInterval(function(){confetti(8,P);},700);}
@@ -516,7 +517,7 @@ function openAll(){
 /* 선물 단계 도달(5·10·21·31·40종): 카드 연출이 끝나면 크게 축하 */
 var MS=[];
 function showMs(t){ var R=$('reveal'); R.classList.add('on','ms','gold'); stopRain();
-  $('rvMs').innerHTML='<div class="n">★'+t.s+' 달성!</div><div class="p">'+t.name+'<br>획득!</div><small>부스에서 내 번호를 보여주세요 · 화면을 누르면 닫혀요</small>';
+  $('rvMs').innerHTML=t.set?'<div class="n">도감 등급 완성!</div><div class="p">'+t.name+'</div>':'<div class="n">★'+t.s+' 달성!</div><div class="p">'+t.name+'<br>획득!</div><small>부스에서 내 번호를 보여주세요 · 화면을 누르면 닫혀요</small>';
   var P=PAL.legend[0]; SFX.gift(); flash('#fffbe8',.9,700); ring(P[0],9,3.8,0,900); ring(P[2],6,3.2,150,900); spray(60,P,140,360,7,16,'mix',60); confetti(60,P);
   rain=setInterval(function(){confetti(10,P);twinkle(6,P,600);},700); lock=true; setTimeout(function(){lock=false;},900); }
 function closeRv(){stopRain();var R=$('reveal');R.classList.remove('on','gold','blue','gray','dim','shake','plat','grid','ms','multi');$('fx').innerHTML='';$('rvStage').innerHTML='';$('rvGrid').innerHTML='';qn=qi=0;cur=null;queue=[];
@@ -526,7 +527,7 @@ function showNext(){
   if(!queue.length){closeRv();return;}
   var it=queue.shift(), g=RARE(it.i); qi++; st=0; cur=it; dots(); $('reveal').classList.toggle('multi',queue.length>0); $('rvSrc').textContent=it.lb||'';
   $('reveal').classList.remove('gold','blue','gray','dim','shake','plat');
-  $('rvStage').innerHTML='<div class="bob"><div class="card t-'+g+'"><div class="in"><div class="b"><span>?</span></div><div class="f"><span class="gr">'+GN[g]+'</span>'+(it.n?'<span class="new">NEW</span>':'')+'<img src="'+cardImg(it.i)+'" alt=""><p>'+cardName(it.i)+'</p>'+(starOf(it.i)?'<span class="sp">★+'+starOf(it.i)+'</span>':'')+'</div></div></div></div>';
+  $('rvStage').innerHTML='<div class="bob"><div class="card t-'+g+'"><div class="in"><div class="b"><span>?</span></div><div class="f"><span class="gr">'+GN[g]+'</span>'+(it.n?'<span class="new">NEW</span>':'')+'<img src="'+cardImg(it.i)+'" alt=""><p>'+cardName(it.i)+'</p>'+'<span class="sp">'+(it.n?'★+'+starOf(it.i):'겹침 · 교환용')+'</span>'+'</div></div></div></div>';
   $('rvStage').dataset.g=g; SFX.tap(); lock=true; setTimeout(function(){lock=false;},350);
 }
 $('rvAll').onclick=function(e){e.stopPropagation(); if(!lock)openAll();};
@@ -547,6 +548,7 @@ function reveal(list,lb){ if(!list||!list.length)return;
   if(!busy){$('reveal').classList.add('on');showNext();} else dots(); }
 
 function apply(v){ var t=sum(v.cards); var newCards=(total>=0&&t>total)?(v.last||[]):[]; var oldK=(V&&total>=0)?V.kinds:null, oldS=(V&&total>=0)?(V.stars||0):null; total=t; render(v);
+  if(oldK!=null&&v.newSets&&v.newSets.length){ v.newSets.forEach(function(x){ var gn={C:'노말',R:'레어',P:'플래티넘',L:'레전드'}[x.g]; MS.push({star:1,s:x.s,id:'set',name:gn+' 완성!<br>보너스 ★'+x.s,set:1}); }); }
   if(oldK!=null){ var cr=[];
     STARSHOP.forEach(function(x){ if(oldS<x.s&&(v.stars||0)>=x.s&&!cr.some(function(c){return c.id===x.id;}))MS.push({star:1,s:x.s,id:x.id,name:x.name}); }); }
   if(v.src==='agent'&&newCards.length===2&&window.showDouble){ var have={},k; for(k in v.cards)have[k]=v.cards[k]; newCards.forEach(function(i){have[i]--;});

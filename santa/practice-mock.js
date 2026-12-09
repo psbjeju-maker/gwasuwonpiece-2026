@@ -40,8 +40,8 @@
   function closedMap() { return { scale: DB.used.scale >= 1, figB: false, figure: false }; }
   function view(p) {
     var k = kinds(p), e = 0; for (var i in p.cards) e += Math.max(0, p.cards[i] - 1);
-    var t = window.bestGift ? bestGift(p.cards) : tierOf(k), sv = window.starsOf ? starsOf(p.cards) : 0, cl = closedMap(), alt = null;
-    if (t && cl[t.id]) { t = Object.assign({}, t, { closed: true }); alt = bestGift(p.cards, cl); }
+    checkSetsC(p); var sv = walletOf(p), t = bestGift(sv), cl = closedMap(), alt = null;
+    if (t && cl[t.id]) { t = Object.assign({}, t, { closed: true }); alt = bestGift(sv, cl); }
     return { short: p.short, nick: p.nick, kinds: k, cards: p.cards, game: p.game, tier: t, alt: alt, stars: sv, starNext: window.starNextOf ? starNextOf(sv) : null, extra: e, last: [],
       figureLeft: 20 - DB.used.figure, figBLeft: 30 - DB.used.figB };
   }
@@ -78,12 +78,12 @@
       p.game = g;
       (DB.sales[DAY] = DB.sales[DAY] || []).push(k); save(); return view(p); },
     agentWho: function (d) { pin(d); for (var k in DB.cust) if ((DB.cust[k].nick || '').replace(/\s+/g, '').toLowerCase() === String(d.nick || '').replace(/\s+/g, '').toLowerCase()) return { short: k, nick: DB.cust[k].nick }; throw E('그 닉네임 손님이 없어요'); },
-    agentClaim: function (d) { pin(d); var p = cust(d.short), t = bestGift(p.cards), cl = closedMap(), note = '';
+    agentClaim: function (d) { pin(d); var p = cust(d.short); checkSetsC(p); var t = bestGift(walletOf(p)), cl = closedMap(), note = '';
       if (!t) throw E('받을 선물이 없어요 (별 12·25·40·90·140·600)');
-      if (cl[t.id]) { if (!d.down) throw E('오늘 ' + t.name + ' 선물은 마감됐어요. 카드는 그대로 남아요 (내일 받거나 아래 선물로)'); note = '오늘 ' + t.name + ' 마감이라 대신 드려요'; t = bestGift(p.cards, cl); if (!t) throw E('대신 줄 선물이 없어요'); }
+      if (cl[t.id]) { if (!d.down) throw E('오늘 ' + t.name + ' 선물은 마감됐어요. 카드는 그대로 남아요 (내일 받거나 아래 선물로)'); note = '오늘 ' + t.name + ' 마감이라 대신 드려요'; t = bestGift(walletOf(p), cl); if (!t) throw E('대신 줄 선물이 없어요'); }
       if (DB.used[t.id] != null) DB.used[t.id]++;
       (DB.prizes[DAY] = DB.prizes[DAY] || []).push(t.id);
-      takeStars(p.cards, t.s);
+      p.spent = (p.spent || 0) + t.s;
       save(); return Object.assign(view(p), { given: { id: t.id, name: t.name, kinds: kinds(p), via: t.via, s: t.s || 0, n: t.n || 0, note: note } }); },
     agentTag: function (d) { pin(d); var no = tagNo(d); if (!no) throw E('요원 명찰 QR이 아니에요'); var a = agentOf(no);
       return { no: no, name: a.name, photo: a.photo, active: a.active && !!a.name, token: a.token, pw: a.pw }; },

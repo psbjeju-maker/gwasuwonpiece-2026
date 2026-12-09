@@ -125,7 +125,7 @@ h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
 <div class="toast" id="toast" hidden></div>
 <script src="../../mqscan.js?v=1120b"></script>
 <script src="../../qr.js"></script>
-<script src="common.js?v=1209t"></script>
+<script src="common.js?v=1209u"></script>
 <script>{
 const $=i=>document.getElementById(i), KEY='agent_op_pin';
 let PIN='', CUR=null, AG=null, PHOTO='';
@@ -176,8 +176,8 @@ function drawCust(v){
       (t.closed?'<div class="say">오늘 '+esc(t.name)+' 선물은 다 나갔어요. 카드는 그대로 두고 내일 받기를 권해 주세요.</div>'+(v.alt?'<button class="gbtn red" id="giveAlt" style="width:100%">대신 '+esc(v.alt.name)+' 주기</button>':'')
        :(goal?'<div class="say">멘트: "'+more+'만 더 모으면 '+esc(goal.name)+'! 더 도전하시겠어요?"</div>':'')+
       '<button class="gbtn red" id="give" style="width:100%">'+esc(t.name)+' 주기</button>');
-    if($('give'))$('give').onclick=()=>sheet({title:t.name+' 주기',sub:giftNeed(t)+'만큼 카드가 빠지고 나머지는 남아요',fig:t.id,ok:t.name+' 줬어요',run:()=>give(false)});
-    if($('giveAlt'))$('giveAlt').onclick=()=>sheet({title:v.alt.name+' 주기 (대신)',sub:giftNeed(v.alt)+'만큼 카드가 빠져요',fig:v.alt.id,ok:v.alt.name+' 줬어요',run:()=>give(true)});
+    if($('give'))$('give').onclick=()=>sheet({title:t.name+' 주기',sub:'별 '+t.s+'개를 써요 · 카드는 도감에 그대로',fig:t.id,ok:t.name+' 줬어요',run:()=>give(false)});
+    if($('giveAlt'))$('giveAlt').onclick=()=>sheet({title:v.alt.name+' 주기 (대신)',sub:'별 '+v.alt.s+'개를 써요',fig:v.alt.id,ok:v.alt.name+' 줬어요',run:()=>give(true)});
   } else g.hidden=true;
   $('cPay').innerHTML=PAY.map(p=>'<button class="k" data-k="'+p[0]+'">'+p[1]+'<small>'+won(p[2])+' · 뽑기 10개</small></button>').join('')+
     '<button class="k gray wide" data-k="free">요원(코스어) 무료 패스</button>';

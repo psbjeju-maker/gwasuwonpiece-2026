@@ -130,8 +130,8 @@ h2{font-size:18px;font-weight:900;color:#0F4A2E;margin:6px 2px 8px}
 <div class="st"><i>4</i><p>카드를 모아 <b>"획득!!"</b>이 뜨면 부스에서 선물</p></div>
 <div class="warn">명찰을 폰 기본 카메라로 찍으면 카드가 안 나와요. 꼭 앱 안에서 찍어 주세요</div>
 <h2>선물 (모은 별)</h2>
-<div class="gift"><div><b>★12</b>간식</div><div><b>★25</b>굿즈류</div><div><b>★40</b>미니피규어</div><div><b>★90</b>피규어A</div><div><b>★140</b>피규어B</div><div><b>★600</b>스페셜</div></div>
-<p style="margin:10px 0 0;font-weight:700">카드마다 별 · 일반 ★1 · 레어 ★2 · 플래티넘 ★10 · 레전드 ★50<br>받으면 그 별만큼 카드가 빠지고 나머지는 남아요</p>
+<div class="gift"><div><b>★12</b>간식</div><div><b>★22</b>굿즈류</div><div><b>★32</b>미니피규어</div><div><b>★75</b>피규어A</div><div><b>★120</b>피규어B</div><div><b>★450</b>스페셜</div></div>
+<p style="margin:10px 0 0;font-weight:700">카드 종류마다 별 · 일반 ★1 · 레어 ★2 · 플래티넘 ★10 · 레전드 ★50<br>겹친 카드는 별 없음 → 교환해서 새 카드로 · 등급을 다 모으면 보너스 별<br>선물을 받아도 카드는 도감에 그대로</p>
 <div id="figs"></div>
 </div>
 <script src="../../qr.js"></script>
@@ -139,7 +139,7 @@ h2{font-size:18px;font-weight:900;color:#0F4A2E;margin:6px 2px 8px}
 /* 피규어 목록: 게임패스 페이지(../pass/)의 목록을 그대로 가져옴 */
 fetch('../pass/index.html').then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){
   var d=new DOMParser().parseFromString(t,'text/html'),box=document.getElementById('figs');
-  [[/^스페셜/,'스페셜 · 별 600개'],[/^피규어 A/,'피규어 A · 별 90개'],[/^피규어 B/,'피규어 B · 별 140개']].forEach(function(g){
+  [[/^스페셜/,'스페셜 · 별 450개'],[/^피규어 A/,'피규어 A · 별 75개'],[/^피규어 B/,'피규어 B · 별 120개']].forEach(function(g){
     var h=Array.prototype.filter.call(d.querySelectorAll('h2'),function(x){return g[0].test(x.textContent);})[0];
     if(!h)return;
     var u=h.nextElementSibling;while(u&&u.tagName!=='UL')u=u.nextElementSibling;

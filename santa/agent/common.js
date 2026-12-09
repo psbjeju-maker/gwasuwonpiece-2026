@@ -17,17 +17,26 @@ var RARE = function (i) { return GRADE[i] || 'common'; };
 /* 별 하나로 통일(12-09, 서버 agent_cfg stars·starShop과 같음): 카드마다 별 — 일반 1 · 레어 2 · 플래티넘 10 · 레전드 50.
    모은 별로 선물: 12 간식 · 25 굿즈류 · 40 미니피규어 · 90 피규어 A · 140 피규어 B · 600 스페셜. 받으면 그 별만큼 카드가 빠짐 */
 var STARV = { common: 1, rare: 2, plat: 10, legend: 50 };
-var TIERS = [{ s: 12, id: 'snack', name: '간식' }, { s: 25, id: 'mini', name: '굿즈류' }, { s: 40, id: 'minifig', name: '미니피규어' }, { s: 90, id: 'figure', name: '피규어 A' }, { s: 140, id: 'figB', name: '피규어 B' }, { s: 600, id: 'scale', name: '스페셜 피규어' }];
+var TIERS = [{ s: 12, id: 'snack', name: '간식' }, { s: 22, id: 'mini', name: '굿즈류' }, { s: 32, id: 'minifig', name: '미니피규어' }, { s: 75, id: 'figure', name: '피규어 A' }, { s: 120, id: 'figB', name: '피규어 B' }, { s: 450, id: 'scale', name: '스페셜 피규어' }];
 var STARSHOP = TIERS;
 var GRANK = { snack: 1, mini: 2, minifig: 3, figure: 4, figB: 5, scale: 6 };
 var TSHORT = { snack: '간식', mini: '굿즈류', minifig: '미니피규어', figure: '피규어A', figB: '피규어B', scale: '스페셜' };
 function starOf(i) { return STARV[GRADE[i]] || 0; }
-function starsOf(c) { var s = 0; for (var k in c) s += (c[k] || 0) * starOf(+k); return s; }
+/* 겹친 카드는 별 없음: 종류마다 한 번. 겹친 카드는 교환으로 새 카드가 돼야 별 */
+function starsOf(c) { var s = 0; for (var k in c) if (c[k] > 0) s += starOf(+k); return s; }
 function kindsOf(c) { var n = 0; for (var k in c) if (c[k] > 0) n++; return n; }
 function starNextOf(s) { for (var i = 0; i < TIERS.length; i++) if (TIERS[i].s > s) return TIERS[i]; return null; }
 /* 진행 막대: 선물 6칸을 똑같은 간격으로(600이 너무 멀어 보이지 않게) */
 function starPct(s) { var prev = 0; for (var i = 0; i < TIERS.length; i++) { var t = TIERS[i]; if (s < t.s) return (i + (s - prev) / (t.s - prev)) / TIERS.length * 100; prev = t.s; } return 100; }
-function bestGift(c, closed) { closed = closed || {}; var s = starsOf(c), t = null;
+/* 별 지갑(12-09): 카드는 도감에 계속, 선물 받으면 쓴 별(spent)만 늘어남. 등급 완성 보너스 한 번 (서버 checkSets와 같음) */
+var SETB = { common: 15, rare: 30, plat: 80, legend: 200 }, SETG = { common: 'C', rare: 'R', plat: 'P', legend: 'L' }, GNAME = { common: '노말', rare: '레어', plat: '플래티넘', legend: '레전드' };
+function walletOf(p) { return starsOf(p.cards || {}) + (p.bonus || 0) - (p.spent || 0); }
+function checkSetsC(p) { p.sets = p.sets || {}; var got = [];
+  Object.keys(SETB).forEach(function (g) { if (p.sets[SETG[g]]) return; var ok = true, n = 0;
+    for (var i = 0; i < GRADE.length; i++) if (GRADE[i] === g) { n++; if (!(p.cards[i] > 0)) ok = false; }
+    if (n && ok) { p.sets[SETG[g]] = Date.now(); p.bonus = (p.bonus || 0) + SETB[g]; got.push({ g: SETG[g], s: SETB[g] }); } });
+  p.newSets = got; return got; }
+function bestGift(c, closed) { closed = closed || {}; var s = typeof c === 'number' ? c : starsOf(c), t = null;
   TIERS.forEach(function (x) { if (s >= x.s && !closed[x.id]) t = x; });
   return t ? { id: t.id, name: t.name, s: t.s, via: 'star' } : null; }
 /* 넘쳐서 버리는 별이 가장 적게 카드를 뺌(서버 takeStars와 같음) */
@@ -124,6 +133,6 @@ var SFX = {
   bad: function () { play('bad', { vol: 0.6 }); },
 };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-/* 교환(12-09): 겹친 카드의 별로 냄 — 받는 카드 별 + 조금 (서버 cfg.trade와 같음) */
-var TRADE = [['common', '노말', 2], ['rare', '레어', 3], ['plat', '플래티넘', 12], ['legend', '레전드', 55]];
+/* 교환: 겹친 카드 N장 → 없는 카드 1장 (서버 cfg.trade와 같음). 겹친 카드는 별이 없어서 교환해야 별이 됨 */
+var TRADE = [['common', '노말', 5], ['rare', '레어', 10], ['plat', '플래티넘', 20], ['legend', '레전드', 30]];
 function extraOf(c) { var e = {}; for (var k in c) if (c[k] > 1) e[k] = c[k] - 1; return e; }
