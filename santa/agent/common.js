@@ -14,7 +14,29 @@ var CARDS = ['말랑말랑젤리', '볼빵빵개굴', '해골딸깍이', '몽둥
 var GRADE = (function (g) { var m = { C: 'common', R: 'rare', P: 'plat', L: 'legend' }; return g.split('').map(function (c) { return m[c]; }); })('CCCCCRRCCRRCRLPPPRRLCCCCCCCCRRRRRPPPPPLL');
 var NCARD = CARDS.length;
 var RARE = function (i) { return GRADE[i] || 'common'; };
-var TIERS = [{ n: 5, id: 'snack', name: '간식' }, { n: 10, id: 'mini', name: '미니굿즈' }, { n: 21, id: 'figure', name: '피규어 A' }, { n: 31, id: 'figB', name: '피규어 B' }, { n: 40, id: 'scale', name: '스페셜 피규어' }];
+var TIERS = [{ n: 5, id: 'snack', name: '간식' }, { n: 10, id: 'mini', name: '굿즈류' }, { n: 15, id: 'minifig', name: '미니피규어' }, { n: 21, id: 'figure', name: '피규어 A' }, { n: 31, id: 'figB', name: '피규어 B' }, { n: 40, id: 'scale', name: '스페셜 피규어' }];
+/* 별(12-09 재미형, 서버 agent_cfg stars·starShop과 같음): 레어 2 · 플래티넘 10 · 전설 50. 별 72 = 피규어 A, 155 = 피규어 B.
+   별은 지금 가진 카드에서 계산 → 도감으로 받든 별로 받든 카드가 빠짐 */
+var STARV = { common: 0, rare: 2, plat: 10, legend: 50 };
+var STARSHOP = [{ s: 72, id: 'figure', name: '피규어 A' }, { s: 155, id: 'figB', name: '피규어 B' }];
+var GRANK = { snack: 1, mini: 2, minifig: 3, figure: 4, figB: 5, scale: 6 };
+function starOf(i) { return STARV[GRADE[i]] || 0; }
+function starsOf(c) { var s = 0; for (var k in c) s += (c[k] || 0) * starOf(+k); return s; }
+function kindsOf(c) { var n = 0; for (var k in c) if (c[k] > 0) n++; return n; }
+function starNextOf(s) { for (var i = 0; i < STARSHOP.length; i++) if (STARSHOP[i].s > s) return STARSHOP[i]; return null; }
+function bestGift(c, closed) { closed = closed || {}; var n = kindsOf(c), s = starsOf(c), d = null, st = null;
+  TIERS.forEach(function (t) { if (n >= t.n && !closed[t.id]) d = t; }); STARSHOP.forEach(function (t) { if (s >= t.s && !closed[t.id]) st = t; });
+  if (st && (!d || GRANK[st.id] > GRANK[d.id])) return { id: st.id, name: st.name, s: st.s, via: 'star' };
+  return d ? { id: d.id, name: d.name, n: d.n, via: 'doc' } : null; }
+function takeStars(c, need) { while (need > 0) {
+    var has = Object.keys(c).map(Number).filter(function (i) { return c[i] > 0 && starOf(i) > 0; }), dup = has.filter(function (i) { return c[i] > 1; }), pool = dup.length ? dup : has;
+    if (!pool.length) break;
+    var cv = pool.filter(function (i) { return starOf(i) >= need; }).sort(function (a, b) { return starOf(a) - starOf(b); })[0];
+    var i = cv != null ? cv : pool.sort(function (a, b) { return starOf(b) - starOf(a); })[0];
+    c[i]--; if (!c[i]) delete c[i]; need -= starOf(i); } }
+function takeKinds(c, n, W) { Object.keys(c).map(Number).filter(function (i) { return c[i] > 0; })
+  .sort(function (a, b) { return ((c[b] > 1) - (c[a] > 1)) || ((W ? W[b] - W[a] : 0)); }).slice(0, n).forEach(function (i) { c[i]--; if (!c[i]) delete c[i]; }); }
+function giftNeed(t) { return t.via === 'star' ? '별 ' + t.s + '개' : '카드 ' + t.n + '종'; }
 /* 행사 당일(index.html, CARD_FROM_AGENT=true)은 카드 i = 요원 i+1번의 등록 사진·이름. 사진이 없거나 연습 페이지면 우리 카드 그림 */
 function _cardAgent(i) { return window.CARD_FROM_AGENT && typeof ROSTER === 'object' && ROSTER && ROSTER[i + 1]; }
 function cardImg(i) { var a = _cardAgent(i); return a && a.photo ? a.photo : 'cards/c' + i + '.webp?v=1205p'; }

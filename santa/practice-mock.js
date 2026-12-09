@@ -23,21 +23,26 @@
   function save() { S.call(localStorage, DK, JSON.stringify(DB)); }
   /* 12-07: 연습 때 올린 얼굴 사진은 한 번 지움 */
   if (!DB.ph1207) { for (var k in DB.roster) DB.roster[k].photo = ''; DB.ph1207 = 1; save(); }
-  var TIERS = [{ n: 5, id: 'snack', name: '간식' }, { n: 10, id: 'mini', name: '미니굿즈' }, { n: 21, id: 'figure', name: '피규어 A' }, { n: 31, id: 'figB', name: '피규어 B' }, { n: 40, id: 'scale', name: '스페셜 피규어' }];
+  var TIERS = [{ n: 5, id: 'snack', name: '간식' }, { n: 10, id: 'mini', name: '굿즈류' }, { n: 15, id: 'minifig', name: '미니피규어' }, { n: 21, id: 'figure', name: '피규어 A' }, { n: 31, id: 'figB', name: '피규어 B' }, { n: 40, id: 'scale', name: '스페셜 피규어' }];
   var PRICE = { pass: 10000, free: 0, p5: 5000, p10: 10000, p30: 30000, passcos: 13000, setA: 33000, setB: 44000 };
   var PACK = { p5: 5, p10: 10, p30: 30 }, PRE = { 2222: 7, 3333: 24, 4444: 35 };
   function E(m) { var e = new Error(m); e.practice = 1; return e; }
   function cust(short) {
     short = String(short || '').toUpperCase();
     if (!/^[A-Z0-9]{4}$/.test(short)) throw E('손님 번호 4자리를 넣어 주세요');
-    if (!DB.cust[short]) { var c = {}, n = PRE[short] || 0; for (var i = 0; i < n; i++) c[i] = 1 + (i % 4 === 0 ? 1 : 0); DB.cust[short] = { short: short, nick: '연습손님' + short, cards: c, game: null }; }
+    if (!DB.cust[short]) { var c = {}, n = PRE[short] || 0; for (var i = 0; i < n; i++) c[i] = 1 + (i % 4 === 0 ? 1 : 0);
+      if (short === '5555') c = { 0: 1, 1: 1, 2: 1, 13: 1, 19: 1 }; /* 별 연습: 레전드 2장 = ★100 → 별로 피규어 A */ DB.cust[short] = { short: short, nick: '연습손님' + short, cards: c, game: null }; }
     return DB.cust[short];
   }
   function kinds(p) { return Object.keys(p.cards).filter(function (i) { return p.cards[i] > 0; }).length; }
   function tierOf(k) { var t = null; TIERS.forEach(function (x) { if (k >= x.n) t = x; }); return t; }
+  /* 선물 계산은 common.js(bestGift·takeStars·takeKinds)와 같은 규칙 — 별 길 포함(12-09) */
+  function closedMap() { return { scale: DB.used.scale >= 1, figB: DB.used.figB >= 30, figure: DB.used.figure >= 20 }; }
   function view(p) {
     var k = kinds(p), e = 0; for (var i in p.cards) e += Math.max(0, p.cards[i] - 1);
-    return { short: p.short, nick: p.nick, kinds: k, cards: p.cards, game: p.game, tier: tierOf(k), extra: e, last: [],
+    var t = window.bestGift ? bestGift(p.cards) : tierOf(k), sv = window.starsOf ? starsOf(p.cards) : 0, cl = closedMap(), alt = null;
+    if (t && cl[t.id]) { t = Object.assign({}, t, { closed: true }); alt = bestGift(p.cards, cl); }
+    return { short: p.short, nick: p.nick, kinds: k, cards: p.cards, game: p.game, tier: t, alt: alt, stars: sv, starNext: window.starNextOf ? starNextOf(sv) : null, extra: e, last: [],
       figureLeft: 20 - DB.used.figure, figBLeft: 30 - DB.used.figB };
   }
   function pin(d) { if (String(d.pin || '') !== PIN) throw E('PIN이 맞지 않아요 (연습은 0000)'); }
@@ -72,15 +77,13 @@
       H.agentRoster().agents.forEach(function (a) { if (g.list.indexOf(a.no) < 0 && g.list.length < 15) g.list.push(a.no); });
       p.game = g;
       (DB.sales[DAY] = DB.sales[DAY] || []).push(k); save(); return view(p); },
-    agentClaim: function (d) { pin(d); var p = cust(d.short), t = tierOf(kinds(p));
-      if (!t) throw E('받을 선물이 없어요 (5·10·21·31·40종)');
-      var id = t.id, name = t.name, note = '';
-      if (id === 'scale' && DB.used.scale >= 1) { id = 'figB'; name = '피규어 B'; note = '오늘 스페셜 피규어는 이미 나갔어요'; }
-      if (id === 'figB' && DB.used.figB >= 30) { id = 'figure'; name = '피규어 A'; }
-      if (DB.used[id] != null) DB.used[id]++;
-      (DB.prizes[DAY] = DB.prizes[DAY] || []).push(id);
-      Object.keys(p.cards).map(Number).filter(function (i) { return p.cards[i] > 0; }).sort(function (a, b) { return (p.cards[b] > 1) - (p.cards[a] > 1); }).slice(0, t.n).forEach(function (i) { p.cards[i]--; if (!p.cards[i]) delete p.cards[i]; });
-      save(); return Object.assign(view(p), { given: { id: id, name: name, kinds: t.n, note: note } }); },
+    agentClaim: function (d) { pin(d); var p = cust(d.short), t = bestGift(p.cards), cl = closedMap(), note = '';
+      if (!t) throw E('받을 선물이 없어요 (5·10·15·21·31·40종 · 별 72·155)');
+      if (cl[t.id]) { if (!d.down) throw E('오늘 ' + t.name + ' 선물은 마감됐어요. 카드는 그대로 남아요 (내일 받거나 아래 선물로)'); note = '오늘 ' + t.name + ' 마감이라 대신 드려요'; t = bestGift(p.cards, cl); if (!t) throw E('대신 줄 선물이 없어요'); }
+      if (DB.used[t.id] != null) DB.used[t.id]++;
+      (DB.prizes[DAY] = DB.prizes[DAY] || []).push(t.id);
+      if (t.via === 'star') takeStars(p.cards, t.s); else takeKinds(p.cards, t.n);
+      save(); return Object.assign(view(p), { given: { id: t.id, name: t.name, kinds: kinds(p), via: t.via, s: t.s || 0, n: t.n || 0, note: note } }); },
     agentTag: function (d) { pin(d); var no = tagNo(d); if (!no) throw E('요원 명찰 QR이 아니에요'); var a = agentOf(no);
       return { no: no, name: a.name, photo: a.photo, active: a.active && !!a.name, token: a.token, pw: a.pw }; },
     agentReg: function (d) { pin(d); var no = Number(d.no); if (!(no >= 1 && no <= 25)) throw E('요원 번호는 1~25'); if (!String(d.name || '').trim()) throw E('캐릭터 이름을 적어 주세요');

@@ -74,7 +74,7 @@ h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
 </style>
 </head>
 <body>
-<script>if(/[?&]practice/.test(location.search))document.write('<script src="../practice-mock.js?v=1208c'+'"><\/script>')</script>
+<script>if(/[?&]practice/.test(location.search))document.write('<script src="../practice-mock.js?v=1209s'+'"><\/script>')</script>
 <header><b>요원 찾기 · 운영</b><button id="hStat" hidden>현황</button></header>
 <div class="wrap">
   <div id="pinBox" class="card"><b style="font-size:18px">운영 PIN</b><div class="alt"><input id="pin" type="password" inputmode="numeric" autocomplete="off"><button id="pinGo">시작</button></div><p id="pinMsg" style="margin-top:8px;color:var(--red);font-weight:800"></p></div>
@@ -125,7 +125,7 @@ h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
 <div class="toast" id="toast" hidden></div>
 <script src="../../mqscan.js?v=1120b"></script>
 <script src="../../qr.js"></script>
-<script src="common.js?v=1205q"></script>
+<script src="common.js?v=1209s"></script>
 <script>{
 const $=i=>document.getElementById(i), KEY='agent_op_pin';
 let PIN='', CUR=null, AG=null, PHOTO='';
@@ -141,7 +141,7 @@ function arm(b,label,go){ if(b.dataset.arm){delete b.dataset.arm;b.classList.rem
   document.querySelectorAll('.arm').forEach(x=>{x.classList.remove('arm');delete x.dataset.arm;if(x._t)x.innerHTML=x._t;});
   b._t=b.innerHTML;b.dataset.arm=1;b.classList.add('arm');b.innerHTML=label+'<small>한 번 더 누르면 확정</small>';
   clearTimeout(b._x);b._x=setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.classList.remove('arm');b.innerHTML=b._t;}},3000); }
-function nextT(k){let n=null;TIERS.forEach(x=>{if(!n&&x.n>k)n=x;});return n;}
+function nextT(k,t){let n=null;TIERS.forEach(x=>{if(!n&&x.n>k&&(!t||GRANK[x.id]>GRANK[t.id]))n=x;});return n;}
 
 /* ---------- PIN ---------- */
 function login(){ api('agentStats',{pin:PIN}).then(()=>{try{localStorage.setItem(KEY,PIN)}catch(e){} $('pinBox').hidden=true;$('hStat').hidden=false;view('home');
@@ -164,13 +164,17 @@ function openCust(short){ toast('불러오는 중…'); api('agentPeek',{pin:PIN
 function drawCust(v){
   $('cNick').textContent=v.nick; $('cKinds').textContent=v.kinds+'/40';
   const gm=v.game, left=gm&&!gm.done?gm.need-gm.found.length-(gm.skip||0):0;
-  $('cSub').textContent=CUR+' · 남은 뽑기 '+left+'개'+(v.extra?' · 겹친 카드 '+v.extra+'장':'');
+  $('cSub').textContent=CUR+' · ★'+(v.stars||0)+' · 남은 뽑기 '+left+'개'+(v.extra?' · 겹친 카드 '+v.extra+'장':'');
   const g=$('cGift');
-  if(v.tier){ const n=nextT(v.kinds); g.hidden=false;
-    g.innerHTML='<div class="t">지금 줄 수 있는 선물</div><div class="p">'+esc(v.tier.name)+'</div>'+
-      (n?'<div class="say">멘트: "'+(n.n-v.kinds)+'종만 더 모으면 '+esc(n.name)+'! 더 도전하시겠어요?"</div>':'')+
-      '<button class="gbtn red" id="give" style="width:100%">'+esc(v.tier.name)+' 주기</button>';
-    $('give').onclick=()=>sheet({title:v.tier.name+' 주기',sub:'카드 '+v.tier.n+'종이 빠져요',fig:v.tier.id,ok:v.tier.name+' 줬어요',run:give});
+  if(v.tier){ const t=v.tier, n=nextT(v.kinds,t), sn=STARSHOP.filter(x=>GRANK[x.id]>GRANK[t.id])[0];
+    const more=[n?(n.n-v.kinds)+'종':'', sn?'별 '+(sn.s-(v.stars||0))+'개':''].filter(Boolean).join(' 또는 '), goal=n||sn;
+    g.hidden=false;
+    g.innerHTML='<div class="t">지금 줄 수 있는 선물'+(t.via==='star'?' · 별 '+t.s+'개 달성':' · 카드 '+t.n+'종')+'</div><div class="p">'+esc(t.name)+(t.closed?' <small>(오늘 마감)</small>':'')+'</div>'+
+      (t.closed?'<div class="say">오늘 '+esc(t.name)+' 선물은 다 나갔어요. 카드는 그대로 두고 내일 받기를 권해 주세요.</div>'+(v.alt?'<button class="gbtn red" id="giveAlt" style="width:100%">대신 '+esc(v.alt.name)+' 주기</button>':'')
+       :(goal?'<div class="say">멘트: "'+more+'만 더 모으면 '+esc(goal.name)+'! 더 도전하시겠어요?"</div>':'')+
+      '<button class="gbtn red" id="give" style="width:100%">'+esc(t.name)+' 주기</button>');
+    if($('give'))$('give').onclick=()=>sheet({title:t.name+' 주기',sub:giftNeed(t)+'만큼 카드가 빠지고 나머지는 남아요',fig:t.id,ok:t.name+' 줬어요',run:()=>give(false)});
+    if($('giveAlt'))$('giveAlt').onclick=()=>sheet({title:v.alt.name+' 주기 (대신)',sub:giftNeed(v.alt)+'만큼 카드가 빠져요',fig:v.alt.id,ok:v.alt.name+' 줬어요',run:()=>give(true)});
   } else g.hidden=true;
   $('cPay').innerHTML=PAY.map(p=>'<button class="k" data-k="'+p[0]+'">'+p[1]+'<small>'+won(p[2])+' · 뽑기 10개</small></button>').join('')+
     '<button class="k gray wide" data-k="free">요원(코스어) 무료 패스</button>';
@@ -204,7 +208,7 @@ function askBuy(k){ const i=INFO[k], p=PAY.find(x=>x[0]===k), n=/^p\d/.test(k)?+
     /* 다시 시도해도 같은 번호(id)라 두 번 결제되지 않음 */
     run:()=>api('agentBuy',{pin:PIN,short:who,kind:k,tid:id}).then(v=>{drawCust(v);
       return ['뽑기 '+(n||10)+'개 충전',i[2]?i[0].replace(' 세트','')+' 하나를 골라 드리세요':'손님 폰에서 요원 찾기나 상자 까기'];})}); }
-function give(){ return api('agentClaim',{pin:PIN,short:CUR}).then(r=>{drawCust(r);return [r.given.name+' 지급 완료',r.given.note||''];}); }
+function give(down){ return api('agentClaim',{pin:PIN,short:CUR,down:!!down}).then(r=>{drawCust(r);return [r.given.name+' 지급 완료',r.given.note||''];}); }
 
 /* ---------- 요원 ---------- */
 function openAgent(q){ api('agentTag',Object.assign({pin:PIN},q)).then(a=>{AG=a;drawAgent();view('agent');}).catch(e=>toast(e.message,true)); }
@@ -241,7 +245,7 @@ $('hStat').onclick=()=>{ Promise.all([api('agentStats',{pin:PIN}),api('agentRost
   const sl=s.sales||{},p=s.prizes||{}; $('sWon').textContent='오늘 '+won(s.won||0);
   const nm={pass:'게임패스',passcos:'패스+코스',setA:'A세트',setB:'B세트',free:'요원 무료',p1:'뽑기1',p5:'충전5',p10:'충전10',p30:'충전30'};
   $('sTxt').innerHTML='판매 · '+Object.keys(nm).filter(k=>sl[k]).map(k=>nm[k]+' <b>'+sl[k]+'</b>').join(' · ')+
-    '<br>선물 · 간식 <b>'+(p.snack||0)+'</b> · 미니굿즈 <b>'+(p.mini||0)+'</b> · 피규어A <b>'+(p.figure||0)+'</b> (남음 '+s.figureLeft+') · 피규어B <b>'+(p.figB||0)+'</b> (남음 '+s.figBLeft+') · 스페셜 <b>'+(p.scale||0)+'</b>';
+    '<br>선물 · 간식 <b>'+(p.snack||0)+'</b> · 굿즈류 <b>'+(p.mini||0)+'</b> · 미니피규어 <b>'+(p.minifig||0)+'</b> · 피규어A <b>'+(p.figure||0)+'</b> (남음 '+s.figureLeft+') · 피규어B <b>'+(p.figB||0)+'</b> (남음 '+s.figBLeft+') · 스페셜 <b>'+(p.scale||0)+'</b>';
   const by={};r.agents.forEach(a=>by[a.no]=a);
   $('sList').innerHTML=Array.from({length:25},(_,i)=>{const a=by[i+1];return '<button class="it'+(a&&a.active?'':' off')+'" data-no="'+(i+1)+'">'+(a&&a.photo?'<img src="'+a.photo+'" alt="">':'<div class="q">'+(i+1)+'</div>')+(i+1)+'. '+(a?esc(a.name):'비어 있음')+'</button>';}).join('');
   document.querySelectorAll('#sList [data-no]').forEach(b=>b.onclick=()=>openAgent({no:+b.dataset.no}));
