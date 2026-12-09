@@ -117,7 +117,7 @@ h2{font-size:18px;font-weight:900;color:#0F4A2E;margin:6px 2px 8px}
   </div>
   <div class="sc s4">
     <div class="row"><img src="cards/c0.webp" alt="" style="animation-delay:.1s"><img src="cards/c22.webp" alt="" style="animation-delay:.25s"><img src="cards/c5.webp" alt="" style="animation-delay:.4s"><img src="cards/c13.webp" alt="" style="animation-delay:.55s"><img src="cards/c28.webp" alt="" style="animation-delay:.7s"></div>
-    <div class="figs"><img src="../pass/fig/power.jpg" alt="" style="animation-delay:1.1s"><img src="luffy-face.jpg" alt="" style="animation-delay:1.35s"><img src="../pass/fig/reze.jpg" alt="" style="animation-delay:1.6s"></div>
+    <div class="figs"><img src="../pass/fig/power.jpg" alt="" style="animation-delay:1.1s"><img src="luffy-c.jpg" alt="" style="animation-delay:1.35s;object-position:50% 5%"><img src="../pass/fig/reze.jpg" alt="" style="animation-delay:1.6s"></div>
     <div class="cap">④ 모아서 <b>선물</b> 받기</div>
   </div>
   <div class="dots"><i></i><i></i><i></i><i></i></div>
@@ -148,7 +148,7 @@ fetch('../pass/index.html').then(function(r){if(!r.ok)throw 0;return r.text();})
     if(items.length===1)ul.className='one';
     Array.prototype.forEach.call(items,function(li){
       var n=document.createElement('li'),img=new Image(),s=document.createElement('span'),src=li.querySelector('img').getAttribute('src');
-      img.loading='lazy';img.alt='';img.src=/4573102717672/.test(src)?'luffy-face.jpg':'../pass/'+src;
+      img.loading='lazy';img.alt='';img.src=/4573102717672/.test(src)?'luffy-c.jpg':'../pass/'+src;
       s.textContent=li.querySelector('span').textContent;
       n.appendChild(img);n.appendChild(s);ul.appendChild(n);
     });
