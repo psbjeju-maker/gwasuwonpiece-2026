@@ -90,7 +90,7 @@ var $=function(i){return document.getElementById(i)};
 function show(){var k=(location.hash||'').slice(1),d=S[k];
   if(!d){$('v').style.display='none';$('m').style.display='block';return;}
   var h='';
-  if(d.g)h='<div class="st"><div class="gift"><div><b>★12</b>간식</div><div><b>★22</b>굿즈류</div><div><b>★32</b>미니피규어</div><div><b>★75</b>피규어A</div><div><b>★120</b>피규어B</div><div><b>★450</b>스페셜</div></div></div>';
+  if(d.g)h='<div class="st"><div class="gift"><div><b>★10</b>간식</div><div><b>★22</b>굿즈류</div><div><b>★32</b>미니피규어</div><div><b>★75</b>피규어A</div><div><b>★120</b>피규어B</div><div><b>★450</b>스페셜</div></div></div>';
   else{d.s.forEach(function(x,i){h+='<div class="st"><i>'+(i+1)+'</i><p>'+x+'</p></div>';});if(d.w)h+='<div class="warn">'+d.w+'</div>';}
   $('t').textContent=d.t;$('b').innerHTML=h;$('m').style.display='none';$('v').style.display='block';scrollTo(0,0);}
 document.querySelectorAll('.menu button').forEach(function(b){b.onclick=function(){location.hash=b.dataset.k;};});

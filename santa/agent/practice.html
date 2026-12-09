@@ -306,7 +306,7 @@ body.in .top,body.in .sub{display:none}
       <button class="btn alt" id="allBtn" style="width:100%;margin-top:8px;background:var(--navy)" hidden></button>
     </div>
     <div id="mini"><div class="mt"><b id="mK">0/40</b><span class="nx" id="mN"></span></div><div class="trk"><div class="bar"><i id="barI"></i></div><div id="tl"></div></div></div>
-      <div class="tiers">별로 선물 · ★12 간식 · ★22 굿즈류 · ★32 미니피규어 · ★75 피규어A · ★120 피규어B · ★450 스페셜<br>카드 종류마다 별 · 일반 ★1 · 레어 ★2 · 플래티넘 ★10 · 레전드 ★50 · 겹친 카드는 교환해야 별</div>
+      <div class="tiers">별로 선물 · ★10 간식 · ★22 굿즈류 · ★32 미니피규어 · ★75 피규어A · ★120 피규어B · ★450 스페셜<br>카드 종류마다 별 · 일반 ★1 · 레어 ★2 · 플래티넘 ★10 · 레전드 ★50 · 겹친 카드는 교환해야 별</div>
     <div hidden><span id="nickT"></span><b id="short"></b><b id="kinds"></b><i id="mI"></i></div>
     <div class="pity" id="pity" hidden><div class="pbar"><i id="pityI"></i></div><span id="pityT"></span></div>
     <div id="gift" class="gift" hidden></div>
@@ -329,7 +329,7 @@ body.in .top,body.in .sub{display:none}
 <script src="../../mqscan.js?v=1120b"></script>
 <script src="../../qr.js"></script>
 <script src="double.js?v=1208"></script>
-<script src="common.js?v=1209u"></script>
+<script src="common.js?v=1209v"></script>
 <script>
 /* ===== 연습 모드: 서버 안 씀, 이 폰 안에서만 ===== */
 var MK='agent_mock_db', DB={};
@@ -381,7 +381,7 @@ function buy(k){if(!DB.p)return;
   g.list=g.list.concat(more.slice(0,Math.max(0,room))).sort(function(a,b){return a-b});
   g.need+=pk[0];g.done=false;DB.p.game=g;DB.spent+=pk[1];
   dbSave();msg('');refresh();tb();}
-function claim(){if(!DB.p)return;var v=view();if(!v.tier)return msg('받을 선물이 없어요 (별 12·25·40·90·140·600)');
+function claim(){if(!DB.p)return;var v=view();if(!v.tier)return msg('받을 선물이 없어요 (별 10·22·32·75·120·450)');
   DB.p.spent=(DB.p.spent||0)+v.tier.s;DB.p.dup=0;DB.p.last=[];DB.log=(DB.log||[]).concat([v.tier.name]);dbSave();refresh();msg('');
   SFX.gift();alertTxt(v.tier.name+' 받음! 별 '+v.tier.s+'개를 쓰고 카드는 도감에 그대로예요');tb();}
 function alertTxt(t){var m=$('msg');m.textContent=t;m.classList.add('show');m.style.background='#1f5a34';m.style.color='#d8ffe4';setTimeout(function(){m.style.background='';m.style.color='';},2500);}

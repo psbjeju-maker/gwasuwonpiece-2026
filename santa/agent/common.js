@@ -17,7 +17,7 @@ var RARE = function (i) { return GRADE[i] || 'common'; };
 /* 별 하나로 통일(12-09, 서버 agent_cfg stars·starShop과 같음): 카드마다 별 — 일반 1 · 레어 2 · 플래티넘 10 · 레전드 50.
    모은 별로 선물: 12 간식 · 25 굿즈류 · 40 미니피규어 · 90 피규어 A · 140 피규어 B · 600 스페셜. 받으면 그 별만큼 카드가 빠짐 */
 var STARV = { common: 1, rare: 2, plat: 10, legend: 50 };
-var TIERS = [{ s: 12, id: 'snack', name: '간식' }, { s: 22, id: 'mini', name: '굿즈류' }, { s: 32, id: 'minifig', name: '미니피규어' }, { s: 75, id: 'figure', name: '피규어 A' }, { s: 120, id: 'figB', name: '피규어 B' }, { s: 450, id: 'scale', name: '스페셜 피규어' }];
+var TIERS = [{ s: 10, id: 'snack', name: '간식' }, { s: 22, id: 'mini', name: '굿즈류' }, { s: 32, id: 'minifig', name: '미니피규어' }, { s: 75, id: 'figure', name: '피규어 A' }, { s: 120, id: 'figB', name: '피규어 B' }, { s: 450, id: 'scale', name: '스페셜 피규어' }];
 var STARSHOP = TIERS;
 var GRANK = { snack: 1, mini: 2, minifig: 3, figure: 4, figB: 5, scale: 6 };
 var TSHORT = { snack: '간식', mini: '굿즈류', minifig: '미니피규어', figure: '피규어A', figB: '피규어B', scale: '스페셜' };

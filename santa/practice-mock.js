@@ -79,7 +79,7 @@
       (DB.sales[DAY] = DB.sales[DAY] || []).push(k); save(); return view(p); },
     agentWho: function (d) { pin(d); for (var k in DB.cust) if ((DB.cust[k].nick || '').replace(/\s+/g, '').toLowerCase() === String(d.nick || '').replace(/\s+/g, '').toLowerCase()) return { short: k, nick: DB.cust[k].nick, pw: '0000' }; throw E('그 닉네임 손님이 없어요'); },
     agentClaim: function (d) { pin(d); var p = cust(d.short); checkSetsC(p); var t = bestGift(walletOf(p)), cl = closedMap(), note = '';
-      if (!t) throw E('받을 선물이 없어요 (별 12·25·40·90·140·600)');
+      if (!t) throw E('받을 선물이 없어요 (별 10·22·32·75·120·450)');
       if (cl[t.id]) { if (!d.down) throw E('오늘 ' + t.name + ' 선물은 마감됐어요. 카드는 그대로 남아요 (내일 받거나 아래 선물로)'); note = '오늘 ' + t.name + ' 마감이라 대신 드려요'; t = bestGift(walletOf(p), cl); if (!t) throw E('대신 줄 선물이 없어요'); }
       if (DB.used[t.id] != null) DB.used[t.id]++;
       (DB.prizes[DAY] = DB.prizes[DAY] || []).push(t.id);
