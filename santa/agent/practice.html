@@ -84,6 +84,7 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 #rvDots{position:absolute;top:28px;left:0;right:0;text-align:center}
 #rvDots b{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2f5a44;margin:0 4px}
 #rvDots b.on{background:var(--gold)}
+#rvDots{left:16px!important;right:130px!important;text-align:left!important}#rvDots .dn{color:var(--gold);font-weight:900;font-size:18px;font-variant-numeric:tabular-nums}
 #rvStage{position:relative;width:230px;height:316px;perspective:1100px}
 .bob{position:absolute;inset:0;animation:bob 2.2s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-8px)}}
@@ -496,7 +497,8 @@ function flip(card,g){
   },1100);
   return 2300;
 }
-function dots(){var h='';if(qn>1)for(var k=1;k<=qn;k++)h+='<b'+(k<=qi?' class="on"':'')+'></b>';$('rvDots').innerHTML=h;}
+/* 많으면(10장 넘게) 점 대신 '3 / 30' 숫자 — 점이 [모두 공개] 버튼과 겹침(12-09) */
+function dots(){var h='';if(qn>10)h='<span class="dn">'+qi+' / '+qn+'</span>';else if(qn>1)for(var k=1;k<=qn;k++)h+='<b'+(k<=qi?' class="on"':'')+'></b>';$('rvDots').innerHTML=h;}
 function stopRain(){if(rain){clearInterval(rain);rain=null;}}
 /* 전부 열기: 남은 카드를 한 화면에 쫙 펼침, 제일 높은 등급 소리·연출 한 번 */
 var ORD={common:0,rare:1,plat:2,legend:3};
