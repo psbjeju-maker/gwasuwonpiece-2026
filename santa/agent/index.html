@@ -282,9 +282,25 @@ body.in .top,body.in .sub{display:none}
   <div class="sub">행사장에 숨은 요원(코스어)을 찾아라!</div>
 
   <div id="start" class="box" hidden>
-    <b style="font-size:18px">닉네임</b>
-    <input id="nick" maxlength="10" placeholder="10자 이내">
-    <button class="btn" id="go">시작</button>
+    <div class="two" style="margin-top:-12px"><button class="btn" id="tNew">처음이에요</button><button class="btn alt" id="tOld">이미 했어요</button></div>
+    <div id="pNew" hidden>
+      <b style="display:block;font-size:18px;margin-top:14px">닉네임 (나만 쓰는 이름)</b>
+      <input id="nick" maxlength="10" placeholder="10자 이내">
+      <button class="btn" id="go">시작</button>
+    </div>
+    <div id="pOld" hidden>
+      <b style="display:block;font-size:18px;margin-top:14px">내 닉네임 + 내 번호 4자리</b>
+      <input id="oNick" maxlength="10" placeholder="닉네임">
+      <input id="oNo" maxlength="4" placeholder="번호 4자리 (예: A7K2)" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px">
+      <button class="btn" id="oGo">이어서 하기</button>
+      <p style="margin-top:10px;font-size:13px;font-weight:700;opacity:.75">번호를 잊었으면 부스에 닉네임을 말해 주세요</p>
+    </div>
+  </div>
+  <div id="myNo" class="box" hidden style="text-align:center">
+    <b style="display:block;font-size:15px">내 번호 · 캡처해 두세요!</b>
+    <div id="myNoV" style="font-size:44px;font-weight:900;letter-spacing:8px;color:var(--red);margin:6px 0"></div>
+    <p style="font-size:14px;font-weight:700">카톡·인터넷 등 다른 창에서 열리면<br>[이미 했어요] → 닉네임 <b id="myNoN"></b> + 이 번호</p>
+    <button class="btn" id="myNoOk">캡처했어요</button>
   </div>
 
   <div id="main" hidden>
@@ -523,16 +539,29 @@ $('scanA').onclick=function(){
 };
 
 function boot(){
-  if(!S.pid){ $('start').hidden=false; $('main').hidden=true; return; }
+  if(!S.pid){ $('start').hidden=false; $('main').hidden=true; $('myNo').hidden=true; return; }
   $('start').hidden=true; $('main').hidden=false; document.body.classList.add('in');
+  $('myNo').hidden=!S.showNo; $('myNoV').textContent=S.short||''; $('myNoN').textContent=S.nick||'';
   loadRoster().then(refresh);
 }
 $('go').onclick=function(){
   var n=$('nick').value.trim(); if(!n){$('nick').focus();return;}
   this.disabled=true;
-  api('agentJoin',{nick:n}).then(function(r){S={pid:r.pid,short:r.short};save();boot();})
-    .catch(function(e){var b=$('go');b.textContent=e.message+' · 다시 시작';}).then(function(){$('go').disabled=false;});
+  api('agentJoin',{nick:n}).then(function(r){S={pid:r.pid,short:r.short,nick:r.nick||n,showNo:1};save();boot();window.scrollTo(0,0);})
+    .catch(function(e){var b=$('go');b.textContent=e.message;}).then(function(){$('go').disabled=false;});
 };
+/* 다른 창에서 열려도 닉네임+번호로 같은 캐릭터 (12-09) */
+function tab(o){ $('pNew').hidden=o; $('pOld').hidden=!o; $('tNew').classList.toggle('alt',o); $('tOld').classList.toggle('alt',!o); (o?$('oNick'):$('nick')).focus(); }
+$('tNew').onclick=function(){tab(false);}; $('tOld').onclick=function(){tab(true);};
+$('nick').oninput=function(){$('go').textContent='시작';};
+$('oGo').onclick=function(){
+  var n=$('oNick').value.trim(), c=$('oNo').value.trim().toUpperCase(); if(!n){$('oNick').focus();return;} if(c.length!==4){$('oNo').focus();return;}
+  var b=this; b.disabled=true;
+  api('agentLogin',{nick:n,short:c}).then(function(r){S={pid:r.pid,short:r.short,nick:r.nick};save();boot();})
+    .catch(function(e){b.textContent=e.message;}).then(function(){b.disabled=false;});
+};
+$('oNo').oninput=$('oNick').oninput=function(){$('oGo').textContent='이어서 하기';};
+$('myNoOk').onclick=function(){S.showNo=0;save();$('myNo').hidden=true;};
 setInterval(function(){ if(S.pid&&!document.hidden&&!$('reveal').classList.contains('on')) refresh(); },6000);
 setInterval(function(){ if(S.pid&&!document.hidden) loadRoster().then(function(){if(V)render(V);}); },15000);
 boot();

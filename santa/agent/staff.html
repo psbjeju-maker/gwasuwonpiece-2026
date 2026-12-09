@@ -81,7 +81,7 @@ h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
 
   <div id="home" hidden>
     <button class="scan" id="scanBig"><b>QR 찍기</b><span>손님 폰 QR · 요원 명찰 QR</span></button>
-    <div class="alt"><input id="code" maxlength="4" placeholder="손님 번호 / 요원 1~25" autocomplete="off"><button id="codeGo">열기</button></div>
+    <div class="alt"><input id="code" maxlength="10" placeholder="손님 번호·닉네임 / 요원 1~25" autocomplete="off"><button id="codeGo">열기</button></div>
   </div>
 
   <div id="cust" hidden>
@@ -155,12 +155,16 @@ function parse(t){ t=t||''; let m=/AGENT-C:([A-Z0-9]{4})/i.exec(t); if(m)return 
 function scan(){ if(!window.MQScan)return toast('카메라를 쓸 수 없어요. 번호로 열어 주세요',true);
   MQScan.open({hint:'손님 QR 또는 요원 명찰',parse:parse,badHint:'손님 앱 QR이나 요원 명찰을 찍어 주세요',onToken:tok=>{tok[0]==='C'?openCust(tok.slice(1)):openAgent({code:tok.slice(1)});},onManual:()=>{view('home');$('code').focus();}}); }
 ['scanBig','next1','next2','next3'].forEach(id=>$(id).onclick=scan);
-$('codeGo').onclick=()=>{const v=$('code').value.trim().toUpperCase();$('code').value='';
+$('codeGo').onclick=()=>{const raw=$('code').value.trim(), v=raw.toUpperCase();$('code').value='';
+  if(!raw)return;
   if(/^\d{1,2}$/.test(v)&&+v>=1&&+v<=25)return openAgent({no:+v});
-  if(/^[A-Z0-9]{4}$/.test(v))return openCust(v); toast('손님 번호 4자리나 요원 번호 1~25',true); };
+  if(/^[A-Z0-9]{4}$/.test(v))return openCust(v,raw);
+  byNick(raw); };
+/* 번호 잊은 손님: 닉네임으로 찾기 → 번호 알려주고 바로 열기 (12-09) */
+function byNick(n){ toast('닉네임 찾는 중…'); api('agentWho',{pin:PIN,nick:n}).then(r=>{toast(r.nick+' 손님 번호: '+r.short);openCust(r.short);}).catch(e=>toast(e.message,true)); }
 
 /* ---------- 손님 ---------- */
-function openCust(short){ toast('불러오는 중…'); api('agentPeek',{pin:PIN,short:short}).then(v=>{$('toast').hidden=true;CUR=short;drawCust(v);view('cust');}).catch(e=>toast(e.message,true)); }
+function openCust(short,raw){ toast('불러오는 중…'); api('agentPeek',{pin:PIN,short:short}).then(v=>{$('toast').hidden=true;CUR=short;drawCust(v);view('cust');}).catch(e=>{ if(raw&&/없는 손님/.test(e.message))return byNick(raw); toast(e.message,true); }); }
 function drawCust(v){
   $('cNick').textContent=v.nick; $('cKinds').textContent=v.kinds+'/40';
   const gm=v.game, left=gm&&!gm.done?gm.need-gm.found.length-(gm.skip||0):0;

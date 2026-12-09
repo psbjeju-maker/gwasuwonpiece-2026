@@ -14,7 +14,7 @@ p{font-size:15px;font-weight:700;color:#5d6b62;line-height:1.5;margin-bottom:12p
 </style></head><body><div class="wrap">
 <a class="bk" href="practice.html">← 게임 연습</a>
 <h1>게임 연습 QR 모음</h1>
-<p>이 화면을 PC에 띄우고 폰 연습 앱으로 찍어요.<br>① [결제하기] → [결제 QR 찍기]로 아래 결제 QR → ② [요원 QR 찍기]로 요원 QR</p>
+<p>이 화면을 PC에 띄우고 폰 연습 앱으로 찍어요.<br>① [결제하기] → [결제 QR 찍기]로 아래 충전 QR(5·10·30회) → ② [요원 QR 찍기]로 요원 QR</p>
 <h2>① 결제 QR</h2>
 <div class="g pay" id="p"></div>
 <h2>② 요원 명찰 QR (25명)</h2>
@@ -23,7 +23,7 @@ p{font-size:15px;font-weight:700;color:#5d6b62;line-height:1.5;margin-bottom:12p
 <script>
 var base=location.href.replace(/tags\.html.*$/,'');
 function qr(t){var q=qrcode(0,'M');q.addData(t);q.make();return q.createDataURL(6,2);}
-[['pass','요원 찾기 게임','10,000원'],['p5','카드 뽑기 5회','5,000원'],['p10','카드 뽑기 10회','10,000원'],['p30','카드 뽑기 30회','30,000원']].forEach(function(x){
+[['p5','카드 뽑기 5회','5,000원'],['p10','카드 뽑기 10회','10,000원'],['p30','카드 뽑기 30회','30,000원']].forEach(function(x){
  var d=document.createElement('div');d.className='c';d.innerHTML='<img src="'+qr(base+'practice.html?pay='+x[0])+'" alt=""><b>'+x[1]+'</b><small>'+x[2]+'</small>';document.getElementById('p').appendChild(d);});
 var N=['리바이','스파이더맨','푸리나','자스민','데드풀','레미엘','토키','사무라이 소드','묘대감','미코시바 켄타','하나코군','푸르손 소이','카구라','아스이 츠유','방랑자','토도 시온','하치와레','야토노카미 나유타','가우르 구라','베인','채나라','시라이시 안','도우마','곤육몬','네페르피트'];
 for(var i=1;i<=25;i++){var c='P'+(i<10?'0':'')+i;
