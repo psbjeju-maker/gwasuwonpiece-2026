@@ -485,7 +485,7 @@ function showNext(){
   if(!queue.length){closeRv();return;}
   var it=queue.shift(), g=RARE(it.i); qi++; st=0; cur=it; dots(); $('reveal').classList.toggle('multi',queue.length>0); $('rvSrc').textContent=it.lb||'';
   $('reveal').classList.remove('gold','blue','gray','dim','shake','plat');
-  $('rvStage').innerHTML='<div class="bob"><div class="card t-'+g+'"><div class="in"><div class="b"><span>?</span></div><div class="f"><span class="gr">'+GN[g]+'</span>'+(it.n?'<span class="new">NEW</span>':'')+'<img src="'+cardImg(it.i)+'" alt=""><p>'+cardName(it.i)+'</p>'+'<span class="sp">'+(it.n?'★+'+starOf(it.i):'겹침 · 교환용')+'</span>'+'</div></div></div></div>';
+  $('rvStage').innerHTML='<div class="bob"><div class="card t-'+g+'"><div class="in"><div class="b"><span>?</span></div><div class="f"><span class="gr">'+GN[g]+'</span>'+(it.n?'<span class="new">NEW</span>':'')+'<img src="'+cardImg(it.i)+'" alt=""><p>'+cardName(it.i)+'</p>'+(it.n?'<span class="sp">★+'+starOf(it.i)+'</span>':'')+'</div></div></div></div>';
   $('rvStage').dataset.g=g; SFX.tap(); lock=true; setTimeout(function(){lock=false;},350);
 }
 $('rvAll').onclick=function(e){e.stopPropagation(); if(!lock)openAll();};
