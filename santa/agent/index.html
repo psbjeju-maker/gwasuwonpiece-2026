@@ -62,8 +62,9 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 .msg.show{display:block}
 .chk{height:30px;margin:30px -18px 0;background:conic-gradient(var(--navy) 25%,#fff 0 50%,var(--navy) 0 75%,#fff 0) 0 0/30px 30px}
 /* 카드 뽑기 연출 */
-#reveal{position:fixed;inset:0;background:radial-gradient(circle at 50% 45%,#1d6b45 0,#04190d 70%);display:none;align-items:center;justify-content:center;z-index:9;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .4s}
+#reveal{position:fixed;inset:0;background:radial-gradient(circle at 50% 45%,#1d6b45 0,#04190d 70%);display:none;align-items:center;justify-content:center;z-index:9;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none}
 #reveal.on{display:flex}
+#reveal,#reveal.gold,#reveal.blue,#reveal.plat,#reveal.gray{background-color:#04190d}
 #reveal.dim{background:#000}
 #reveal.gold{background:radial-gradient(circle at 50% 45%,#6b4a0c 0,#140b02 72%)}
 #reveal.blue{background:radial-gradient(circle at 50% 45%,#173f7c 0,#040a1c 72%)}
@@ -128,7 +129,7 @@ h2:after{content:'';flex:1;height:2px;background:var(--navy)}
 #reveal.ms #rvMs{display:block;top:50%;transform:translateY(-50%);padding:0 20px}
 #rvMs .n{font-size:20px;color:var(--gold)}
 #rvMs .p{font-size:clamp(40px,13vw,58px);line-height:1.05;margin:10px 0 12px;letter-spacing:-1.5px;animation:newp .6s cubic-bezier(.2,2,.4,1) both}
-#reveal.shake{animation:sk .55s}
+#reveal.shake #rvStage{animation:sk .55s} /* 12-09: 덮개 전체를 흔들면 가장자리로 뒤 화면이 비침 → 카드만 흔듦 */
 @keyframes sk{10%,50%,90%{transform:translate(-8px,3px)}30%,70%{transform:translate(8px,-3px)}}
 .pity{display:flex;align-items:center;gap:8px;margin:8px 2px 0;font-size:13px;font-weight:800;opacity:.85}
 .pity .pbar{flex:1;height:8px;border-radius:4px;background:rgba(0,0,0,.12);overflow:hidden}.pity .pbar i{display:block;height:100%;width:0;background:#e9b44c;transition:width .4s}
@@ -251,7 +252,7 @@ body.in .top,body.in .sub{display:none}
 .trade button{border-radius:10px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
 .gh{font-size:16px}
 /* 카드 공개 */
-#reveal{background:radial-gradient(ellipse at 50% 56%,#16583B 0%,#0B3826 48%,#061F16 100%)}
+#reveal{background:radial-gradient(ellipse at 50% 56%,#16583B 0%,#0B3826 48%,#061F16 100%);background-color:#061F16}
 #rvStage::before{content:'';position:absolute;left:50%;top:50%;width:300px;height:400px;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(255,201,60,.14) 0%,rgba(255,201,60,.04) 45%,transparent 75%);filter:blur(22px);pointer-events:none}
 #rvStage::after{content:'';position:absolute;left:50%;bottom:-46px;width:280px;height:28px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(255,201,60,.32) 0%,rgba(255,201,60,.1) 45%,transparent 75%);box-shadow:0 0 0 0 transparent;animation:plat 2.2s ease-in-out infinite;pointer-events:none}
 @keyframes plat{0%,100%{opacity:.5;transform:translateX(-50%) scaleX(.92)}50%{opacity:1;transform:translateX(-50%) scaleX(1.08)}}
@@ -504,6 +505,7 @@ function srcLabel(v,n){ if(v.src==='agent'){var a=ROSTER[v.srcAgent];return '요
 function reveal(list,lb){ if(!list||!list.length)return;
   var base={},k; for(k in V.cards)base[k]=V.cards[k]; list.forEach(function(i){base[i]=(base[i]||0)-1;});
   var items=list.map(function(i){var n=!(base[i]>0);base[i]=(base[i]||0)+1;return{i:i,n:n,lb:lb};});
+  items.forEach(function(it){var im=new Image();im.src=cardImg(it.i);}); /* 카드 그림 미리 받아 두기: 뒤집을 때 늦게 뜨며 깜빡임 방지 */
   var busy=$('reveal').classList.contains('on'); queue=queue.concat(items); qn+=items.length;
   if(!busy){$('reveal').classList.add('on');showNext();} else dots(); }
 
@@ -580,7 +582,7 @@ function idCard(){ var W=720,H=980,c=document.createElement('canvas');c.width=W;
     var u=c.toDataURL('image/png');$('idcImg').src=u;$('idcSave').href=u;$('myNo').hidden=false; };
   try{var q=qrcode(0,'M');q.addData('AGENT-C:'+S.short);q.make();var im=new Image();im.onload=function(){x.imageSmoothingEnabled=false;x.drawImage(im,W/2-160,530,320,320);fin();};im.src=q.createDataURL(8,0);}catch(e){fin();} }
 setInterval(function(){ if(S.pid&&!document.hidden&&!$('reveal').classList.contains('on')) refresh(); },6000);
-setInterval(function(){ if(S.pid&&!document.hidden) loadRoster().then(function(){if(V)render(V);}); },15000);
+setInterval(function(){ if(S.pid&&!document.hidden&&!$('reveal').classList.contains('on')) loadRoster().then(function(){if(V&&!$('reveal').classList.contains('on'))render(V);}); },15000);
 boot();
 </script>
 <script>window.SFX_BGM=true;(function(){var b=document.getElementById('bgmBtn');function t(){b.textContent=BGM_ON?'음악 끄기':'음악 켜기';}t();b.onclick=function(e){e.stopPropagation();bgmToggle();t();};})();</script>
