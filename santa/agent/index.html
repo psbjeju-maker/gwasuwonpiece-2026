@@ -296,11 +296,13 @@ body.in .top,body.in .sub{display:none}
       <p style="margin-top:10px;font-size:13px;font-weight:700;opacity:.75">번호를 잊었으면 부스에 닉네임을 말해 주세요</p>
     </div>
   </div>
-  <div id="myNo" class="box" hidden style="text-align:center">
-    <b style="display:block;font-size:15px">내 번호 · 캡처해 두세요!</b>
-    <div id="myNoV" style="font-size:44px;font-weight:900;letter-spacing:8px;color:var(--red);margin:6px 0"></div>
-    <p style="font-size:14px;font-weight:700">카톡·인터넷 등 다른 창에서 열리면<br>[이미 했어요] → 닉네임 <b id="myNoN"></b> + 이 번호</p>
-    <button class="btn" id="myNoOk">캡처했어요</button>
+  <div id="myNo" hidden style="position:fixed;inset:0;z-index:60;background:rgba(10,40,25,.96);overflow:auto;padding:18px 18px 30px;text-align:center;color:#fff">
+    <b style="display:block;font-size:20px;margin-top:4px">내 요원증 · 꼭 저장해 주세요!</b>
+    <p style="font-size:14px;font-weight:700;opacity:.85;margin:6px 0 10px">카톡·인터넷 등 다른 창에서 열리면 이 번호로 이어서 해요</p>
+    <img id="idcImg" alt="내 요원증" style="width:100%;max-width:360px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.4)">
+    <a id="idcSave" class="btn" download="산타_요원증.png" style="max-width:360px;margin:14px auto 0;text-decoration:none">📥 사진으로 저장</a>
+    <p style="font-size:13px;font-weight:700;opacity:.8;margin-top:8px">저장이 안 되면 사진을 꾹 눌러 저장하거나 화면을 캡처하세요</p>
+    <button class="btn" id="myNoOk" style="max-width:360px;margin:12px auto 0;background:#fff;color:#0F4A2E">저장했어요 · 시작</button>
   </div>
 
   <div id="main" hidden>
@@ -311,8 +313,8 @@ body.in .top,body.in .sub{display:none}
       <div class="two"><button class="btn" id="scanA">요원 QR 찍기</button><button class="btn alt" id="openBtn">카드 까기</button></div>
       <button class="btn alt" id="allBtn" style="width:100%;margin-top:8px;background:var(--navy)" hidden></button>
     </div>
-    <div id="mini"><div class="mt"><b id="mK">0/40</b><span class="nx" id="mN"></span></div><div class="trk"><div class="bar"><i id="barI"></i></div><div id="tl"></div></div><div class="srow"><span class="sv">★ <span id="stN">0</span></span><div class="sbar"><i id="stI"></i></div><span class="stt" id="stT"></span></div></div>
-      <div class="tiers">선물 · 5종 간식 · 10종 굿즈류 · 15종 미니피규어 · 21종 피규어A · 31종 피규어B · 40종 스페셜<br>별 · 레어 ★2 · 플래티넘 ★10 · 레전드 ★50 → ★72 피규어A · ★155 피규어B</div>
+    <div id="mini"><div class="mt"><b id="mK">0/40</b><span class="nx" id="mN"></span></div><div class="trk"><div class="bar"><i id="barI"></i></div><div id="tl"></div></div></div>
+      <div class="tiers">별로 선물 · ★12 간식 · ★25 굿즈류 · ★40 미니피규어 · ★90 피규어A · ★140 피규어B · ★600 스페셜<br>카드마다 별 · 일반 ★1 · 레어 ★2 · 플래티넘 ★10 · 레전드 ★50</div>
     <div hidden><span id="nickT"></span><b id="short"></b><b id="kinds"></b><i id="mI"></i></div>
     <div class="pity" id="pity" hidden><div class="pbar"><i id="pityI"></i></div><span id="pityT"></span></div>
     <div id="gift" class="gift" hidden></div>
@@ -335,7 +337,7 @@ body.in .top,body.in .sub{display:none}
 <script src="../../mqscan.js?v=1120b"></script>
 <script src="../../qr.js"></script>
 <script src="double.js?v=1208"></script>
-<script src="common.js?v=1209s"></script>
+<script src="common.js?v=1209t"></script>
 <script>
 var K='agent_me_v1', S={};
 try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){S={}}
@@ -351,24 +353,22 @@ function myQr(code){ if(QRF===code)return; QRF=code; try{var q=qrcode(0,'M');q.a
 $('payBtn').onclick=function(){ $('qrBig').hidden=false; };
 $('huntBtn').onclick=function(){ $('qrBig').hidden=false; };
 $('qrBig').onclick=function(e){ if(e.target.closest('.cl')||e.target===this) this.hidden=true; };
-var LASTK=null;function barSet(p,k){var d=LASTK==null?0:k-LASTK;LASTK=k;if(d<=0){$('barI').style.width=p+'%';return;}(function go(){var r=$('reveal');if(r&&r.classList.contains('on'))return setTimeout(go,300);var m=$('mini');m.classList.remove('up');void m.offsetWidth;$('barI').style.width=p+'%';m.classList.add('up');var s=document.createElement('span');s.className='plus';s.textContent='+'+d+'종!';m.appendChild(s);setTimeout(function(){s.remove();m.classList.remove('up');},1500);})();}
-var FIGI={figure:['csm_max','power','4573102744586','4573102744579'],figB:['eva02','evamp','giyu','reze'],scale:['4573102717672']};function nxtHTML(v,nx){var im=(FIGI[nx.id]||[]).map(function(f){return '<img src="../pass/fig/'+f+'.jpg" alt="">';}).join('');var p=Math.max(4,Math.min(100,Math.round(v.kinds/nx.n*100)));var ss=STARSHOP.filter(function(x){return x.id===nx.id;})[0];return '<div class="nxt" onclick="morePay(event)">'+(im?'<div class="nimg">'+im+'</div>':'')+'<div class="ntx"><b>🔓 '+esc(nx.name)+'까지 '+(nx.n-v.kinds)+'종'+(ss?' 또는 ★'+(ss.s-(v.stars||0)):'')+'</b><div class="nbar"><i style="width:'+p+'%"></i></div></div><span class="ngo">더 뽑기 ▶</span></div>';}function morePay(e){if(e)e.stopPropagation();var b=document.getElementById('paySh')||document.getElementById('qrBig');if(b)b.hidden=false;}
+var LASTK=null;function barSet(p,k){var d=LASTK==null?0:k-LASTK;LASTK=k;if(d<=0){$('barI').style.width=p+'%';return;}(function go(){var r=$('reveal');if(r&&r.classList.contains('on'))return setTimeout(go,300);var m=$('mini');m.classList.remove('up');void m.offsetWidth;$('barI').style.width=p+'%';m.classList.add('up');var s=document.createElement('span');s.className='plus';s.textContent='+★'+d;m.appendChild(s);setTimeout(function(){s.remove();m.classList.remove('up');},1500);})();}
+var FIGI={figure:['csm_max','power','4573102744586','4573102744579'],figB:['eva02','evamp','giyu','reze'],scale:['4573102717672']};function nxtHTML(v,nx){var im=(FIGI[nx.id]||[]).map(function(f){return '<img src="../pass/fig/'+f+'.jpg" alt="">';}).join('');var sv=v.stars||0,p=Math.max(4,Math.min(100,Math.round(sv/nx.s*100)));return '<div class="nxt" onclick="morePay(event)">'+(im?'<div class="nimg">'+im+'</div>':'')+'<div class="ntx"><b>🔓 '+esc(nx.name)+'까지 ★'+(nx.s-sv)+'</b><div class="nbar"><i style="width:'+p+'%"></i></div></div><span class="ngo">더 뽑기 ▶</span></div>';}function morePay(e){if(e)e.stopPropagation();var b=document.getElementById('paySh')||document.getElementById('qrBig');if(b)b.hidden=false;}
+function HOT(t){return Math.max(4,Math.round(t.s*0.2));}
 function render(v){
   V=v; $('short').textContent=v.short; myQr(v.short); $('nickT').textContent=v.nick; $('kinds').textContent=v.kinds+'/'+NCARD;
   if(v.pity&&v.kinds<NCARD&&v.dup>0){ $('pity').hidden=false; $('pityI').style.width=(Math.min(v.dup||0,v.pity)/v.pity*100)+'%'; $('pityT').textContent='중복 '+(v.dup||0)+'/'+v.pity+' · 다 차면 새 카드 확정'; } else $('pity').hidden=true;
   /* 선물 단계(5·10·21·31·40종)를 5칸으로 똑같이 나눠 채움: 20종이면 정확히 3칸 */
-  barSet(v.kinds/NCARD*100,v.kinds);
+  var sv=v.stars||0; barSet(starPct(sv),sv);
   var g=$('gift');
-  if(v.tier){g.hidden=false;var nx=null;TIERS.forEach(function(x){if(!nx&&x.n>v.kinds&&GRANK[x.id]>GRANK[v.tier.id])nx=x;});g.innerHTML='<i class="gi">🎁</i> '+(v.tier.via==='star'?'★'+v.tier.s+' 달성! ':'')+esc(v.tier.name)+' 획득!!<small>'+(nx?'지금 선물을 받거나 더 높은 등급의 피규어 도전!!':'부스에서 받아 가세요')+'</small>'+(nx?nxtHTML(v,nx):'');}else g.hidden=true;
-  var nt0=null;TIERS.forEach(function(x){if(!nt0&&x.n>v.kinds)nt0=x;});
-  $('mK').innerHTML='<small>카드</small>'+v.kinds+'<em>/'+NCARD+'</em>';
-  $('mN').textContent=nt0?nt0.name+'까지 '+(nt0.n-v.kinds)+'종':'다 모음!'; $('mN').className='nx'+(nt0&&nt0.n-v.kinds<=3?' hot':'');$('tl').innerHTML=TIERS.map(function(t){var ok=v.kinds>=t.n;return '<div class="ms'+(ok?' ok':(t===nt0?' go':''))+'" style="left:'+(t.n/NCARD*100)+'%"><span class="dot">'+(ok?'✓':t.n)+'</span><span class="lb">'+esc({scale:'스페셜',minifig:'미니피규어',figure:'피규어A',figB:'피규어B'}[t.id]||t.name)+'</span></div>';}).join('');
-  var sv=v.stars||0, sn=v.starNext||starNextOf(sv), sp0=0;STARSHOP.forEach(function(x){if(x.s<=sv)sp0=x.s;});
-  $('stN').textContent=sv; $('stI').style.width=(sn?Math.max(3,(sv-sp0)/(sn.s-sp0)*100):100)+'%'; $('stT').textContent=sn?sn.name+'까지 ★'+(sn.s-sv):'별 다 모음!'; $('stT').className='stt'+(sn&&sn.s-sv<=22?' hot':'');
+  if(v.tier){g.hidden=false;var nx=null;TIERS.forEach(function(x){if(!nx&&x.s>sv&&GRANK[x.id]>GRANK[v.tier.id])nx=x;});g.innerHTML='<i class="gi">🎁</i> ★'+v.tier.s+' 달성! '+esc(v.tier.name)+' 획득!!<small>'+(nx?'지금 선물을 받거나 더 높은 등급의 피규어 도전!!':'부스에서 받아 가세요')+'</small>'+(nx?nxtHTML(v,nx):'');}else g.hidden=true;
+  var nt0=starNextOf(sv);
+  $('mK').innerHTML='★'+sv+'<em> · 카드 '+v.kinds+'/'+NCARD+'</em>';
+  $('mN').textContent=nt0?nt0.name+'까지 ★'+(nt0.s-sv):'다 모음!'; $('mN').className='nx'+(nt0&&nt0.s-sv<=HOT(nt0)?' hot':'');$('tl').innerHTML=TIERS.map(function(t,i){var ok=sv>=t.s;return '<div class="ms'+(ok?' ok':(t===nt0?' go':''))+'" style="left:'+((i+1)/TIERS.length*100)+'%"><span class="dot">'+(ok?'✓':t.s)+'</span><span class="lb">'+esc(TSHORT[t.id]||t.name)+'</span></div>';}).join('');
+  var sn=nt0;
   var gm=v.game, playing=!!(gm&&!gm.done), ug=[];
-  var nt=null;TIERS.forEach(function(x){if(!nt&&x.n>v.kinds)nt=x;});
-  if(nt&&nt.n-v.kinds<=3)ug.push('🔥 '+esc(nt.name)+'까지 딱 '+(nt.n-v.kinds)+'종!');
-  if(sn&&sn.s-sv<=22&&!(nt&&nt.id===sn.id&&nt.n-v.kinds<=3))ug.push('⭐ '+esc(sn.name)+'까지 별 '+(sn.s-sv)+'개! 레전드 한 장이면 ★50');
+  if(sn&&sn.s-sv<=HOT(sn))ug.push('🔥 '+esc(sn.name)+'까지 별 딱 '+(sn.s-sv)+'개!');
   var left=playing?gm.need-gm.found.length-(gm.skip||0):0;
   if(playing&&left<=3)ug.push('🕵️ 남은 뽑기 '+left+'개!');
   if(v.tier)ug=[]; $('urge').hidden=!ug.length; $('urge').innerHTML=ug.join('<br>')+(ug.length?'<small>'+(playing?'요원을 찾거나 상자를 까세요':'뽑기를 충전하면 바로 채울 수 있어요')+'</small>':'');
@@ -387,8 +387,9 @@ function render(v){
     ids.forEach(function(i){var c=v.cards[i]||0;var ph=_cardAgent(i)&&_cardAgent(i).photo; h+='<div class="dc g-'+gr+(c?'':' no')+'">'+(c>1?'<span class="x">+'+(c-1)+'</span>':'')+(!c&&ph?'<b class="q">?</b>':'<img src="'+cardImg(i)+'" alt="'+(c?cardName(i):'?')+'">')+'</div>';});});
   $('dex').innerHTML='<div class="dex">'+h+'</div>';
   var ex=v.extra||0, miss={};for(var j=0;j<NCARD;j++)if(!v.cards[j])miss[RARE(j)]=1;
-  if(v.kinds<NCARD&&ex>0){ $('trade').hidden=false; $('trT').textContent='남는 카드 '+ex+'장 → 새로운 카드 해금';
-    $('trG').innerHTML=TRADE.map(function(t){var off=ex<t[2]||!miss[t[0]];return '<button class="g-'+t[0]+'" data-g="'+t[0]+'"'+(off?' disabled':'')+'>'+t[1]+'<small>'+(miss[t[0]]?t[2]+'장':'다 모음')+'</small></button>';}).join(''); } else $('trade').hidden=true;
+  var exs=starsOf(extraOf(v.cards));
+  if(false){ /* 12-09 별 통일: 교환 없앰 */ $('trade').hidden=false; $('trT').textContent='겹친 카드 별 ★'+exs+' → 없는 카드로 교환';
+    $('trG').innerHTML=TRADE.map(function(t){var off=exs<t[2]||!miss[t[0]];return '<button class="g-'+t[0]+'" data-g="'+t[0]+'"'+(off?' disabled':'')+'>'+t[1]+'<small>'+(miss[t[0]]?'★'+t[2]:'다 모음')+'</small></button>';}).join(''); } else $('trade').hidden=true;
 }
 
 /* 새 카드 연출: 화면 누르면 뒤집기, 한 번 더 누르면 다음. 등급마다 흐름이 다름 */
@@ -473,7 +474,7 @@ function openAll(){
 /* 선물 단계 도달(5·10·21·31·40종): 카드 연출이 끝나면 크게 축하 */
 var MS=[];
 function showMs(t){ var R=$('reveal'); R.classList.add('on','ms','gold'); stopRain();
-  $('rvMs').innerHTML='<div class="n">'+(t.star?'★'+t.s+' 달성!':t.n+'종 달성!')+'</div><div class="p">'+t.name+'<br>획득!</div><small>부스에서 내 번호를 보여주세요 · 화면을 누르면 닫혀요</small>';
+  $('rvMs').innerHTML='<div class="n">★'+t.s+' 달성!</div><div class="p">'+t.name+'<br>획득!</div><small>부스에서 내 번호를 보여주세요 · 화면을 누르면 닫혀요</small>';
   var P=PAL.legend[0]; SFX.gift(); flash('#fffbe8',.9,700); ring(P[0],9,3.8,0,900); ring(P[2],6,3.2,150,900); spray(60,P,140,360,7,16,'mix',60); confetti(60,P);
   rain=setInterval(function(){confetti(10,P);twinkle(6,P,600);},700); lock=true; setTimeout(function(){lock=false;},900); }
 function closeRv(){stopRain();var R=$('reveal');R.classList.remove('on','gold','blue','gray','dim','shake','plat','grid','ms','multi');$('fx').innerHTML='';$('rvStage').innerHTML='';$('rvGrid').innerHTML='';qn=qi=0;cur=null;queue=[];
@@ -506,7 +507,7 @@ function reveal(list,lb){ if(!list||!list.length)return;
 function leftOf(v){var g=v&&v.game;return g&&!g.done?g.need-g.found.length-(g.skip||0):0;}
 function apply(v){ if(V&&leftOf(v)>leftOf(V)){ $('qrBig').hidden=true; msg('뽑기 '+(leftOf(v)-leftOf(V))+'개 충전 완료!'); SFX.ding(); }
   var t=sum(v.cards); var newCards=(total>=0&&t>total)?(v.last||[]):[]; var oldK=(V&&total>=0)?V.kinds:null, oldS=(V&&total>=0)?(V.stars||0):null; total=t; render(v);
-  if(oldK!=null){ var cr=TIERS.filter(function(x){return oldK<x.n&&v.kinds>=x.n;}); MS=MS.concat(cr);
+  if(oldK!=null){ var cr=[];
     STARSHOP.forEach(function(x){ if(oldS<x.s&&(v.stars||0)>=x.s&&!cr.some(function(c){return c.id===x.id;}))MS.push({star:1,s:x.s,id:x.id,name:x.name}); }); }
   if(v.src==='agent'&&newCards.length===2&&window.showDouble){ var have={},k; for(k in v.cards)have[k]=v.cards[k]; newCards.forEach(function(i){have[i]--;});
     showDouble(newCards.map(function(i){var n=!(have[i]>0);have[i]=(have[i]||0)+1;return{i:i,n:n};}),srcLabel(v,2),function(){if(MS.length)showMs(MS.shift());}); }
@@ -541,7 +542,7 @@ $('scanA').onclick=function(){
 function boot(){
   if(!S.pid){ $('start').hidden=false; $('main').hidden=true; $('myNo').hidden=true; return; }
   $('start').hidden=true; $('main').hidden=false; document.body.classList.add('in');
-  $('myNo').hidden=!S.showNo; $('myNoV').textContent=S.short||''; $('myNoN').textContent=S.nick||'';
+  if(S.showNo)idCard(); else $('myNo').hidden=true;
   loadRoster().then(refresh);
 }
 $('go').onclick=function(){
@@ -562,6 +563,18 @@ $('oGo').onclick=function(){
 };
 $('oNo').oninput=$('oNick').oninput=function(){$('oGo').textContent='이어서 하기';};
 $('myNoOk').onclick=function(){S.showNo=0;save();$('myNo').hidden=true;};
+/* 요원증 그림(닉네임·번호·내 QR): 캐릭터 만들자마자 저장하게 (12-09) */
+function idCard(){ var W=720,H=980,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+  x.fillStyle='#0F4A2E';x.fillRect(0,0,W,H);x.fillStyle='#C8102E';x.fillRect(0,0,W,150);
+  x.fillStyle='#fff';x.textAlign='center';x.font='900 38px Pretendard,"Malgun Gothic",sans-serif';x.fillText('산타왔수다 · 비밀 요원증',W/2,92);
+  x.fillStyle='#FFC93C';x.font='800 30px Pretendard,"Malgun Gothic",sans-serif';x.fillText('닉네임',W/2,220);
+  x.fillStyle='#fff';x.font='900 60px Pretendard,"Malgun Gothic",sans-serif';x.fillText(S.nick||'',W/2,290);
+  x.fillStyle='#FFC93C';x.font='800 30px Pretendard,"Malgun Gothic",sans-serif';x.fillText('내 번호',W/2,370);
+  x.fillStyle='#fff';x.font='900 110px Pretendard,"Malgun Gothic",sans-serif';x.fillText((S.short||'').split('').join(' '),W/2,480);
+  x.fillStyle='#fff';x.fillRect(W/2-170,520,340,340);
+  var fin=function(){ x.fillStyle='#D1E1D5';x.font='700 26px Pretendard,"Malgun Gothic",sans-serif';x.fillText('다른 창에서 열리면 [이미 했어요] → 닉네임 + 번호',W/2,912);x.fillText('부스에서는 이 QR을 보여주세요',W/2,950);
+    var u=c.toDataURL('image/png');$('idcImg').src=u;$('idcSave').href=u;$('myNo').hidden=false; };
+  try{var q=qrcode(0,'M');q.addData('AGENT-C:'+S.short);q.make();var im=new Image();im.onload=function(){x.imageSmoothingEnabled=false;x.drawImage(im,W/2-160,530,320,320);fin();};im.src=q.createDataURL(8,0);}catch(e){fin();} }
 setInterval(function(){ if(S.pid&&!document.hidden&&!$('reveal').classList.contains('on')) refresh(); },6000);
 setInterval(function(){ if(S.pid&&!document.hidden) loadRoster().then(function(){if(V)render(V);}); },15000);
 boot();

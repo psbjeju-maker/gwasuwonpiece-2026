@@ -79,11 +79,11 @@
       (DB.sales[DAY] = DB.sales[DAY] || []).push(k); save(); return view(p); },
     agentWho: function (d) { pin(d); for (var k in DB.cust) if ((DB.cust[k].nick || '').replace(/\s+/g, '').toLowerCase() === String(d.nick || '').replace(/\s+/g, '').toLowerCase()) return { short: k, nick: DB.cust[k].nick }; throw E('그 닉네임 손님이 없어요'); },
     agentClaim: function (d) { pin(d); var p = cust(d.short), t = bestGift(p.cards), cl = closedMap(), note = '';
-      if (!t) throw E('받을 선물이 없어요 (5·10·15·21·31·40종 · 별 72·155)');
+      if (!t) throw E('받을 선물이 없어요 (별 12·25·40·90·140·600)');
       if (cl[t.id]) { if (!d.down) throw E('오늘 ' + t.name + ' 선물은 마감됐어요. 카드는 그대로 남아요 (내일 받거나 아래 선물로)'); note = '오늘 ' + t.name + ' 마감이라 대신 드려요'; t = bestGift(p.cards, cl); if (!t) throw E('대신 줄 선물이 없어요'); }
       if (DB.used[t.id] != null) DB.used[t.id]++;
       (DB.prizes[DAY] = DB.prizes[DAY] || []).push(t.id);
-      if (t.via === 'star') takeStars(p.cards, t.s); else takeKinds(p.cards, t.n);
+      takeStars(p.cards, t.s);
       save(); return Object.assign(view(p), { given: { id: t.id, name: t.name, kinds: kinds(p), via: t.via, s: t.s || 0, n: t.n || 0, note: note } }); },
     agentTag: function (d) { pin(d); var no = tagNo(d); if (!no) throw E('요원 명찰 QR이 아니에요'); var a = agentOf(no);
       return { no: no, name: a.name, photo: a.photo, active: a.active && !!a.name, token: a.token, pw: a.pw }; },

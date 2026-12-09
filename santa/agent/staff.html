@@ -86,7 +86,7 @@ h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
 
   <div id="cust" hidden>
     <div class="card">
-      <div class="who"><div><div class="nm" id="cNick"></div><div class="sub" id="cSub"></div></div><div class="kinds"><b id="cKinds"></b><span>도감</span></div></div>
+      <div class="who"><div><div class="nm" id="cNick"></div><div class="sub" id="cSub"></div></div><div class="kinds"><b id="cKinds"></b><span>별</span></div></div>
       <div id="cGift" class="gift" hidden></div>
       <h3>결제</h3>
       <div class="grid" id="cPay"></div>
@@ -125,7 +125,7 @@ h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
 <div class="toast" id="toast" hidden></div>
 <script src="../../mqscan.js?v=1120b"></script>
 <script src="../../qr.js"></script>
-<script src="common.js?v=1209s"></script>
+<script src="common.js?v=1209t"></script>
 <script>{
 const $=i=>document.getElementById(i), KEY='agent_op_pin';
 let PIN='', CUR=null, AG=null, PHOTO='';
@@ -141,7 +141,7 @@ function arm(b,label,go){ if(b.dataset.arm){delete b.dataset.arm;b.classList.rem
   document.querySelectorAll('.arm').forEach(x=>{x.classList.remove('arm');delete x.dataset.arm;if(x._t)x.innerHTML=x._t;});
   b._t=b.innerHTML;b.dataset.arm=1;b.classList.add('arm');b.innerHTML=label+'<small>한 번 더 누르면 확정</small>';
   clearTimeout(b._x);b._x=setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.classList.remove('arm');b.innerHTML=b._t;}},3000); }
-function nextT(k,t){let n=null;TIERS.forEach(x=>{if(!n&&x.n>k&&(!t||GRANK[x.id]>GRANK[t.id]))n=x;});return n;}
+function nextT(sv,t){let n=null;TIERS.forEach(x=>{if(!n&&x.s>sv&&(!t||GRANK[x.id]>GRANK[t.id]))n=x;});return n;}
 
 /* ---------- PIN ---------- */
 function login(){ api('agentStats',{pin:PIN}).then(()=>{try{localStorage.setItem(KEY,PIN)}catch(e){} $('pinBox').hidden=true;$('hStat').hidden=false;view('home');
@@ -166,14 +166,13 @@ function byNick(n){ toast('닉네임 찾는 중…'); api('agentWho',{pin:PIN,ni
 /* ---------- 손님 ---------- */
 function openCust(short,raw){ toast('불러오는 중…'); api('agentPeek',{pin:PIN,short:short}).then(v=>{$('toast').hidden=true;CUR=short;drawCust(v);view('cust');}).catch(e=>{ if(raw&&/없는 손님/.test(e.message))return byNick(raw); toast(e.message,true); }); }
 function drawCust(v){
-  $('cNick').textContent=v.nick; $('cKinds').textContent=v.kinds+'/40';
+  $('cNick').textContent=v.nick; $('cKinds').textContent='★'+(v.stars||0);
   const gm=v.game, left=gm&&!gm.done?gm.need-gm.found.length-(gm.skip||0):0;
-  $('cSub').textContent=CUR+' · ★'+(v.stars||0)+' · 남은 뽑기 '+left+'개'+(v.extra?' · 겹친 카드 '+v.extra+'장':'');
+  $('cSub').textContent=CUR+' · 도감 '+v.kinds+'/40 · 남은 뽑기 '+left+'개'+(v.extra?' · 겹친 카드 '+v.extra+'장':'');
   const g=$('cGift');
-  if(v.tier){ const t=v.tier, n=nextT(v.kinds,t), sn=STARSHOP.filter(x=>GRANK[x.id]>GRANK[t.id])[0];
-    const more=[n?(n.n-v.kinds)+'종':'', sn?'별 '+(sn.s-(v.stars||0))+'개':''].filter(Boolean).join(' 또는 '), goal=n||sn;
+  if(v.tier){ const t=v.tier, goal=nextT(v.stars||0,t), more=goal?'별 '+(goal.s-(v.stars||0))+'개':'';
     g.hidden=false;
-    g.innerHTML='<div class="t">지금 줄 수 있는 선물'+(t.via==='star'?' · 별 '+t.s+'개 달성':' · 카드 '+t.n+'종')+'</div><div class="p">'+esc(t.name)+(t.closed?' <small>(오늘 마감)</small>':'')+'</div>'+
+    g.innerHTML='<div class="t">지금 줄 수 있는 선물 · 별 '+t.s+'개</div><div class="p">'+esc(t.name)+(t.closed?' <small>(오늘 마감)</small>':'')+'</div>'+
       (t.closed?'<div class="say">오늘 '+esc(t.name)+' 선물은 다 나갔어요. 카드는 그대로 두고 내일 받기를 권해 주세요.</div>'+(v.alt?'<button class="gbtn red" id="giveAlt" style="width:100%">대신 '+esc(v.alt.name)+' 주기</button>':'')
        :(goal?'<div class="say">멘트: "'+more+'만 더 모으면 '+esc(goal.name)+'! 더 도전하시겠어요?"</div>':'')+
       '<button class="gbtn red" id="give" style="width:100%">'+esc(t.name)+' 주기</button>');

@@ -14,29 +14,35 @@ var CARDS = ['말랑말랑젤리', '볼빵빵개굴', '해골딸깍이', '몽둥
 var GRADE = (function (g) { var m = { C: 'common', R: 'rare', P: 'plat', L: 'legend' }; return g.split('').map(function (c) { return m[c]; }); })('CCCCCRRCCRRCRLPPPRRLCCCCCCCCRRRRRPPPPPLL');
 var NCARD = CARDS.length;
 var RARE = function (i) { return GRADE[i] || 'common'; };
-var TIERS = [{ n: 5, id: 'snack', name: '간식' }, { n: 10, id: 'mini', name: '굿즈류' }, { n: 15, id: 'minifig', name: '미니피규어' }, { n: 21, id: 'figure', name: '피규어 A' }, { n: 31, id: 'figB', name: '피규어 B' }, { n: 40, id: 'scale', name: '스페셜 피규어' }];
-/* 별(12-09 재미형, 서버 agent_cfg stars·starShop과 같음): 레어 2 · 플래티넘 10 · 전설 50. 별 72 = 피규어 A, 155 = 피규어 B.
-   별은 지금 가진 카드에서 계산 → 도감으로 받든 별로 받든 카드가 빠짐 */
-var STARV = { common: 0, rare: 2, plat: 10, legend: 50 };
-var STARSHOP = [{ s: 72, id: 'figure', name: '피규어 A' }, { s: 155, id: 'figB', name: '피규어 B' }];
+/* 별 하나로 통일(12-09, 서버 agent_cfg stars·starShop과 같음): 카드마다 별 — 일반 1 · 레어 2 · 플래티넘 10 · 레전드 50.
+   모은 별로 선물: 12 간식 · 25 굿즈류 · 40 미니피규어 · 90 피규어 A · 140 피규어 B · 600 스페셜. 받으면 그 별만큼 카드가 빠짐 */
+var STARV = { common: 1, rare: 2, plat: 10, legend: 50 };
+var TIERS = [{ s: 12, id: 'snack', name: '간식' }, { s: 25, id: 'mini', name: '굿즈류' }, { s: 40, id: 'minifig', name: '미니피규어' }, { s: 90, id: 'figure', name: '피규어 A' }, { s: 140, id: 'figB', name: '피규어 B' }, { s: 600, id: 'scale', name: '스페셜 피규어' }];
+var STARSHOP = TIERS;
 var GRANK = { snack: 1, mini: 2, minifig: 3, figure: 4, figB: 5, scale: 6 };
+var TSHORT = { snack: '간식', mini: '굿즈류', minifig: '미니피규어', figure: '피규어A', figB: '피규어B', scale: '스페셜' };
 function starOf(i) { return STARV[GRADE[i]] || 0; }
 function starsOf(c) { var s = 0; for (var k in c) s += (c[k] || 0) * starOf(+k); return s; }
 function kindsOf(c) { var n = 0; for (var k in c) if (c[k] > 0) n++; return n; }
-function starNextOf(s) { for (var i = 0; i < STARSHOP.length; i++) if (STARSHOP[i].s > s) return STARSHOP[i]; return null; }
-function bestGift(c, closed) { closed = closed || {}; var n = kindsOf(c), s = starsOf(c), d = null, st = null;
-  TIERS.forEach(function (t) { if (n >= t.n && !closed[t.id]) d = t; }); STARSHOP.forEach(function (t) { if (s >= t.s && !closed[t.id]) st = t; });
-  if (st && (!d || GRANK[st.id] > GRANK[d.id])) return { id: st.id, name: st.name, s: st.s, via: 'star' };
-  return d ? { id: d.id, name: d.name, n: d.n, via: 'doc' } : null; }
-function takeStars(c, need) { while (need > 0) {
-    var has = Object.keys(c).map(Number).filter(function (i) { return c[i] > 0 && starOf(i) > 0; }), dup = has.filter(function (i) { return c[i] > 1; }), pool = dup.length ? dup : has;
-    if (!pool.length) break;
-    var cv = pool.filter(function (i) { return starOf(i) >= need; }).sort(function (a, b) { return starOf(a) - starOf(b); })[0];
-    var i = cv != null ? cv : pool.sort(function (a, b) { return starOf(b) - starOf(a); })[0];
-    c[i]--; if (!c[i]) delete c[i]; need -= starOf(i); } }
-function takeKinds(c, n, W) { Object.keys(c).map(Number).filter(function (i) { return c[i] > 0; })
-  .sort(function (a, b) { return ((c[b] > 1) - (c[a] > 1)) || ((W ? W[b] - W[a] : 0)); }).slice(0, n).forEach(function (i) { c[i]--; if (!c[i]) delete c[i]; }); }
-function giftNeed(t) { return t.via === 'star' ? '별 ' + t.s + '개' : '카드 ' + t.n + '종'; }
+function starNextOf(s) { for (var i = 0; i < TIERS.length; i++) if (TIERS[i].s > s) return TIERS[i]; return null; }
+/* 진행 막대: 선물 6칸을 똑같은 간격으로(600이 너무 멀어 보이지 않게) */
+function starPct(s) { var prev = 0; for (var i = 0; i < TIERS.length; i++) { var t = TIERS[i]; if (s < t.s) return (i + (s - prev) / (t.s - prev)) / TIERS.length * 100; prev = t.s; } return 100; }
+function bestGift(c, closed) { closed = closed || {}; var s = starsOf(c), t = null;
+  TIERS.forEach(function (x) { if (s >= x.s && !closed[x.id]) t = x; });
+  return t ? { id: t.id, name: t.name, s: t.s, via: 'star' } : null; }
+/* 넘쳐서 버리는 별이 가장 적게 카드를 뺌(서버 takeStars와 같음) */
+function takeStars(c, need, W) { var by = {};
+  Object.keys(c).map(Number).forEach(function (i) { var v = starOf(i); if (v > 0 && c[i] > 0) (by[v] = by[v] || []).push(i); });
+  var vals = Object.keys(by).map(Number).sort(function (a, b) { return b - a; }), best = null;
+  function cnt(v) { return by[v].reduce(function (a, i) { return a + c[i]; }, 0); }
+  (function go(k, left, pick, n) {
+    if (left <= 0 || k === vals.length) { if (left <= 0 && (!best || -left < best.w || (-left === best.w && n < best.n))) best = { w: -left, n: n, pick: pick.slice() }; return; }
+    var v = vals[k], mx = Math.min(cnt(v), Math.ceil(Math.max(left, 0) / v));
+    for (var q = mx; q >= 0; q--) { pick[k] = q; go(k + 1, left - q * v, pick, n + q); } pick[k] = 0; })(0, need, [], 0);
+  if (!best) return;
+  vals.forEach(function (v, k) { var q = best.pick[k] || 0, o = by[v].slice().sort(function (a, b) { return ((c[b] > 1) - (c[a] > 1)) || (W ? W[b] - W[a] : 0); });
+    while (q-- > 0) { var i = o.filter(function (x) { return c[x] > 1; })[0]; if (i == null) i = o.filter(function (x) { return c[x] > 0; })[0]; c[i]--; if (!c[i]) delete c[i]; } }); }
+function giftNeed(t) { return '별 ' + t.s + '개'; }
 /* 행사 당일(index.html, CARD_FROM_AGENT=true)은 카드 i = 요원 i+1번의 등록 사진·이름. 사진이 없거나 연습 페이지면 우리 카드 그림 */
 function _cardAgent(i) { return window.CARD_FROM_AGENT && typeof ROSTER === 'object' && ROSTER && ROSTER[i + 1]; }
 function cardImg(i) { var a = _cardAgent(i); return a && a.photo ? a.photo : 'cards/c' + i + '.webp?v=1205p'; }
@@ -118,4 +124,6 @@ var SFX = {
   bad: function () { play('bad', { vol: 0.6 }); },
 };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-var TRADE = [['common', '노말', 5], ['rare', '레어', 10], ['plat', '플래티넘', 20], ['legend', '레전드', 30]];
+/* 교환(12-09): 겹친 카드의 별로 냄 — 받는 카드 별 + 조금 (서버 cfg.trade와 같음) */
+var TRADE = [['common', '노말', 2], ['rare', '레어', 3], ['plat', '플래티넘', 12], ['legend', '레전드', 55]];
+function extraOf(c) { var e = {}; for (var k in c) if (c[k] > 1) e[k] = c[k] - 1; return e; }
