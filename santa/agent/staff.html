@@ -161,7 +161,7 @@ $('codeGo').onclick=()=>{const raw=$('code').value.trim(), v=raw.toUpperCase();$
   if(/^[A-Z0-9]{4}$/.test(v))return openCust(v,raw);
   byNick(raw); };
 /* 번호 잊은 손님: 닉네임으로 찾기 → 번호 알려주고 바로 열기 (12-09) */
-function byNick(n){ toast('닉네임 찾는 중…'); api('agentWho',{pin:PIN,nick:n}).then(r=>{toast(r.nick+' 손님 번호: '+r.short);openCust(r.short);}).catch(e=>toast(e.message,true)); }
+function byNick(n){ toast('닉네임 찾는 중…'); api('agentWho',{pin:PIN,nick:n}).then(r=>{toast(r.nick+' 손님 · 비밀번호 '+(r.pw||'없음')+' · 번호 '+r.short);openCust(r.short);}).catch(e=>toast(e.message,true)); }
 
 /* ---------- 손님 ---------- */
 function openCust(short,raw){ toast('불러오는 중…'); api('agentPeek',{pin:PIN,short:short}).then(v=>{$('toast').hidden=true;CUR=short;drawCust(v);view('cust');}).catch(e=>{ if(raw&&/없는 손님/.test(e.message))return byNick(raw); toast(e.message,true); }); }

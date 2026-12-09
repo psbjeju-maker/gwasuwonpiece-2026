@@ -284,21 +284,22 @@ body.in .top,body.in .sub{display:none}
   <div id="start" class="box" hidden>
     <div class="two" style="margin-top:-12px"><button class="btn" id="tNew">시작하기</button><button class="btn alt" id="tOld">다시하기</button></div>
     <div id="pNew" hidden>
-      <b style="display:block;font-size:18px;margin-top:14px">닉네임 (나만 쓰는 이름)</b>
-      <input id="nick" maxlength="10" placeholder="10자 이내">
+      <b style="display:block;font-size:18px;margin-top:14px">닉네임과 비밀번호 4자리를 정해 주세요</b>
+      <input id="nick" maxlength="10" placeholder="닉네임 (10자 이내)">
+      <input id="pw" maxlength="4" placeholder="비밀번호 숫자 4자리" style="letter-spacing:6px" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
       <button class="btn" id="go">시작</button>
     </div>
     <div id="pOld" hidden>
-      <b style="display:block;font-size:18px;margin-top:14px">내 닉네임 + 내 번호 4자리</b>
+      <b style="display:block;font-size:18px;margin-top:14px">내 닉네임 + 비밀번호</b>
       <input id="oNick" maxlength="10" placeholder="닉네임">
-      <input id="oNo" maxlength="4" placeholder="번호 4자리 (예: A7K2)" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px">
+      <input id="oPw" maxlength="4" placeholder="비밀번호 4자리" style="letter-spacing:6px" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
       <button class="btn" id="oGo">이어서 하기</button>
-      <p style="margin-top:10px;font-size:13px;font-weight:700;opacity:.75">번호를 잊었으면 부스에 닉네임을 말해 주세요</p>
+      <p style="margin-top:10px;font-size:13px;font-weight:700;opacity:.75">기억 안 나면 부스로 와 주세요 · 닉네임으로 찾아 드려요</p>
     </div>
   </div>
   <div id="myNo" hidden style="position:fixed;inset:0;z-index:60;background:rgba(10,40,25,.96);overflow:auto;padding:18px 18px 30px;text-align:center;color:#fff">
     <b style="display:block;font-size:20px;margin-top:4px">내 요원증 · 꼭 저장해 주세요!</b>
-    <p style="font-size:14px;font-weight:700;opacity:.85;margin:6px 0 10px">카톡·인터넷 등 다른 창에서 열리면 이 번호로 이어서 해요</p>
+    <p style="font-size:14px;font-weight:700;opacity:.85;margin:6px 0 10px">다른 창에서 열리면 [다시하기]에 닉네임 + 비밀번호</p>
     <img id="idcImg" alt="내 요원증" style="width:100%;max-width:360px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.4)">
     <a id="idcSave" class="btn" download="산타_요원증.png" style="max-width:360px;margin:14px auto 0;text-decoration:none">📥 사진으로 저장</a>
     <p style="font-size:13px;font-weight:700;opacity:.8;margin-top:8px">저장이 안 되면 사진을 꾹 눌러 저장하거나 화면을 캡처하세요</p>
@@ -547,22 +548,22 @@ function boot(){
   loadRoster().then(refresh);
 }
 $('go').onclick=function(){
-  var n=$('nick').value.trim(); if(!n){$('nick').focus();return;}
+  var n=$('nick').value.trim(), pw=$('pw').value.trim(); if(!n){$('nick').focus();return;} if(!/^\d{4}$/.test(pw)){$('pw').focus();$('go').textContent='비밀번호 숫자 4자리를 넣어 주세요';return;}
   this.disabled=true;
-  api('agentJoin',{nick:n}).then(function(r){S={pid:r.pid,short:r.short,nick:r.nick||n,showNo:1};save();boot();window.scrollTo(0,0);})
+  api('agentJoin',{nick:n,pw:pw}).then(function(r){S={pid:r.pid,short:r.short,nick:r.nick||n,pw:pw,showNo:1};save();boot();window.scrollTo(0,0);})
     .catch(function(e){var b=$('go');b.textContent=e.message;}).then(function(){$('go').disabled=false;});
 };
 /* 다른 창에서 열려도 닉네임+번호로 같은 캐릭터 (12-09) */
 function tab(o){ $('pNew').hidden=o; $('pOld').hidden=!o; $('tNew').classList.toggle('alt',o); $('tOld').classList.toggle('alt',!o); (o?$('oNick'):$('nick')).focus(); }
 $('tNew').onclick=function(){tab(false);}; $('tOld').onclick=function(){tab(true);};
-$('nick').oninput=function(){$('go').textContent='시작';};
+$('nick').oninput=$('pw').oninput=function(){$('go').textContent='시작';};
 $('oGo').onclick=function(){
-  var n=$('oNick').value.trim(), c=$('oNo').value.trim().toUpperCase(); if(!n){$('oNick').focus();return;} if(c.length!==4){$('oNo').focus();return;}
+  var n=$('oNick').value.trim(), pw=$('oPw').value.trim(); if(!n){$('oNick').focus();return;} if(!/^\d{4}$/.test(pw)){$('oPw').focus();return;}
   var b=this; b.disabled=true;
-  api('agentLogin',{nick:n,short:c}).then(function(r){S={pid:r.pid,short:r.short,nick:r.nick};save();boot();})
+  api('agentLogin',{nick:n,pw:pw}).then(function(r){S={pid:r.pid,short:r.short,nick:r.nick};save();boot();})
     .catch(function(e){b.textContent=e.message;}).then(function(){b.disabled=false;});
 };
-$('oNo').oninput=$('oNick').oninput=function(){$('oGo').textContent='이어서 하기';};
+$('oPw').oninput=$('oNick').oninput=function(){$('oGo').textContent='이어서 하기';};
 $('myNoOk').onclick=function(){S.showNo=0;save();$('myNo').hidden=true;};
 /* 요원증 그림(닉네임·번호·내 QR): 캐릭터 만들자마자 저장하게 (12-09) */
 function idCard(){ var W=720,H=980,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
@@ -570,10 +571,10 @@ function idCard(){ var W=720,H=980,c=document.createElement('canvas');c.width=W;
   x.fillStyle='#fff';x.textAlign='center';x.font='900 38px Pretendard,"Malgun Gothic",sans-serif';x.fillText('산타왔수다 · 비밀 요원증',W/2,92);
   x.fillStyle='#FFC93C';x.font='800 30px Pretendard,"Malgun Gothic",sans-serif';x.fillText('닉네임',W/2,220);
   x.fillStyle='#fff';x.font='900 60px Pretendard,"Malgun Gothic",sans-serif';x.fillText(S.nick||'',W/2,290);
-  x.fillStyle='#FFC93C';x.font='800 30px Pretendard,"Malgun Gothic",sans-serif';x.fillText('내 번호',W/2,370);
-  x.fillStyle='#fff';x.font='900 110px Pretendard,"Malgun Gothic",sans-serif';x.fillText((S.short||'').split('').join(' '),W/2,480);
+  x.fillStyle='#FFC93C';x.font='800 30px Pretendard,"Malgun Gothic",sans-serif';x.fillText('비밀번호',W/2,370);
+  x.fillStyle='#fff';x.font='900 110px Pretendard,"Malgun Gothic",sans-serif';x.fillText((S.pw||'').split('').join(' '),W/2,480);
   x.fillStyle='#fff';x.fillRect(W/2-170,520,340,340);
-  var fin=function(){ x.fillStyle='#D1E1D5';x.font='700 26px Pretendard,"Malgun Gothic",sans-serif';x.fillText('다른 창에서 열리면 [다시하기] → 닉네임 + 번호',W/2,912);x.fillText('부스에서는 이 QR을 보여주세요',W/2,950);
+  var fin=function(){ x.fillStyle='#D1E1D5';x.font='700 26px Pretendard,"Malgun Gothic",sans-serif';x.fillText('다른 창에서 열리면 [다시하기] → 닉네임 + 비밀번호',W/2,912);x.fillText('부스에서는 이 QR을 보여주세요',W/2,950);
     var u=c.toDataURL('image/png');$('idcImg').src=u;$('idcSave').href=u;$('myNo').hidden=false; };
   try{var q=qrcode(0,'M');q.addData('AGENT-C:'+S.short);q.make();var im=new Image();im.onload=function(){x.imageSmoothingEnabled=false;x.drawImage(im,W/2-160,530,320,320);fin();};im.src=q.createDataURL(8,0);}catch(e){fin();} }
 setInterval(function(){ if(S.pid&&!document.hidden&&!$('reveal').classList.contains('on')) refresh(); },6000);
