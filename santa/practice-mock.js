@@ -37,7 +37,7 @@
   function kinds(p) { return Object.keys(p.cards).filter(function (i) { return p.cards[i] > 0; }).length; }
   function tierOf(k) { var t = null; TIERS.forEach(function (x) { if (k >= x.n) t = x; }); return t; }
   /* 선물 계산은 common.js(bestGift·takeStars·takeKinds)와 같은 규칙 — 별 길 포함(12-09) */
-  function closedMap() { return { scale: DB.used.scale >= 1, figB: DB.used.figB >= 30, figure: DB.used.figure >= 20 }; }
+  function closedMap() { return { scale: DB.used.scale >= 1, figB: false, figure: false }; }
   function view(p) {
     var k = kinds(p), e = 0; for (var i in p.cards) e += Math.max(0, p.cards[i] - 1);
     var t = window.bestGift ? bestGift(p.cards) : tierOf(k), sv = window.starsOf ? starsOf(p.cards) : 0, cl = closedMap(), alt = null;
