@@ -37,7 +37,7 @@ var ART = (function () {
     return '<svg class="std" viewBox="0 0 320 110" aria-hidden="true"><ellipse cx="160" cy="74" rx="158" ry="34" fill="#0B3427" opacity=".22"/>' +
       '<path d="M18 36V62C18 84 82 98 160 98S302 84 302 62V36Z" fill="#0F4A36"/><path d="M226 36H302V62C302 78 270 89 226 94Z" fill="#0A3727"/>' +
       '<path d="M18 58C18 80 82 94 160 94S302 80 302 58V64C302 86 238 100 160 100S18 86 18 64Z" fill="#FFC63F"/>' +
-      '<ellipse cx="160" cy="36" rx="142" ry="30" fill="#1F7155"/><ellipse cx="160" cy="33" rx="130" ry="25" fill="#2A8767"/></svg>';
+      '<ellipse cx="160" cy="36" rx="142" ry="30" fill="#1F7155"/><ellipse cx="160" cy="33" rx="130" ry="25" fill="#2A8767"/><ellipse cx="160" cy="37" rx="52" ry="8" fill="#17513E"/></svg>';
   }
   /* 아이콘: 24칸, 두 톤. 탭·점수판·선물이 모두 같은 규칙 */
   var I = {

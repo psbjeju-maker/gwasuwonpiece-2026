@@ -15,10 +15,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="ui/jalnan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="game.css?v=1210c">
+<link rel="stylesheet" href="game.css?v=1210g">
 </head>
 <body>
-<script src="art.js?v=1210c"></script>
+<script src="art.js?v=1210g"></script>
 <div id="app">
   <div id="bg"></div>
 
@@ -63,8 +63,8 @@ window.SFX_BGM=true;
 </script>
 <script src="../../mqscan.js?v=1120b"></script>
 <script src="../../qr.js"></script>
-<script src="double.js?v=1210c"></script>
-<script src="common.js?v=1209v"></script>
+<script src="double.js?v=1210g"></script>
+<script src="common.js?v=1210g"></script>
 <script>
 /* ===== 연습 모드: 서버 안 씀, 이 폰 안에서만 ===== */
 var MK='agent_mock_db', DB={};
@@ -124,11 +124,11 @@ function alertTxt(t){msg(t,1);}
 function tb(){}
 function resetAll(){try{localStorage.removeItem(MK);localStorage.removeItem('agent_practice')}catch(e){}location.href=location.pathname+'?r='+Date.now();}
 function reroll(){mkRoster();if(DB.p)DB.p.game=null;dbSave();loadRoster().then(function(){buy('pass');DB.spent-=10000;dbSave();tb();msg('요원 새로 뽑음 ('+DB.roster.length+'명)');});}
-window.PRAC={key:'agent_practice',onAgent:function(no){find(String(no));},onPay:function(k){buy(k);},
+window.PRAC={reset:function(){try{localStorage.removeItem('agent_tut_v1')}catch(e){}resetAll();},key:'agent_practice',onAgent:function(no){find(String(no));},onPay:function(k){buy(k);},
   scanPay:function(){if(!window.MQScan){msg('카메라를 쓸 수 없어요');return;}MQScan.open({hint:'결제 QR을 네모 안에 맞춰 주세요 (연습 QR 모음)',badHint:'결제 QR이 아니에요',parse:function(t){var m=/[?&]pay=(pass|p5|p10|p30)\b/.exec(t||'');return m?m[1]:'';},onToken:function(k){buy(k);}});},
-  menu:[['연습: 선물 받은 걸로 하기',function(){closeM();claim();}],['연습: 요원 새로 뽑기',function(){closeM();reroll();}],['연습: 처음부터',function(b){if(b.dataset.ok){try{localStorage.removeItem('agent_tut_v1')}catch(e){}resetAll();return;}b.dataset.ok=1;b.textContent='한 번 더 누르면 처음부터';}]]};
+  menu:[['연습: 선물 받은 걸로 하기',function(){closeM();claim();}],['연습: 요원 새로 뽑기',function(){closeM();reroll();}]]};
 </script>
-<script src="game.js?v=1210c"></script>
+<script src="game.js?v=1210g"></script>
 <script>
 boot();
 /* 연습 QR 모음(tags.html): 결제 QR ?pay= · 요원 QR ?a= */
@@ -136,6 +136,6 @@ boot();
   if(!S.pid){msg('시작한 뒤 다시 찍어 주세요');return;}setTimeout(function(){if(p)buy(p[1]);else find(a[1]);},900);})();
 if(/[?&]double/.test(location.search))setTimeout(function(){sfxLoad();showDouble([{i:13,n:true},{i:22,n:false}],'리바이 발견!');},600);
 </script>
-<script src="now.js?v=1208"></script>
+<script src="now.js?v=1210g"></script>
 </body>
 </html>

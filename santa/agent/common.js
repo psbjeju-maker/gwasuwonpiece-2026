@@ -74,11 +74,14 @@ function ac() {
 }
 function sfxLoad() {
   var a = ac(); if (!a || sfxLoad.done) return; sfxLoad.done = 1;
-  Object.keys(SND).forEach(function (k) { SND[k].forEach(function (n) {
+  var L = []; ['appear', 'flip', 'common', 'ding', 'charge'].concat(Object.keys(SND)).forEach(function (k) { SND[k].forEach(function (n) { if (L.indexOf(n) < 0) L.push(n); }); });
+  function nx() {
+    var n = L.shift(); if (!n) return;
     fetch('sfx/' + n + '.mp3').then(function (r) { return r.arrayBuffer(); })
       .then(function (b) { return new Promise(function (ok, no) { a.decodeAudioData(b, ok, no); }); })
-      .then(function (d) { BUF[n] = d; }).catch(function () { });
-  }); });
+      .then(function (d) { BUF[n] = d; }).catch(function () { }).then(function () { setTimeout(nx, 25); });
+  }
+  nx(); nx();
 }
 function _pk(a) { return a[Math.floor(Math.random() * a.length)]; }
 function play(key, o) {

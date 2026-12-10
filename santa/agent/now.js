@@ -102,7 +102,7 @@
     bar.onclick = function (e) { if (e.target.tagName === 'A') return; showTab(L, cur); };
     if (act) {
       var id = T.k.day + '_' + act[0];
-      if (!seen(id)) {
+      if (!seen(id) && !(window.NOW_HOLD && NOW_HOLD())) { /* 첫 화면·튜토리얼·카드 공개 중에는 미룸 */
         mark(id);
         pop.innerHTML = '<div class="c"><span class="k">지금 시작!</span><h3>' + act[1].replace(' · 시상', '') + '</h3>' +
           '<a href="' + act[3] + '">' + (act[2] === 'vote' ? '투표하기 ▶' : '참여하기 ▶') + '</a><button>나중에</button></div>';
