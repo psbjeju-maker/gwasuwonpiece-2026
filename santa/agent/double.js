@@ -1,18 +1,15 @@
 /* 요원 찾기에서 카드가 2장 나왔을 때의 연출. showDouble([{i,n}], 설명, 끝나면) */
 (function () {
-  var css = '#dbl{position:fixed;inset:0;z-index:20;overflow:hidden;background:radial-gradient(circle at 50% 48%,#8a1024 0,#2a0409 68%,#120104 100%);display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;cursor:pointer}' +
+  var css = '#dbl{position:fixed;inset:0;z-index:45;overflow:hidden;background:#7A0D22;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;cursor:pointer}' +
     '#dbl i{position:absolute;display:block;pointer-events:none}' +
     '#dbl .stage{position:relative;width:min(94vw,420px);height:600px}' +
-    '#dbl .dc2{position:absolute;left:50%;top:190px;width:min(43vw,176px);aspect-ratio:230/316;margin-left:calc(min(43vw,176px) / -2);perspective:900px}' +
+    '#dbl .dc2{position:absolute;left:50%;top:190px;font-size:min(4.2vw,17.6px);width:10em;height:14.4em;margin-left:-5em;perspective:900px}' +
     '#dbl .in2{position:absolute;inset:0;transform-style:preserve-3d}' +
-    '#dbl .s{position:absolute;inset:0;border-radius:16px;border:4px solid #FFC93C;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 0 34px 6px rgba(255,201,60,.65)}' +
-    '#dbl .bk2{background:linear-gradient(160deg,#c8202f,#6e0f1c);display:grid;place-items:center;color:#FFC93C;font-size:56px;font-weight:900}' +
-    '#dbl .fr{background:#fff;transform:rotateY(180deg);display:flex;flex-direction:column;color:#173C2B}' +
-    '#dbl .fr img{flex:1;min-height:0;width:100%;object-fit:contain}' +
-    '#dbl .fr p{padding:7px 4px;font-size:13px;font-weight:900;text-align:center}' +
-    '#dbl .nw{position:absolute;top:6px;left:6px;z-index:2;background:#C8102E;color:#fff;font-size:11px;font-weight:900;padding:2px 7px;border-radius:100px}' +
-    '#dbl .x2{position:absolute;left:0;right:0;top:20px;text-align:center;font-size:118px;line-height:1;font-weight:900;color:#FFC93C;text-shadow:0 8px 0 #7d4d00,0 0 40px rgba(255,201,60,.8);opacity:0}' +
-    '#dbl .tt{position:absolute;left:0;right:0;top:138px;text-align:center;font-size:34px;font-weight:900;color:#fff;text-shadow:0 4px 14px rgba(0,0,0,.5);opacity:0}' +
+    '#dbl .s{position:absolute;inset:0;border-radius:.78em;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 12px 0 -4px rgba(0,0,0,.25)}' +
+    '#dbl .bk2{display:block}' +
+    '#dbl .fr{transform:rotateY(180deg)}' +
+    '#dbl .x2{position:absolute;left:0;right:0;top:20px;text-align:center;font-family:JG;font-size:104px;line-height:1.1;color:#FFC63F;opacity:0}' +
+    '#dbl .tt{position:absolute;left:0;right:0;top:138px;text-align:center;font-family:JG;letter-spacing:-.04em;font-size:34px;color:#fff;opacity:0}' +
     '#dbl .lb{position:absolute;left:12px;right:12px;top:455px;text-align:center;font-size:16px;font-weight:800;color:#ffe9c2;opacity:0}' +
     '#dbl .cl{position:absolute;left:0;right:0;top:500px;text-align:center;font-size:14px;font-weight:700;color:rgba(255,255,255,.75);opacity:0}' +
     '#dbl.shk .stage{animation:dblShk .5s}@keyframes dblShk{15%{transform:translate(-12px,6px)}30%{transform:translate(11px,-7px)}45%{transform:translate(-8px,-4px)}60%{transform:translate(7px,5px)}80%{transform:translate(-3px,2px)}}';
@@ -23,8 +20,7 @@
   window.showDouble = function (items, label, done) {
     var o = document.createElement('div'); o.id = 'dbl'; window.DBL_ON = true;
     var card = function (it) {
-      return '<div class="dc2"><div class="in2"><div class="s bk2">?</div><div class="s fr">' + (it.n ? '<span class="nw">NEW</span>' : '') +
-        '<img src="' + cardImg(it.i) + '" alt=""><p>' + esc(cardName(it.i)) + '</p></div></div></div>';
+      return '<div class="dc2"><div class="in2"><div class="s bk2">' + ART.back + '</div><div class="s fr">' + CARD_HTML(it.i, it.n) + '</div></div></div>';
     };
     o.innerHTML = '<div class="stage">' + card(items[0]) + card(items[1]) + '<div class="x2">×2</div><div class="tt">더블 카드!</div><div class="lb">' + esc(label || '') + '</div><div class="cl">화면을 누르면 닫혀요</div></div>';
     document.body.appendChild(o);
