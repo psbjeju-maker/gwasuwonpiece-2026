@@ -50,6 +50,10 @@ function paySheet() {
     (window.PRAC ? '<button class="b sub sm" id="pScan">' + IC('qr') + '결제 QR 찍기 (연습)</button>' : ''), { kind: 'pay' });
   if (window.PRAC) { d.addEventListener('click', function (e) { var r = e.target.closest('[data-k]'); if (r) { closeM(); PRAC.onPay(r.dataset.k); } }); $('pScan').onclick = function () { closeM(); PRAC.scanPay(); }; }
 }
+function figSheet(id) {
+  var t = TIERS.filter(function (x) { return x.id === id; })[0], L = FIGLIST[id];
+  openM('<h3>' + esc(t.name) + '</h3><p class="num">' + IC('star') + t.s + ' · 이 중 하나 골라요</p><ul class="fgl">' + L.map(function (f) { return '<li><img src="../pass/fig/' + f[0] + '.jpg" alt="" loading="lazy"><span>' + esc(f[1]) + '</span></li>'; }).join('') + '</ul>');
+}
 function giftSheet(t) { openM('<h3>' + esc(t.name) + ' 받기</h3><p>부스 직원에게 보여 주세요</p>' + qrBlock() + '<p class="nt">별 ' + t.s + '개를 써요 · 카드는 도감에 그대로</p>', { kind: 'pay' }); }
 
 /* ===== 탭 ===== */
@@ -134,7 +138,7 @@ function render(v) {
   html('gfCnt', '내 별 <b class="num">' + sv + '</b>');
   html('gfBody', TIERS.map(function (t) {
     var ok = sv >= t.s, im = FIGI[t.id];
-    return '<div class="gf' + (ok ? ' ok' : '') + '"><span class="im">' + (im ? '<img src="../pass/fig/' + im[0] + '.jpg" alt="">' : IC(GIC[t.id])) + '</span><div class="tx"><h3>' + esc(t.name) + '</h3><p class="num">' + IC('star') + t.s + '</p>' + (ok ? '' : '<div class="mt"><i style="width:' + Math.round(sv / t.s * 100) + '%"></i></div>') + '</div>' + (ok ? '<button class="b sm" data-g="' + t.id + '">받기</button>' : '') + '</div>';
+    return '<div class="gf' + (ok ? ' ok' : '') + (FIGLIST[t.id] ? ' lst' : '') + '" data-l="' + t.id + '"><span class="im">' + (im ? '<img src="../pass/fig/' + im[0] + '.jpg" alt="">' : IC(GIC[t.id])) + '</span><div class="tx"><h3>' + esc(t.name) + '</h3><p class="num">' + IC('star') + t.s + '</p>' + (ok ? '' : '<div class="mt"><i style="width:' + Math.round(sv / t.s * 100) + '%"></i></div>') + '</div>' + (ok ? '<button class="b sm" data-g="' + t.id + '">받기</button>' : '') + '</div>';
   }).join(''));
   $('dt-dex').hidden = !can; $('dt-gift').hidden = !tier;
   if (hudS == null) setStar(sv); else if (!busy() && sv < hudS) setStar(sv);
@@ -197,7 +201,7 @@ function openAll() {
   var R = $('reveal'), items = (cur ? [cur] : []).concat(queue); queue = []; cur = null; stopRain(); if (!items.length) return closeRv();
   var best = 'common', nw = 0, sg = 0;
   items.forEach(function (it) { var g = RARE(it.i); if (ORD[g] > ORD[best]) best = g; if (it.n) { nw++; sg += starOf(it.i); } });
-  $('rvGrid').className = items.length <= 10 ? 'few' : '';
+  $('rvGrid').className = items.length <= 10 ? (items.length === 10 ? 'few ten' : 'few') : '';
   $('rvGrid').innerHTML = '<h3>' + (nw ? '새 카드 ' + nw + '장!' : '카드 ' + items.length + '장') + '</h3><div class="gl"><div>' + items.map(function (it) { return cardHTML(it.i, it.n); }).join('') + '</div></div>';
   var cs = $('rvGrid').querySelectorAll('.kc'), gap = Math.min(55, 900 / cs.length); for (var k = 0; k < cs.length; k++) cs[k].style.animationDelay = (k * gap) + 'ms';
   $('rvStage').innerHTML = ''; R.classList.remove('shake', 'multi'); R.classList.add('grid');
@@ -297,6 +301,7 @@ function tradeSheet() {
 document.addEventListener('click', function (e) {
   var b = e.target.closest('#main [data-a]'); if (b) { var a = b.dataset.a; if (a !== 'one' && a !== 'all') tick(); if (a === 'one') openBox(false); if (a === 'all') openBox(true); if (a === 'pay') paySheet(); if (a === 'scan') scan(); if (a === 'trade') tradeSheet(); return; }
   b = e.target.closest('#agBody .ag'); if (b) { tick(); agentSheet(+b.dataset.no); return; }
+  b = e.target.closest('#gfBody [data-l]'); if (b && FIGLIST[b.dataset.l] && !e.target.closest('[data-g]')) { tick(); figSheet(b.dataset.l); return; }
   b = e.target.closest('#gfBody [data-g]'); if (b) { tick(); giftSheet(TIERS.filter(function (t) { return t.id === b.dataset.g; })[0]); return; }
   b = e.target.closest('#dxBody .dc.on'); if (b) { tick(); openM('<div style="padding-top:26px">' + cardHTML(+b.dataset.i) + '</div>', { mid: 1 }); }
 });
