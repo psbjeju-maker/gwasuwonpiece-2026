@@ -128,7 +128,8 @@ window.PRAC={reset:function(){try{localStorage.removeItem('agent_tut_v1')}catch(
   scanPay:function(){if(!window.MQScan){msg('카메라를 쓸 수 없어요');return;}MQScan.open({hint:'결제 QR을 네모 안에 맞춰 주세요 (연습 QR 모음)',badHint:'결제 QR이 아니에요',parse:function(t){var m=/[?&]pay=(pass|p5|p10|p30)\b/.exec(t||'');return m?m[1]:'';},onToken:function(k){buy(k);}});},
   menu:[['연습: 선물 받은 걸로 하기',function(){closeM();claim();}],['연습: 요원 새로 뽑기',function(){closeM();reroll();}]]};
 </script>
-<script src="game.js?v=1210g"></script>
+<script src="figlist.js?v=1210h"></script>
+<script src="game.js?v=1210h"></script>
 <script>
 boot();
 /* 연습 QR 모음(tags.html): 결제 QR ?pay= · 요원 QR ?a= */
