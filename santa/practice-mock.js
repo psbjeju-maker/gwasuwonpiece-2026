@@ -55,7 +55,7 @@
     return raw ? (s % 20) + 1 : 0;
   }
   /* 현장 투표 연습 데이터 */
-  var STAGE_TEAMS = ['나의 아이돌 아카데미아!', '다은아고마워', '윈터페스타에 입문했습니다! 보쿠동맹', '오또케든되어랏', 'Snowman', '홍예주', '멜트 때부터 보카로 들었음', '프로젝트 39', '울트라슈퍼여켐', '해파리', '레미엘의 무대', '이젠바칠심장도모자름'];
+  var STAGE_TEAMS = ['나의 아이돌 아카데미아!', '윈터페스타에 입문했습니다! 보쿠동맹', '오또케든되어랏', 'Snowman', '홍예주', '다은아고마워', '멜트 때부터 보카로 들었음', '프로젝트 39', '울트라슈퍼여켐', '해파리', '레미엘의 무대', '이젠바칠심장도모자름'];
   function svEv(e) { return e === 'rpd' ? 'rpd' : 'stage'; }
   function svFake(teams) { var f = {}; teams.forEach(function (t) { f[t.n] = Math.floor(Math.random() * 25); }); return f; }
   function sv(ev) { ev = svEv(ev); DB.sv = DB.sv || {};
@@ -107,6 +107,7 @@
       if (a === 'closing') { v.status = 'closing'; v.closeAt = Date.now() + Math.max(5, Math.min(120, Number(d.secs) || 30)) * 1000; }
       else if (a === 'published') { v.status = 'published'; v.publishedAt = Date.now(); }
       else if (/^(ready|open|live|closed)$/.test(a)) v.status = a;
+      else if (a === 'teams') { v.teams = d.teams.map(function (t, i) { return { n: i + 1, name: t.name, song: t.song || '' }; }); v.votes = {}; v.fake = svFake(v.teams); }
       else if (a === 'reset') { v.votes = {}; v.status = 'ready'; v.publishedAt = 0; v.fake = svFake(v.teams); }
       save(); var r = svRank(v); return { ev: ev, status: svEff(v), now: Date.now(), closeAt: svEff(v) === 'closing' ? v.closeAt : 0, publishedAt: v.publishedAt || 0, key: 'practice', teams: v.teams, ranked: r, total: r.reduce(function (s, t) { return s + t.votes; }, 0) }; },
 

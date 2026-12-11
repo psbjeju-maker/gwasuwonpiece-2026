@@ -45,7 +45,7 @@ h1{font-size:30px;font-weight:900;color:#0F4A2E}
 <script>
 (function(){
   var F={apiKey:"AIzaSyBqmT2UBPpbSixiyju8CCpONoNnov959Ts",authDomain:"psbjeju-kuji.firebaseapp.com",projectId:"psbjeju-kuji",storageBucket:"psbjeju-kuji.firebasestorage.app",messagingSenderId:"627012765686",appId:"1:627012765686:web:41178983d00eb37fd029d7"};
-  var ORDER=["나의 아이돌 아카데미아!","다은아고마워","윈터페스타에 입문했습니다! 보쿠동맹","오또케든되어랏","Snowman","홍예주","멜트 때부터 보카로 들었음","프로젝트 39","울트라슈퍼여켐","해파리","레미엘의 무대","이젠바칠심장도모자름"];
+  var ORDER=["나의 아이돌 아카데미아!","윈터페스타에 입문했습니다! 보쿠동맹","오또케든되어랏","Snowman","홍예주","다은아고마워","멜트 때부터 보카로 들었음","프로젝트 39","울트라슈퍼여켐","해파리","레미엘의 무대","이젠바칠심장도모자름"];
   var db=firebase.firestore(firebase.initializeApp(F));
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   function links(r){var s=String(r.mrLink||r.mrUrl||"");var m=s.match(/https?:\/\/[^\s,]+|(?:youtu\.be|(?:www\.|m\.)?youtube\.com)\/[^\s,]+/g)||[];return m.map(function(u){return /^https?:/.test(u)?u:"https://"+u})}

@@ -268,7 +268,7 @@ ol.rank li.up{animation:upr .7s cubic-bezier(.2,1.3,.4,1) both}
 <div class="toast" id="toast"></div>
 <div class="ban" id="ban">투표 시작!</div>
 <script>if(/[?&]ev=rpd/.test(location.search))location.replace("rpdvote.html"+location.search);</script>
-<script>if(/[?&]practice/.test(location.search))document.write('<script src="practice-mock.js?v=1209s"><\/script>')</script>
+<script>if(/[?&]practice/.test(location.search))document.write('<script src="practice-mock.js?v=1211"><\/script>')</script>
 <script>
 var API='https://asia-northeast3-psbjeju-kuji.cloudfunctions.net/';
 var Q=new URLSearchParams(location.search);
@@ -282,7 +282,7 @@ var MYK='sv_my_'+EV+PS, S={status:'',teams:[],my:+(localStorage.getItem(MYK)||0)
 var DEMO=Q.get('demo');
 function api(fn,data){if(DEMO)return demoApi(fn,data);return fetch(API+fn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:data})}).then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error.message||'다시 해 주세요');return j.result})}
 function demoApi(fn,d){
-  var st=DEMO==='1'?'open':DEMO, teams=EV==='rpd'?Array.from({length:30},function(_,i){return{n:i+1,name:(i+1)+'번',song:''}}):[['나의 아이돌 아카데미아!','아이돌 (YOASOBI)'],['다은아고마워','아이돌 · 사인은 B'],['윈터페스타에 입문했습니다! 보쿠동맹','일이삼 · 절대적대완전싫어'],['오또케든되어랏','빌려온 고양이 · 귀엽기만 하면'],['Snowman','Snowman (Sia)'],['홍예주','붉은 노을 (빅뱅)'],['멜트 때부터 보카로 들었음','군청찬가 (EVE)'],['프로젝트 39','메스머라이저 · 롤린걸'],['울트라슈퍼여켐','랜덤'],['해파리','뭐든지 모에화'],['레미엘의 무대','Two to Tango'],['이젠바칠심장도모자름','Bauklötze · 심장을 바쳐라!']].map(function(t,i){return{n:i+1,name:t[0],song:t[1]}});
+  var st=DEMO==='1'?'open':DEMO, teams=EV==='rpd'?Array.from({length:30},function(_,i){return{n:i+1,name:(i+1)+'번',song:''}}):[['나의 아이돌 아카데미아!','아이돌 (YOASOBI)'],['윈터페스타에 입문했습니다! 보쿠동맹','일이삼 · 절대적대완전싫어'],['오또케든되어랏','빌려온 고양이 · 귀엽기만 하면'],['Snowman','Snowman (Sia)'],['홍예주','붉은 노을 (빅뱅)'],['다은아고마워','아이돌 · 사인은 B'],['멜트 때부터 보카로 들었음','군청찬가 (EVE)'],['프로젝트 39','메스머라이저 · 롤린걸'],['울트라슈퍼여켐','랜덤'],['해파리','뭐든지 모에화'],['레미엘의 무대','Two to Tango'],['이젠바칠심장도모자름','Bauklötze · 심장을 바쳐라!']].map(function(t,i){return{n:i+1,name:t[0],song:t[1]}});
   var r={status:st,teams:teams}, rk=teams.slice().sort(function(a,b){return (b.n*7%12)-(a.n*7%12)});
   if(st==='live')r.top=rk.slice(0,3); if(st==='published')r.result=rk;
   if(fn==='stageCast')r.my=d.team; else if(d.my)r.my=+(localStorage.getItem(MYK)||0);
