@@ -57,7 +57,7 @@ window.SANTA = {
   // 부스 노트북 현황판(board.html) — 숫자·명단은 서버(santaStats)에서 가져옴
 
   // 귤 자르기 크리스마스판(catch.html) — 연습은 폰마다 하루 2번, 랭킹전은 정해진 시각부터 몇 분만
-  catchGame: { practice: 2, rankAt: '12:10', rankMin: 20, collection: 'santaCatch', prize: '1위 랜덤 굿즈' },   // 날마다 랭킹전 1위, 부스에서 닉네임 확인 후 지급
+  catchGame: { practice: 2, rankAt: '14:17', rankMin: 10, collection: 'santaCatch', prize: '1위 랜덤 굿즈' },   // 날마다 랭킹전 1위, 부스에서 닉네임 확인 후 지급
 
   // 일요일 산타 선물 받기(gift.html) — 순위 저장은 santaCatch를 같이 쓰고 day 값으로 날짜가 나뉜다
   giftGame: { practice: 2, rankAt: '12:00', rankMin: 5, collection: 'santaCatch', prize: '1위 랜덤 굿즈', liveFrom: '2026-12-13T10:00:00+09:00' },
