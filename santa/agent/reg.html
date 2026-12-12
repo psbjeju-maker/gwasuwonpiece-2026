@@ -30,6 +30,7 @@ input,select{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:1
     <b>요원 번호 (명찰 번호)</b> <small>자동 = 빈 번호 중 제일 작은 번호</small>
     <select id="no"></select>
     <input id="name" maxlength="30" placeholder="캐릭터 이름 (예: 귀멸 - 탄지로)">
+    <input id="pw" maxlength="20" placeholder="암호 (손님이 외칠 암호, 20자 이내)">
     <input id="photo" type="file">
     <small id="pnote" style="display:block;margin-top:6px;color:#8a94ad">사진 · 파일 아무거나 올릴 수 있어요 (갤러리·파일 선택)</small>
     <img id="prev" alt="">
@@ -68,12 +69,12 @@ $('save').onclick=function(){
   var pin=$('pin').value.trim(), name=$('name').value.trim();
   if(!name)return msg('캐릭터 이름을 적어 주세요');
   this.disabled=true; msg('등록 중…');
-  api('agentReg',{pin:pin,no:Number($('no').value)||0,name:name,photo:PHOTO}).then(function(r){
+  api('agentReg',{pin:pin,no:Number($('no').value)||0,name:name,pw:$('pw').value.trim(),photo:PHOTO}).then(function(r){
     try{sessionStorage.setItem(KEY,pin)}catch(e){}
     msg('★ '+r.no+'번 '+r.name+' 등록 완료 — 명찰 '+r.no+'번');
     var url=location.href.replace(/reg\.html.*$/,'me.html')+'?no='+r.no+'&t='+r.token;
     $('done').style.display='block'; $('qr').innerHTML=''; new QRCode($('qr'),{text:url,width:200,height:200});
-    $('name').value=''; PHOTO=''; $('prev').style.display='none'; $('photo').value=''; list();
+    $('name').value=''; $('pw').value=''; PHOTO=''; $('prev').style.display='none'; $('photo').value=''; list();
   }).catch(function(e){msg(e.message);}).then(function(){$('save').disabled=false;});
 };
 $('del').onclick=function(){
