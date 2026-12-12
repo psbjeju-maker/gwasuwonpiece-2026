@@ -4,117 +4,127 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>요원 찾기 · 부스 화면</title>
-<!-- 12-13 부스 화면 v4 "공짜 사다리": 돈 얘기 먼저 하지 않기(어제 "계속 돈 요구" 반응). GPT·제미나이·클로드 합의안.
-     장면: ①그냥 와도 공짜(요원 사진+카드 1장) ②인스타 올리면 상자 1개 더 ③피규어 하나만 사도 이만큼(영수증 비교) ④피규어 특가
-     한 장면씩 천천히: 띡(한 줄) → 띡(한 줄) → 쫘라랑(차례로) → 멈춤 → 사라짐. 아래 띠: 오늘 시간표 + 앱 QR -->
+<!-- 12-13 부스 화면 v6. AI 그림 0개: 글씨는 폰트, 그림은 실제 피규어 사진·손님이 받는 프레임 사진만.
+     제미나이 디자인 규칙: 어두운 고대비 바탕(#0B0D17)+네온 크림슨(#FF2A55)+시안(#00F0FF, 인스타 장면만)+흰 글씨,
+     왼쪽 60% 글자 / 오른쪽 40% 실물, 헤드라인 126px·행간 1.05, 한 장면엔 큰 한 줄+핵심 숫자만, 클립아트·눈송이·통통 튀는 모션 금지.
+     장면: ①그냥 와도 첫 판 공짜 ②인스타 올리면 하나 더 ③피규어 하나만 사도 0원 0원 0원 ④40종 라인업 + 가격 -->
 <style>
-/* v5 깔끔: 크림 바탕 + 남색 글씨 + 빨강 포인트 하나. 외곽선·딱딱한 그림자·형광 박스 없음 */
 @font-face{font-family:JG;src:url(ui/jalnan.woff2) format('woff2')}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#F6EFE4;overflow:hidden}
-body{font-family:JG,Pretendard,sans-serif;color:#1E2B4A}
-#s{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#FBF6EE}
-#snow{display:none}
-.sc{position:absolute;left:0;right:0;top:0;height:910px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;opacity:0;transition:opacity 1.2s ease}
+html,body{height:100%;background:#0B0D17;overflow:hidden}
+body{font-family:JG,Pretendard,sans-serif;color:#fff}
+#s{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#0B0D17}
+#glow{position:absolute;inset:0;transition:background 1.5s}
+#brand{position:absolute;left:96px;top:56px;display:flex;align-items:center;gap:18px;font-size:26px;color:rgba(255,255,255,.55);letter-spacing:.02em;z-index:3}
+#brand img{height:54px}
+#brand i{width:2px;height:26px;background:rgba(255,255,255,.25)}
+.sc{position:absolute;left:0;right:0;top:0;height:950px;opacity:0;transition:opacity .8s ease}
 .sc.on{opacity:1}
-.p{opacity:0;transform:translateY(30px);transition:opacity 1.1s ease,transform 1.3s cubic-bezier(.2,.7,.2,1)}
+.L{position:absolute;left:96px;top:0;bottom:0;width:1060px;display:flex;flex-direction:column;justify-content:center;gap:34px}
+.R{position:absolute;left:1152px;right:60px;top:0;bottom:0;display:flex;align-items:center;justify-content:center}
+.p{opacity:0;transform:translateY(24px);transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}
 .p.in{opacity:1;transform:none}
-.t1{font-size:84px;line-height:1.15;letter-spacing:-.035em;white-space:nowrap}
-.t2{font-size:128px;line-height:1.1;letter-spacing:-.045em;white-space:nowrap}
-.y,.free{color:#D62839}
-.free{margin-left:6px}
-.ban img{width:1040px;display:block}
-.row{display:flex;gap:48px;align-items:center;justify-content:center}
-.row .p{transform:translateY(50px)}
-.row .p.in{transform:none}
-.fr{width:250px;filter:drop-shadow(0 18px 30px rgba(30,43,74,.16))}
-.row.stk{display:block;position:relative;width:960px;height:360px}
-.stk .fr{position:absolute;width:270px}
-.row.stk .p{transform:translate(-380px,340px) rotate(calc(var(--r) - 26deg));transition:opacity 1.4s ease,transform 1.9s cubic-bezier(.2,.75,.25,1)}
-.row.stk .p.in{transform:rotate(var(--r))}
-.box{width:330px;filter:drop-shadow(0 18px 30px rgba(30,43,74,.14))}
-.ig{font-size:54px;line-height:1.35;background:#fff;border-radius:36px;padding:34px 48px;text-align:center;box-shadow:0 20px 50px rgba(30,43,74,.10)}
-.ig b{color:#D62839}
-.rc{width:1360px;background:#fff;border-radius:36px;padding:26px 64px 34px;box-shadow:0 24px 60px rgba(30,43,74,.12)}
-.row.rcp{display:block}
-.row.rcp .p{transform:translateX(-40px)}
-.row.rcp .p.in{transform:none}
-.ln{display:flex;align-items:center;gap:26px;font-size:56px;line-height:1.1;padding:16px 0;border-bottom:2px solid #EFE7DA;letter-spacing:-.03em}
-.ln img{width:72px;height:72px;object-fit:contain;border-radius:12px}
-.ln span{margin-left:auto;display:flex;gap:22px;align-items:baseline}
-.ln s{color:#B4AA9A;font-size:44px}
-.ln b{color:#D62839}
-.ln.fig b{color:#1E2B4A}
-.tot{display:flex;align-items:center;justify-content:space-between;padding-top:24px;font-size:62px;letter-spacing:-.03em}
-.tot s{color:#B4AA9A;font-size:50px;margin-right:22px}
-.tot b{font-size:92px;line-height:1.1;color:#D62839}
-.fg{width:330px;height:330px;object-fit:cover;border-radius:32px;box-shadow:0 20px 44px rgba(30,43,74,.14)}
-.price{font-size:120px;line-height:1.1;letter-spacing:-.04em;color:#D62839;white-space:nowrap}
-.price small{font-size:64px;color:#1E2B4A;margin-right:10px}
-.price i{display:inline-block;width:70px}
-#tt{position:absolute;left:0;right:0;bottom:0;height:170px;background:#fff;border-top:2px solid #EFE7DA;display:flex;align-items:center;gap:8px;padding:0 30px;color:#1E2B4A}
-#tt h2{flex:0 0 auto;font-size:34px;line-height:1.15;text-align:center;margin-right:14px}
-#tt h2 small{display:block;font-size:20px;color:#D62839;margin-top:6px}
+.tag{align-self:flex-start;font-size:30px;letter-spacing:.06em;padding:10px 22px;border-radius:10px;background:#FF2A55;color:#fff}
+.tag.c{background:#00F0FF;color:#0B0D17}
+h1{font-size:126px;line-height:1.05;letter-spacing:-.045em;font-weight:900}
+h1 r{color:#FF2A55}
+h1 c{color:#00F0FF}
+.sub{font-size:50px;line-height:1.25;letter-spacing:-.03em;color:rgba(255,255,255,.78)}
+.sub b{color:#fff}
+.fan{position:relative;width:700px;height:640px}
+.fan img{position:absolute;width:380px;top:90px;border-radius:6px;box-shadow:0 30px 60px rgba(0,0,0,.55)}
+.fan .p{transform:translateY(60px) rotate(var(--r))}
+.fan .p.in{transform:rotate(var(--r))}
+.phone{width:400px;height:800px;border-radius:56px;background:#000;padding:16px;box-shadow:0 0 0 3px #2A3150,0 40px 80px rgba(0,0,0,.6)}
+.phone .scr{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:#161B2E;display:flex;align-items:center;justify-content:center}
+.phone .scr img{width:100%;display:block}
+.phone .bar{position:absolute;left:18px;right:18px;top:18px;height:5px;border-radius:3px;background:rgba(255,255,255,.35)}
+.phone .bar::after{content:'';position:absolute;left:0;top:0;bottom:0;width:0;background:#fff;border-radius:3px;animation:prog 7s linear infinite}
+@keyframes prog{to{width:100%}}
+.phone .st{position:absolute;left:50%;bottom:70px;transform:translateX(-50%) rotate(-4deg);background:#fff;color:#0B0D17;font-size:34px;padding:10px 22px;border-radius:12px;white-space:nowrap}
+.ben{display:flex;flex-direction:column;gap:18px;width:1000px}
+.ben .p{display:flex;align-items:center;background:#161B2E;border-radius:22px;padding:26px 40px;font-size:56px;letter-spacing:-.03em}
+.ben s{margin-left:auto;margin-right:30px;font-size:40px;color:rgba(255,255,255,.35)}
+.ben b{color:#FF2A55;font-size:72px;line-height:1}
+.ben .p.n b{margin-left:auto}
+.hero{position:relative}
+.hero img{width:520px;height:520px;object-fit:cover;border-radius:36px;display:block}
+.hero span{position:absolute;left:50%;bottom:-34px;transform:translateX(-50%);background:#FF2A55;font-size:52px;padding:12px 34px;border-radius:16px;white-space:nowrap}
+.top4{position:absolute;left:96px;top:150px;right:96px;display:flex;align-items:flex-end;justify-content:space-between}
+.wall{position:absolute;left:0;right:0;top:370px;display:flex;flex-direction:column;gap:26px}
+.lane{position:relative;height:250px;overflow:hidden}
+.lane .k{position:absolute;left:0;top:0;bottom:0;z-index:2;width:420px;display:flex;flex-direction:column;justify-content:center;padding-left:96px;background:linear-gradient(90deg,#0B0D17 72%,transparent)}
+.lane .k em{font-style:normal;font-size:40px;color:rgba(255,255,255,.7)}
+.lane .k b{font-size:64px;color:#FF2A55;line-height:1.05;letter-spacing:-.03em}
+.track{display:flex;gap:22px;width:max-content;animation:mq 60s linear infinite}
+.lane.b .track{animation-direction:reverse}
+.track img{width:250px;height:250px;object-fit:cover;border-radius:24px}
+@keyframes mq{to{transform:translateX(-50%)}}
+#tt{position:absolute;left:0;right:0;bottom:0;height:130px;background:#161B2E;display:flex;align-items:center;gap:8px;padding:0 28px}
+#tt h2{flex:0 0 auto;font-size:24px;letter-spacing:.08em;color:#FF2A55;margin-right:18px;line-height:1.2}
 #tl{flex:1;display:flex;gap:6px;list-style:none}
-#tl li{flex:1;text-align:center;padding:14px 2px;border-radius:20px;font-size:25px;line-height:1.25;letter-spacing:-.04em;white-space:nowrap;transition:all 1s}
-#tl li t{display:block;font-size:24px;color:#9A8F80}
-#tl li.past{opacity:.3}
-#tl li.now{background:#1E2B4A;color:#fff}
-#tl li.now t{color:#FFD45C}
-#qr{flex:0 0 auto;display:flex;align-items:center;gap:14px;margin-left:12px;padding-left:20px;border-left:2px solid #EFE7DA}
-#qr img{width:136px;height:136px;image-rendering:pixelated}
-#qr p{font-size:25px;line-height:1.3;white-space:nowrap}
-#qr p b{color:#D62839}
+#tl li{flex:1;text-align:center;padding:12px 2px;border-radius:14px;font-size:24px;line-height:1.2;letter-spacing:-.04em;white-space:nowrap;color:rgba(255,255,255,.85);transition:all 1s}
+#tl li t{display:block;font-size:24px;color:rgba(255,255,255,.45)}
+#tl li.past{opacity:.28}
+#tl li.now{background:#FF2A55;color:#fff}
+#tl li.now t{color:#fff}
+#qr{flex:0 0 auto;display:flex;align-items:center;gap:14px;margin-left:16px}
+#qr img{width:104px;height:104px;border-radius:10px;background:#fff;padding:6px;image-rendering:pixelated}
+#qr p{font-size:26px;line-height:1.25;white-space:nowrap}
+#qr p b{color:#FF2A55}
 </style>
 </head>
 <body>
 <div id="s">
-  <div id="snow"></div>
+  <div id="glow"></div>
+  <div id="brand"><img src="ui/tv/mhlogo.png" alt="메이커앤하비"><i></i>산타왔수다 · 요원 찾기</div>
 
   <div class="sc">
-    <div class="p ban"><img src="ui/tv/title.webp?v=1213" alt="코스프레 옷 입고 요원 찾기!"></div>
-    <div class="p t1">그냥 와도 <span class="free">공짜!</span> 요원과 사진 + 카드 1장</div>
-    <div class="row stk">
-      <img class="p fr" style="--r:-9deg;left:150px;top:40px" src="ui/tv/sample5.webp?v=1213d" alt="">
-      <img class="p fr" style="--r:1deg;left:355px;top:0;z-index:2" src="ui/tv/sample4.webp?v=1213d" alt="">
-      <img class="p fr" style="--r:10deg;left:560px;top:40px;z-index:3" src="ui/tv/sample2.webp?v=1213d" alt="">
+    <div class="L">
+      <div class="p tag">FREE · 첫 판</div>
+      <h1 class="p">그냥 와도<br>첫 판 <r>공짜</r></h1>
+      <div class="p sub">코스어 요원 찾아 <b>같이 사진 찰칵</b><br>카드 1장 바로 받아요</div>
     </div>
+    <div class="R"><div class="fan">
+      <img class="p" style="--r:-10deg;left:20px" src="ui/tv/sample5.webp?v=1213d" alt="">
+      <img class="p" style="--r:9deg;left:300px" src="ui/tv/sample2.webp?v=1213d" alt="">
+      <img class="p" style="--r:0deg;left:160px;top:40px;z-index:2" src="ui/tv/sample4.webp?v=1213d" alt="">
+    </div></div>
   </div>
 
   <div class="sc">
-    <div class="p t1">요원과 찍은 사진, 인스타 스토리에 올리면</div>
-    <div class="p t2">선물상자 1개 더 <span class="free">공짜!</span></div>
-    <div class="row">
-      <img class="p fr" style="width:330px" src="ui/tv/sample3.webp?v=1213d" alt="">
-      <div class="p ig">스토리에<br><b>#산타왔수다</b><br>태그하고<br>부스에 보여 주세요</div>
-      <img class="p box" src="ui/pbox.webp?v=1213d" alt="">
+    <div class="L">
+      <div class="p tag c">INSTAGRAM +1</div>
+      <h1 class="p">인스타 올리면<br>상자 하나 <c>더</c></h1>
+      <div class="p sub">스토리에 <b>#산타왔수다</b><br>부스에 보여 주면 바로 드려요</div>
     </div>
+    <div class="R"><div class="p phone"><div class="scr"><img src="ui/tv/sample3.webp?v=1213d" alt=""><div class="bar"></div><div class="st">#산타왔수다</div></div></div></div>
   </div>
 
   <div class="sc">
-    <div class="p t1">피규어 <span class="y">하나만</span> 사도 이만큼!</div>
-    <div class="rc">
-      <div class="row rcp" data-gap="1100">
-        <div class="p ln fig"><img src="ui/tv/fig/csm_max.webp" alt="">피규어 A<span><b>26,000원</b></span></div>
-        <div class="p ln"><img src="ui/tv/mag.webp" alt="">요원 찾기 5회<span><s>5,000원</s><b>0원</b></span></div>
-        <div class="p ln"><img src="ui/tv/hat.webp" alt="">코스프레 체험<span><s>5,000원</s><b>0원</b></span></div>
-        <div class="p ln"><img src="ui/tv/gift1.webp" alt="">구매 선물 1개 더<span><b>0원</b></span></div>
-        <div class="p ln"><img src="ui/tv/snowman.webp" alt="">요원 사진 프레임 · 카드<span><b>0원</b></span></div>
-        <div class="p tot">이 모든 게<span><s>36,000원+</s><b>26,000원</b></span></div>
+    <div class="L">
+      <h1 class="p">피규어 <r>하나만</r> 사도</h1>
+      <div class="ben">
+        <div class="p">요원 찾기 5회<s>5,000원</s><b>0원</b></div>
+        <div class="p">코스프레 체험<s>5,000원</s><b>0원</b></div>
+        <div class="p n">선물 하나 더<b>0원</b></div>
       </div>
     </div>
+    <div class="R"><div class="p hero"><img src="ui/tv/fig/a01.webp" alt=""><span>A 26,000원</span></div></div>
   </div>
 
   <div class="sc">
-    <div class="p t1">오늘만 이 가격</div>
-    <div class="row">
-      <img class="p fg" src="ui/tv/fig/csm_max.webp" alt=""><img class="p fg" src="ui/tv/fig/power.webp" alt=""><img class="p fg" src="ui/tv/fig/eva02.webp" alt=""><img class="p fg" src="ui/tv/fig/reze.webp" alt="">
+    <div class="top4">
+      <h1 class="p">40종 중에 <r>골라요</r></h1>
+      <div class="p sub" style="text-align:right">하나만 사도<br><b>요원 찾기 · 코스프레 · 선물 0원</b></div>
     </div>
-    <div class="p price"><small>A</small>26,000원<i></i><small>B</small>40,000원</div>
-    <div class="p t1">요원 찾기 · 코스프레 · 선물까지 <span class="free">공짜!</span></div>
+    <div class="wall">
+      <div class="p lane a"><div class="k"><em>피규어 A</em><b>26,000원</b></div><div class="track" id="trA"></div></div>
+      <div class="p lane b"><div class="k"><em>피규어 B</em><b>40,000원</b></div><div class="track" id="trB"></div></div>
+    </div>
   </div>
 
-  <div id="tt"><h2>오늘<br>시간표<small>요원 찾기 하루 종일</small></h2><ul id="tl"></ul><div id="qr"><img id="qri" alt=""><p>폰으로 찍고<br><b>공짜로 시작!</b></p></div></div>
+  <div id="tt"><h2>TIME<br>TABLE</h2><ul id="tl"></ul><div id="qr"><img id="qri" alt=""><p>폰으로 찍고<br><b>공짜로 시작</b></p></div></div>
 </div>
 <script src="../../qr.js"></script>
 <script>
@@ -131,23 +141,23 @@ function draw() {
   L.forEach(function (r, i) { var p = r[0].split(':'); if (min >= +p[0] * 60 + +p[1]) cur = i; });
   document.getElementById('tl').innerHTML = L.map(function (r, i) { return '<li class="' + (i < cur ? 'past' : i === cur ? 'now' : '') + '"><t>' + r[0] + '</t>' + r[1] + '</li>'; }).join('');
 }
-/* 장면 넘기기: 줄은 1.6초 간격(띡 띡), 묶음(row)은 0.7초 간격(쫘라랑, data-gap로 바꿈) → 7초 멈춤 → 천천히 사라짐 */
-var SC = [].slice.call(document.querySelectorAll('.sc')), si = +(Q.get('sc') || 0), T = [];
-function later(f, ms) { T.push(setTimeout(f, ms)); }
+/* 라인업: 실제 판매 피규어 A 20종·B 20종, 두 번 이어 붙여 끊김 없이 흐름 */
+function lane(id, k) { var h = ''; for (var i = 1; i <= 20; i++) h += '<img src="ui/tv/fig/' + k + (i < 10 ? '0' : '') + i + '.webp" alt="">'; document.getElementById(id).innerHTML = h + h; }
+lane('trA', 'a'); lane('trB', 'b');
+/* 장면: 요소가 0.35초 간격으로 착지 → 6.5초 멈춤 → 0.8초 크로스페이드 */
+var SC = [].slice.call(document.querySelectorAll('.sc')), si = +(Q.get('sc') || 0), GL = document.getElementById('glow');
+var GLOW = ['rgba(255,42,85,.22)', 'rgba(0,240,255,.16)', 'rgba(255,42,85,.26)', 'rgba(255,42,85,.16)'];
 function play() {
-  var sc = SC[si], t = 600; sc.classList.add('on');
-  [].forEach.call(sc.children, function (el) {
-    var row = el.classList.contains('row') ? el : el.querySelector('.row');
-    if (row) { var g = +(row.dataset.gap || 700), ps = row.querySelectorAll('.p'); [].forEach.call(ps, function (x, j) { later(function () { x.classList.add('in'); }, t + j * g); }); t += ps.length * g + 900; }
-    else { later(function () { el.classList.add('in'); }, t); t += 1600; }
-  });
-  later(function () {
+  var sc = SC[si], ps = sc.querySelectorAll('.p');
+  GL.style.background = 'radial-gradient(900px 700px at 78% 45%,' + GLOW[si] + ',transparent 70%),radial-gradient(700px 600px at 8% 90%,rgba(0,240,255,.07),transparent 70%)';
+  sc.classList.add('on');
+  [].forEach.call(ps, function (x, j) { setTimeout(function () { x.classList.add('in'); }, 300 + j * 350); });
+  setTimeout(function () {
     sc.classList.remove('on');
-    later(function () { [].forEach.call(sc.querySelectorAll('.p'), function (x) { x.classList.remove('in'); }); si = (si + 1) % SC.length; play(); }, 1300);
-  }, t + 7000);
+    setTimeout(function () { [].forEach.call(ps, function (x) { x.classList.remove('in'); }); si = (si + 1) % SC.length; play(); }, 800);
+  }, 300 + ps.length * 350 + 6500);
 }
 function fit() { var s = Math.min(innerWidth / 1920, innerHeight / 1080), e = document.getElementById('s'); e.style.transform = 'scale(' + s + ') translate(-50%,-50%)'; }
-(function () { for (var k = 0, h = ''; k < 36; k++) { var z = 4 + Math.random() * 8; h += '<i style="left:' + Math.random() * 100 + '%;width:' + z + 'px;height:' + z + 'px;opacity:' + (0.3 + Math.random() * 0.5) + ';--dx:' + (Math.random() * 120 - 60) + 'px;animation-duration:' + (12 + Math.random() * 10) + 's;animation-delay:' + (-Math.random() * 20) + 's"></i>'; } document.getElementById('snow').innerHTML = h; })();
 try { var q = qrcode(0, 'M'); q.addData('https://psbjeju-maker.github.io/gwasuwonpiece-2026/santa/agent/'); q.make(); document.getElementById('qri').src = q.createDataURL(5, 1); } catch (e) { }
 addEventListener('resize', fit); fit(); draw(); setInterval(draw, 30000); play();
 </script>
