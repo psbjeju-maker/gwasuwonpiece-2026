@@ -75,7 +75,7 @@
       if (!(k in PRICE)) throw E('상품이 올바르지 않아요');
       var g = p.game || { list: [], found: [], need: 0, skip: 0 };
       g.need += PACK[k] || 10; g.done = false;
-      H.agentRoster().agents.forEach(function (a) { if (g.list.indexOf(a.no) < 0 && g.list.length < 15) g.list.push(a.no); });
+      H.agentRoster().agents.forEach(function (a) { if (g.list.indexOf(a.no) < 0 ) g.list.push(a.no); });
       p.game = g;
       (DB.sales[DAY] = DB.sales[DAY] || []).push(k); save(); return view(p); },
     agentWho: function (d) { pin(d); for (var k in DB.cust) if ((DB.cust[k].nick || '').replace(/\s+/g, '').toLowerCase() === String(d.nick || '').replace(/\s+/g, '').toLowerCase()) return { short: k, nick: DB.cust[k].nick, pw: '0000' }; throw E('그 닉네임 손님이 없어요'); },
