@@ -185,11 +185,12 @@ function drawCust(v){
   } else g.hidden=true;
   $('cPay').innerHTML=PAY.map(p=>'<button class="k" data-k="'+p[0]+'">'+p[1]+'<small>'+won(p[2])+' · '+p[3]+'</small></button>').join('')+
     '<button class="k gray wide" data-k="free">요원(코스어) 무료 패스</button>';
+  $('cPay').insertAdjacentHTML('afterbegin','<button class="k" data-k="try" style="background:#2C7A46;color:#fff">첫 판 공짜<small>요원 사진 1번 · 한 사람 한 번</small></button><button class="k" data-k="sns" style="background:#C13584;color:#fff">인스타 인증<small>상자 1개 더 · 한 번</small></button>');
   $('cBox').innerHTML=BOX.map(b=>'<button class="k box" data-k="'+b[0]+'">'+b[1]+'개<small>'+won(b[1]*1000)+'</small></button>').join('');
   document.querySelectorAll('#cPay [data-k],#cBox [data-k]').forEach(b=>b.onclick=function(){askBuy(this.dataset.k);});
 }
 /* ---------- 확인창: 누르면 아래에서 올라옴 → 받을 것 확인 → 버튼 한 번 (12-08) ---------- */
-const INFO={pass:['게임패스','뽑기 10개 충전'],passcos:['패스 + 코스프레','뽑기 10개 + 코스프레 체험'],setA:['피규어 A 세트','피규어 A 하나 + 요원 찾기 5회 + 코스프레 무료','figure'],setB:['피규어 B 세트','피규어 B 하나 + 요원 찾기 5회 + 코스프레 무료','figB'],free:['요원 무료 패스','뽑기 10개 · 요원(코스어)만'],p5:['요원 찾기 5회','요원 찾기 전용 5회'],p10:['추가 10회','10회 충전'],p20:['추가 20회','20회 충전'],p30:['추가 30회','30회 충전']};
+const INFO={try:['첫 판 공짜','요원과 사진 1번(한 사람 한 번)'],sns:['인스타 인증 공짜','스토리 #산타왔수다 확인 → 상자 1개 더(한 번)'],pass:['게임패스','뽑기 10개 충전'],passcos:['패스 + 코스프레','뽑기 10개 + 코스프레 체험'],setA:['피규어 A 세트','피규어 A 하나 + 요원 찾기 5회 + 코스프레 무료','figure'],setB:['피규어 B 세트','피규어 B 하나 + 요원 찾기 5회 + 코스프레 무료','figB'],free:['요원 무료 패스','뽑기 10개 · 요원(코스어)만'],p5:['요원 찾기 5회','요원 찾기 전용 5회'],p10:['추가 10회','10회 충전'],p20:['추가 20회','20회 충전'],p30:['추가 30회','30회 충전']};
 /* 피규어 사진·이름은 가격 안내 페이지(pass/)에서 그대로 읽음 */
 let FIGS=null;
 function loadFigs(){ return FIGS||(FIGS=fetch('../pass/index.html').then(r=>{if(!r.ok)throw 0;return r.text();}).then(t=>{const d=new DOMParser().parseFromString(t,'text/html'),o={};
@@ -211,10 +212,10 @@ function sheet(o){
       .catch(e=>{ ok.disabled=no.disabled=false; ok.textContent='다시 시도'; msg.hidden=false; msg.textContent=e.message; }); };
 }
 function askBuy(k){ const i=INFO[k], p=PAY.find(x=>x[0]===k), n=/^p\d/.test(k)?+k.slice(1):0, id=tid(), who=CUR;
-  sheet({title:i[0],sub:i[1],fig:i[2],price:p?p[2]:n?n*1000:0,ok:k==='free'?'무료 패스 주기':'돈 받았어요',
+  sheet({title:i[0],sub:i[1],fig:i[2],price:p?p[2]:n?n*1000:0,ok:k==='free'?'무료 패스 주기':k==='try'||k==='sns'?'공짜로 주기':'돈 받았어요',
     /* 다시 시도해도 같은 번호(id)라 두 번 결제되지 않음 */
     run:()=>api('agentBuy',{pin:PIN,short:who,kind:k,tid:id}).then(v=>{drawCust(v);
-      return ['뽑기 '+(n||10)+'개 충전',i[2]?i[0].replace(' 세트','')+' 하나를 골라 드리세요':'손님 폰에서 요원 찾기나 상자 까기'];})}); }
+      return [k==='try'?'첫 판 공짜 1회':k==='sns'?'상자 1개 더':'뽑기 '+(n||10)+'개 충전',i[2]?i[0].replace(' 세트','')+' 하나를 골라 드리세요':'손님 폰에서 요원 찾기나 상자 까기'];})}); }
 function give(down,want){ return api('agentClaim',{pin:PIN,short:CUR,down:!!down,want:want||''}).then(r=>{drawCust(r);return [r.given.name+' 지급 완료',r.given.note||''];}); }
 
 /* ---------- 요원 ---------- */
