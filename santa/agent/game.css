@@ -386,3 +386,46 @@ button{cursor:pointer;touch-action:manipulation}
 .fgl li{background:#fff;border-radius:14px;padding:8px;box-shadow:0 0 0 1px var(--line)}
 .fgl img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:10px;background:#F0F3EC}
 .fgl span{display:block;margin-top:6px;font-size:13px;font-weight:800;line-height:1.3;word-break:keep-all}
+/* 12-13 요원과 사진 찍기(photo.js) */
+.pf{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 16px calc(18px + env(safe-area-inset-bottom));background:#FFF6E4;font-family:JG,Pretendard,sans-serif;color:#3A2A1A}
+.pfv{position:relative;width:min(100%,calc((100dvh - 330px) * .592));aspect-ratio:900/1520;border-radius:18px;overflow:hidden;background:#FFFAF0;box-shadow:0 8px 22px rgba(60,30,0,.25)}
+.pfv video{position:absolute;object-fit:cover;background:#222}
+.pfv .pfi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pfv .pff{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pfv.flash::after{content:'';position:absolute;inset:0;background:#fff;animation:pfFl .5s ease-out forwards}
+@keyframes pfFl{from{opacity:1}to{opacity:0}}
+.pfc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.45)}
+.pfi.sm{position:static!important;width:100%;height:100%}
+.pft{margin:0;text-align:center;font-size:19px;line-height:1.4}
+.pft b{color:#D3203C}
+.pfb{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:420px}
+.pfb .b{flex:1;width:auto}
+.pfb .b.sm{flex:0 0 34%;height:48px;font-size:16px}
+.pfs{flex:0 0 76px;height:76px;border-radius:50%;border:6px solid #fff;background:#D3203C;box-shadow:0 0 0 3px #D3203C,0 6px 14px rgba(0,0,0,.25)}
+.pfs:active{transform:scale(.92)}
+.pfd{display:flex;gap:14px;justify-content:center;margin-top:10px}
+.pfd i{width:18px;height:18px;border-radius:50%;border:3px solid #3A2A1A}
+.pfd i.on{background:#D3203C;border-color:#D3203C}
+.pfd.no{animation:pfNo .4s}
+@keyframes pfNo{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.pfk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.pfk button{height:54px;border-radius:14px;background:#fff;font:inherit;font-size:24px;color:#3A2A1A;box-shadow:0 3px 0 #D9C9A8}
+.pfk button[data-k=x],.pfk button[data-k="<"]{font-size:16px;color:#8a7a62}
+.pfk button:active{transform:translateY(2px);box-shadow:none}
+.pf:has(.pfk) .pfv{width:min(40%,calc((100dvh - 420px) * .592))}
+.pfg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#FFF6E4;cursor:pointer}
+.pfg img{width:70%;animation:pfBob 1.4s ease-in-out infinite}
+.pfg.shk img{animation:pfShk .12s linear infinite}
+.pfg.opn img{animation:pfOpn .5s ease-in forwards}
+@keyframes pfBob{50%{transform:translateY(-10px) rotate(-3deg)}}
+@keyframes pfShk{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes pfOpn{to{transform:scale(1.6);opacity:0}}
+.pfp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-height:60vh;overflow:auto}
+.pfp button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;font:inherit}
+.pfp img,.pfp span{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:#ddd}
+.pfp p{margin:0;font-size:13px;line-height:1.2}
+.pfo{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.pfo button{position:relative;width:46px;aspect-ratio:900/1520;border-radius:8px;padding:0;background:#9fb4cf;border:3px solid transparent;overflow:hidden}
+.pfo button img{width:100%;height:100%;display:block}
+.pfo button b{position:absolute;left:3px;top:1px;font-size:13px;color:#3A2A1A;text-shadow:0 0 3px #fff}
+.pfo button.on{border-color:#D3203C;transform:translateY(-3px)}

@@ -44,7 +44,8 @@ function openM(html, o) {
 function closeM() { var d = $('md'); if (d) d.remove(); openM.kind = ''; }
 function qrSrc(code) { try { var q = qrcode(0, 'M'); q.addData('AGENT-C:' + code); q.make(); return q.createDataURL(8, 2); } catch (e) { return ''; } }
 function qrBlock() { return '<div class="qr"><img src="' + qrSrc(S.short) + '" alt="내 QR"></div><div class="code num">' + esc(S.short) + '</div>'; }
-var PRICE = [['pass', '게임패스 · 뽑기 10개', '10,000원'], ['p5', '뽑기 5개', '5,000원'], ['p10', '뽑기 10개', '10,000원'], ['p30', '뽑기 30개', '30,000원']];
+/* 12-13: 요원 찾기 5회 5,000(요원 찾기 전용) · 추가 10/20/30회 · 피규어 사면 요원 찾기 5회+코스프레 체험 무료 */
+var PRICE = [['p5', '요원 찾기 5회', '5,000원'], ['setA', '피규어 A + 요원 찾기 5회 + 코스프레 무료', '26,000원'], ['setB', '피규어 B + 요원 찾기 5회 + 코스프레 무료', '40,000원'], ['p10', '추가 10회', '10,000원'], ['p20', '추가 20회', '20,000원'], ['p30', '추가 30회', '30,000원']];
 function paySheet() {
   var d = openM('<h3>뽑기 충전</h3><p>부스 직원에게 보여 주세요</p>' + qrBlock() + PRICE.map(function (p) { return '<button class="pr" data-k="' + p[0] + '"><span>' + p[1] + '</span><b class="num">' + p[2] + '</b></button>'; }).join('') +
     (window.PRAC ? '<button class="b sub sm" id="pScan">' + IC('qr') + '결제 QR 찍기 (연습)</button>' : ''), { kind: 'pay' });
@@ -103,7 +104,8 @@ function render(v) {
   /* 무대 */
   $('box').classList.toggle('off', !playing); $('hero').hidden = playing;
   if (!playing || S.boxed) $('tip').hidden = true; else $('tip').hidden = false;
-  html('pbtn', playing ? (left > 1 ? '<div class="row"><button class="b sub" data-a="one">1개 열기</button><button class="b w2" data-a="all">' + left + '개 모두 열기</button></div>' : '<button class="b" data-a="one">상자 열기</button>') : '<button class="b" data-a="pay">뽑기 충전</button>');
+  var lk = Math.min(left, (v.game && v.game.lock) || 0), fr = left - lk;
+  html('pbtn', playing && fr <= 0 ? '<button class="b grn" data-a="photo">' + IC('find') + '요원 찾고 사진 찍기 · ' + lk + '회</button>' : playing ? (fr > 1 ? '<div class="row"><button class="b sub" data-a="one">1개 열기</button><button class="b w2" data-a="all">' + fr + '개 모두 열기</button></div>' : '<button class="b" data-a="one">상자 열기</button>') : '<button class="b" data-a="pay">뽑기 충전</button>');
   /* 요원 */
   var gm = v.game, list = [];
   if (playing) {
@@ -118,7 +120,7 @@ function render(v) {
       var a = ROSTER[no] || { name: '요원 ' + no }, f = gm.found.indexOf(no) >= 0, r = a.active === false;
       return '<button class="ag' + (f ? ' found' : r ? ' rest' : '') + '" data-no="' + no + '">' + (a.photo ? '<img class="ph" src="' + a.photo + '" alt="">' : '<span class="ph"></span>') + (f ? '<span class="ck">' + IC('ok') + '</span>' : r ? '<span class="ck">휴식 중</span>' : '') + '<p>' + esc(a.name) + '</p><small>' + (f ? '찾음' : esc(a.pw || '암호 준비 중')) + '</small></button>';
     }).join('') + '</div>');
-  html('agAct', playing ? '<button class="b" data-a="scan">' + IC('qr') + '요원 QR 찍기</button>' : '<button class="b" data-a="pay">뽑기 충전</button>');
+  html('agAct', playing ? '<button class="b" data-a="photo">' + IC('find') + '요원 찾았어요! 같이 사진 찍기</button>' : '<button class="b" data-a="pay">뽑기 충전</button>');
   /* 도감 */
   html('dxCnt', '<b class="num">' + v.kinds + '</b> / ' + NCARD);
   var h = '', ex = v.extra || 0, miss = {}; for (var j = 0; j < NCARD; j++) if (!v.cards[j]) miss[RARE(j)] = 1;
@@ -271,6 +273,7 @@ function fail(e) { SFX.bad(); buzz([30, 40, 30]); msg(e.message); }
 /* 상자 열기: 흔들리고 → 뚜껑이 날아가고 → 카드가 솟으면 공개 화면으로 */
 function openBox(all) {
   if (busy()) return; if (!leftOf(V)) { paySheet(); return; }
+  if (leftOf(V) <= ((V.game && V.game.lock) || 0)) { msg('요원 찾기 전용이에요. 요원을 찾아 같이 사진 찍어요'); photoPick(); return; }
   busy.box = 1; S.boxed = 1; save(); $('tip').hidden = true; var b = $('box'); b.classList.add('shk'); play('charge', { vol: 0.5 }); buzz(20);
   var wait = new Promise(function (ok) { setTimeout(ok, 420); });
   act('agentOpen', { pid: S.pid, all: all }).then(function (v) {
@@ -289,8 +292,8 @@ function scan() {
 function agentSheet(no) {
   var a = ROSTER[no] || { name: '요원 ' + no }, f = V.game && V.game.found.indexOf(no) >= 0;
   var d = openM((a.photo ? '<img class="agd" src="' + a.photo + '" alt="">' : '') + '<h3>' + esc(a.name) + '</h3>' + (a.pw && !f ? '<div class="say">“' + esc(a.pw) + '”</div>' : '') +
-    (f ? '<button class="b sub" data-a="x">찾은 요원이에요</button>' : '<button class="b" data-a="s">' + IC('qr') + '요원 QR 찍기</button>') + (window.PRAC && !f ? '<button class="b sub sm" data-a="p">찾은 걸로 하기 (연습)</button>' : ''), {});
-  d.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (!b) return; tick(); closeM(); if (b.dataset.a === 's') scan(); if (b.dataset.a === 'p') PRAC.onAgent(no); });
+    (f ? '<button class="b sub" data-a="x">찾은 요원이에요</button>' : '<button class="b" data-a="ph">같이 사진 찍기</button><button class="b sub sm" data-a="s">' + IC('qr') + 'QR로 찾기</button>') + (window.PRAC && !f ? '<button class="b sub sm" data-a="p">찾은 걸로 하기 (연습)</button>' : ''), {});
+  d.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (!b) return; tick(); closeM(); if (b.dataset.a === 'ph') photoFind(no); if (b.dataset.a === 's') scan(); if (b.dataset.a === 'p') PRAC.onAgent(no); });
 }
 function tradeSheet() {
   var ex = V.extra || 0, miss = {}; for (var j = 0; j < NCARD; j++) if (!V.cards[j]) miss[RARE(j)] = 1;
@@ -299,7 +302,7 @@ function tradeSheet() {
 }
 /* 화면 안 버튼 모음 */
 document.addEventListener('click', function (e) {
-  var b = e.target.closest('#main [data-a]'); if (b) { var a = b.dataset.a; if (a !== 'one' && a !== 'all') tick(); if (a === 'one') openBox(false); if (a === 'all') openBox(true); if (a === 'pay') paySheet(); if (a === 'scan') scan(); if (a === 'trade') tradeSheet(); return; }
+  var b = e.target.closest('#main [data-a]'); if (b) { var a = b.dataset.a; if (a !== 'one' && a !== 'all') tick(); if (a === 'one') openBox(false); if (a === 'all') openBox(true); if (a === 'pay') paySheet(); if (a === 'scan') scan(); if (a === 'photo') { if (cur_tab !== 'find') go('find'); photoPick(); } if (a === 'trade') tradeSheet(); return; }
   b = e.target.closest('#agBody .ag'); if (b) { tick(); agentSheet(+b.dataset.no); return; }
   b = e.target.closest('#gfBody [data-l]'); if (b && FIGLIST[b.dataset.l] && !e.target.closest('[data-g]')) { tick(); figSheet(b.dataset.l); return; }
   b = e.target.closest('#gfBody [data-g]'); if (b) { tick(); giftSheet(TIERS.filter(function (t) { return t.id === b.dataset.g; })[0]); return; }
@@ -394,7 +397,7 @@ function idCard(then) {
 }
 
 /* 랭킹전 팝업(now.js)을 미룰 때: 시작 전·튜토리얼·카드 공개·결제 QR·카메라 */
-window.NOW_HOLD = function () { return !S.pid || !!busy() || !!$('tut') || !!$('md') || !!document.querySelector('.mqs:not([hidden])'); };
+window.NOW_HOLD = function () { return !S.pid || !!busy() || !!$('tut') || !!$('md') || !!document.querySelector('.mqs:not([hidden]),.pf'); };
 
 /* 점수판 높이(진행 띠가 생기면 늘어남)에 맞춰 화면 시작 위치 */
 function fit() {

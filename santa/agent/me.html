@@ -106,9 +106,11 @@ $('pwSave').onclick=function(){ var n=$('name').value.trim(), v=$('pw').value.tr
 $('phGo').onclick=$('phRe').onclick=function(){ $('phF').value=''; $('phF').click(); };
 $('phF').onchange=function(){ var f=this.files[0]; if(!f)return;
   var img=new Image(); img.onload=function(){
-    var h=640, w=Math.round(img.width*h/img.height); if(w>480){w=480;h=Math.round(img.height*w/img.width);}
-    var c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h);
-    var k=0.8; PH=c.toDataURL('image/jpeg',k); while(PH.length>200000&&k>0.3){k-=0.1;PH=c.toDataURL('image/jpeg',k);}
+    var w=360, h=480, c=document.createElement('canvas'); c.width=w; c.height=h; var x=c.getContext('2d');
+    x.fillStyle='#fff'; x.fillRect(0,0,w,h);
+    var s=Math.max(w/img.width,h/img.height), dw=img.width*s, dh=img.height*s;
+    x.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);
+    var k=0.8; PH=c.toDataURL('image/jpeg',k); while(PH.length>60000&&k>0.3){k-=0.1;PH=c.toDataURL('image/jpeg',k);}
     $('ph').src=PH; $('phGo').hidden=true; $('phOk').hidden=false; }; img.src=URL.createObjectURL(f); };
 $('phSave').onclick=function(){ if(!PH)return; var p=PH; PH='';
   load({photo:p}).then(function(){ $('phOk').hidden=true; }).catch(function(){ if(A)show(A); }); };

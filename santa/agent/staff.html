@@ -131,8 +131,9 @@ h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
 const $=i=>document.getElementById(i), KEY='agent_op_pin';
 let PIN='', CUR=null, AG=null, PHOTO='';
 try{PIN=localStorage.getItem(KEY)||sessionStorage.getItem('agent_staff_pin')||''}catch(e){}
-const PAY=[['pass','게임패스',10000],['passcos','패스+코스프레',13000],['setA','피규어 A 세트',33000],['setB','피규어 B 세트',44000]];
-const BOX=[['p5',5],['p10',10],['p30',30]];
+/* 12-13: 요원 찾기 5회 5,000(요원 찾기 전용) · 피규어 A 26,000 / B 40,000 = 피규어 + 요원 찾기 5회 + 코스프레 무료 · 추가 10/20/30회 */
+const PAY=[['p5','요원 찾기 5회',5000,'요원 찾기 전용'],['setA','피규어 A 26,000',26000,'+ 요원 찾기 5회 + 코스프레'],['setB','피규어 B 40,000',40000,'+ 요원 찾기 5회 + 코스프레']];
+const BOX=[['p10',10],['p20',20],['p30',30]];
 function toast(t,bad){const m=$('toast');m.textContent=t;m.className='toast'+(bad?' bad':'');m.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>m.hidden=true,bad?3500:2600);}
 function view(id){['home','cust','agent','stats'].forEach(k=>$(k).hidden=k!==id);window.scrollTo(0,0);}
 function tid(){return 'T'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
@@ -182,13 +183,13 @@ function drawCust(v){
     g.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const x=TIERS.find(y=>y.id===b.dataset.w);sheet({title:x.name+' 주기',sub:'별 '+x.s+'개만 써요 · 남은 별은 그대로',fig:x.id,ok:x.name+' 줬어요',run:()=>give(false,x.id)});});
     if($('giveAlt'))$('giveAlt').onclick=()=>sheet({title:v.alt.name+' 주기 (대신)',sub:'별 '+v.alt.s+'개를 써요',fig:v.alt.id,ok:v.alt.name+' 줬어요',run:()=>give(true)});
   } else g.hidden=true;
-  $('cPay').innerHTML=PAY.map(p=>'<button class="k" data-k="'+p[0]+'">'+p[1]+'<small>'+won(p[2])+' · 뽑기 10개</small></button>').join('')+
+  $('cPay').innerHTML=PAY.map(p=>'<button class="k" data-k="'+p[0]+'">'+p[1]+'<small>'+won(p[2])+' · '+p[3]+'</small></button>').join('')+
     '<button class="k gray wide" data-k="free">요원(코스어) 무료 패스</button>';
   $('cBox').innerHTML=BOX.map(b=>'<button class="k box" data-k="'+b[0]+'">'+b[1]+'개<small>'+won(b[1]*1000)+'</small></button>').join('');
   document.querySelectorAll('#cPay [data-k],#cBox [data-k]').forEach(b=>b.onclick=function(){askBuy(this.dataset.k);});
 }
 /* ---------- 확인창: 누르면 아래에서 올라옴 → 받을 것 확인 → 버튼 한 번 (12-08) ---------- */
-const INFO={pass:['게임패스','뽑기 10개 충전'],passcos:['패스 + 코스프레','뽑기 10개 + 코스프레 체험'],setA:['피규어 A 세트','뽑기 10개 + 코스프레 + 피규어 A 하나','figure'],setB:['피규어 B 세트','뽑기 10개 + 코스프레 + 피규어 B 하나','figB'],free:['요원 무료 패스','뽑기 10개 · 요원(코스어)만'],p5:['뽑기 5개','5개 충전'],p10:['뽑기 10개','10개 충전'],p30:['뽑기 30개','30개 충전']};
+const INFO={pass:['게임패스','뽑기 10개 충전'],passcos:['패스 + 코스프레','뽑기 10개 + 코스프레 체험'],setA:['피규어 A 세트','피규어 A 하나 + 요원 찾기 5회 + 코스프레 무료','figure'],setB:['피규어 B 세트','피규어 B 하나 + 요원 찾기 5회 + 코스프레 무료','figB'],free:['요원 무료 패스','뽑기 10개 · 요원(코스어)만'],p5:['요원 찾기 5회','요원 찾기 전용 5회'],p10:['추가 10회','10회 충전'],p20:['추가 20회','20회 충전'],p30:['추가 30회','30회 충전']};
 /* 피규어 사진·이름은 가격 안내 페이지(pass/)에서 그대로 읽음 */
 let FIGS=null;
 function loadFigs(){ return FIGS||(FIGS=fetch('../pass/index.html').then(r=>{if(!r.ok)throw 0;return r.text();}).then(t=>{const d=new DOMParser().parseFromString(t,'text/html'),o={};
@@ -249,7 +250,7 @@ $('aDel').onclick=function(){arm(this,'등록 해제',()=>api('agentUnreg',{pin:
 /* ---------- 현황 ---------- */
 $('hStat').onclick=()=>{ Promise.all([api('agentStats',{pin:PIN}),api('agentRoster',{})]).then(([s,r])=>{
   const sl=s.sales||{},p=s.prizes||{}; $('sWon').textContent='오늘 '+won(s.won||0);
-  const nm={pass:'게임패스',passcos:'패스+코스',setA:'A세트',setB:'B세트',free:'요원 무료',p1:'뽑기1',p5:'충전5',p10:'충전10',p30:'충전30'};
+  const nm={pass:'게임패스',passcos:'패스+코스',setA:'A세트',setB:'B세트',free:'요원 무료',p1:'뽑기1',p5:'요원5회',p10:'추가10',p20:'추가20',p30:'추가30'};
   $('sTxt').innerHTML='판매 · '+Object.keys(nm).filter(k=>sl[k]).map(k=>nm[k]+' <b>'+sl[k]+'</b>').join(' · ')+
     '<br>선물 · 간식 <b>'+(p.snack||0)+'</b> · 굿즈류 <b>'+(p.mini||0)+'</b> · 미니피규어 <b>'+(p.minifig||0)+'</b> · 피규어A <b>'+(p.figure||0)+'</b> (남음 '+s.figureLeft+') · 피규어B <b>'+(p.figB||0)+'</b> (남음 '+s.figBLeft+') · 스페셜 <b>'+(p.scale||0)+'</b>';
   const by={};r.agents.forEach(a=>by[a.no]=a);
