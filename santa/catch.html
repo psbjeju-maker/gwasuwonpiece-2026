@@ -294,7 +294,7 @@ function li(e,i,flash){return '<li class="'+(norm(e.name)===norm(myName)?'me ':'
 function render(flash){
   var l=board(),top=l.slice(0,10);
   $('rankList').innerHTML=top.length?top.map(function(e,i){return li(e,i,flash)}).join(''):'<li class="empty">12:00 첫 기록을 기다려요</li>';
-  $('bList').innerHTML=top.map(function(e,i){return li(e,i,flash)}).join('');
+  $('bList').innerHTML=top.length?top.map(function(e,i){return li(e,i,flash)}).join(''):'<li style="grid-row:1/6;justify-content:center;text-align:center;font-size:3vw;color:var(--dim);line-height:1.4">QR 찍고 도전!<br>첫 기록을 기다려요</li>';
   var r=myName?rankOf(myName,l):0;
   $('mine').innerHTML=r?esc(myName)+' <b>'+r+'위</b> · '+l[r-1].score.toLocaleString()+'점':'';
   if(lastMine){var rr=rankOf(lastMine,l);$('rRank').innerHTML=rr?rr+'<small>위</small>':'-'}
@@ -342,7 +342,8 @@ $('rAgain').onclick=function(){play(mode)};
 $('rHome').onclick=function(){$('result').hidden=true;render()};
 $('tvBtn').onclick=function(){$('board').hidden=false;try{document.documentElement.requestFullscreen().catch(function(){})}catch(e){}};
 $('bClose').onclick=function(){$('board').hidden=true;try{document.exitFullscreen().catch(function(){})}catch(e){}};
-if(location.hash==='#tv'){$('board').hidden=false;$('upd').hidden=true}
+function tvOn(){if(location.hash==='#tv'){$('board').hidden=false;$('upd').hidden=true}}
+tvOn();window.addEventListener('hashchange',tvOn);
 })();
 </script>
 </body>
