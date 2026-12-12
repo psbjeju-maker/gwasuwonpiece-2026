@@ -31,7 +31,7 @@ header button{border:1px solid rgba(255,255,255,.5);background:none;color:#fff;f
 .gift .p{font-size:24px;font-weight:900;margin:2px 0 6px}
 .gift .say{font-size:15px;font-weight:700;margin-bottom:10px}
 h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid.g3{grid-template-columns:1fr 1fr 1fr}.k.wide{grid-column:1/-1}
 .k{border:0;min-height:64px;font:inherit;font-weight:900;font-size:16px;line-height:1.25;color:#fff;background:var(--green);padding:8px}
 .k small{display:block;font-size:13px;font-weight:700;opacity:.85}
 .k.box{background:#2b5a43}.k.red,.gbtn.red{background:var(--red)}
@@ -89,10 +89,12 @@ h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
     <div class="card">
       <div class="who"><div><div class="nm" id="cNick"></div><div class="sub" id="cSub"></div></div><div class="kinds"><b id="cKinds"></b><span>별</span></div></div>
       <div id="cGift" class="gift" hidden></div>
-      <h3>결제</h3>
+      <h3>공짜로 주기</h3>
+      <div class="grid" id="cFree"></div>
+      <h3>피규어 사면 5개 주기</h3>
       <div class="grid" id="cPay"></div>
-      <h3>뽑기만 충전 (1개 1,000원)</h3>
-      <div class="grid" id="cBox"></div>
+      <h3>결제</h3>
+      <div class="grid g3" id="cBox"></div>
     </div>
     <button class="scan sm next" id="next1"><b>다음 QR 찍기</b></button>
   </div>
@@ -132,7 +134,7 @@ const $=i=>document.getElementById(i), KEY='agent_op_pin';
 let PIN='', CUR=null, AG=null, PHOTO='';
 try{PIN=localStorage.getItem(KEY)||sessionStorage.getItem('agent_staff_pin')||''}catch(e){}
 /* 12-13: 요원 찾기 5회 5,000(요원 찾기 전용) · 피규어 A 26,000 / B 40,000 = 피규어 + 요원 찾기 5회 + 코스프레 무료 · 추가 10/20/30회 */
-const PAY=[['p5','요원 찾기 5회',5000,'요원 찾기 전용'],['setA','피규어 A 26,000',26000,'+ 요원 찾기 5회 + 코스프레'],['setB','피규어 B 40,000',40000,'+ 요원 찾기 5회 + 코스프레']];
+const PAY=[['setA','피규어 A',26000],['setB','피규어 B',40000]];
 const BOX=[['p10',10],['p20',20],['p30',30]];
 function toast(t,bad){const m=$('toast');m.textContent=t;m.className='toast'+(bad?' bad':'');m.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>m.hidden=true,bad?3500:2600);}
 function view(id){['home','cust','agent','stats'].forEach(k=>$(k).hidden=k!==id);window.scrollTo(0,0);}
@@ -183,11 +185,11 @@ function drawCust(v){
     g.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const x=TIERS.find(y=>y.id===b.dataset.w);sheet({title:x.name+' 주기',sub:'별 '+x.s+'개만 써요 · 남은 별은 그대로',fig:x.id,ok:x.name+' 줬어요',run:()=>give(false,x.id)});});
     if($('giveAlt'))$('giveAlt').onclick=()=>sheet({title:v.alt.name+' 주기 (대신)',sub:'별 '+v.alt.s+'개를 써요',fig:v.alt.id,ok:v.alt.name+' 줬어요',run:()=>give(true)});
   } else g.hidden=true;
-  $('cPay').innerHTML=PAY.map(p=>'<button class="k" data-k="'+p[0]+'">'+p[1]+'<small>'+won(p[2])+' · '+p[3]+'</small></button>').join('')+
-    '<button class="k gray wide" data-k="free">요원(코스어) 무료 패스</button>';
-  $('cPay').insertAdjacentHTML('afterbegin','<button class="k" data-k="try" style="background:#2C7A46;color:#fff">첫 판 공짜<small>요원 사진 1번 · 한 사람 한 번</small></button><button class="k" data-k="sns" style="background:#C13584;color:#fff">인스타 인증<small>상자 1개 더 · 한 번</small></button>');
-  $('cBox').innerHTML=BOX.map(b=>'<button class="k box" data-k="'+b[0]+'">'+b[1]+'개<small>'+won(b[1]*1000)+'</small></button>').join('');
-  document.querySelectorAll('#cPay [data-k],#cBox [data-k]').forEach(b=>b.onclick=function(){askBuy(this.dataset.k);});
+  /* 12-13: 공짜 1개(첫 판·인스타, 한 사람 한 번) / 피규어 사면 5개 / 결제 1만·2만·3만 */
+  $('cFree').innerHTML='<button class="k" data-k="try" style="background:#2C7A46">1개 주기<small>첫 판 공짜 · 한 번</small></button><button class="k" data-k="sns" style="background:#C13584">1개 주기<small>인스타 인증 · 한 번</small></button>';
+  $('cPay').innerHTML=PAY.map(p=>'<button class="k red" data-k="'+p[0]+'">5개 주기<small>'+p[1]+' · '+won(p[2])+'</small></button>').join('');
+  $('cBox').innerHTML=BOX.map(b=>'<button class="k box" data-k="'+b[0]+'">'+won(b[1]*1000)+'<small>'+b[1]+'개</small></button>').join('')+'<button class="k gray wide" data-k="free">요원(코스어) 무료 패스</button>';
+  document.querySelectorAll('#cFree [data-k],#cPay [data-k],#cBox [data-k]').forEach(b=>b.onclick=function(){askBuy(this.dataset.k);});
 }
 /* ---------- 확인창: 누르면 아래에서 올라옴 → 받을 것 확인 → 버튼 한 번 (12-08) ---------- */
 const INFO={try:['첫 판 공짜','요원과 사진 1번(한 사람 한 번)'],sns:['인스타 인증 공짜','스토리 #산타왔수다 확인 → 상자 1개 더(한 번)'],pass:['게임패스','뽑기 10개 충전'],passcos:['패스 + 코스프레','뽑기 10개 + 코스프레 체험'],setA:['피규어 A 세트','피규어 A 하나 + 요원 찾기 5회 + 코스프레 무료','figure'],setB:['피규어 B 세트','피규어 B 하나 + 요원 찾기 5회 + 코스프레 무료','figB'],free:['요원 무료 패스','뽑기 10개 · 요원(코스어)만'],p5:['요원 찾기 5회','요원 찾기 전용 5회'],p10:['추가 10회','10회 충전'],p20:['추가 20회','20회 충전'],p30:['추가 30회','30회 충전']};
@@ -215,7 +217,7 @@ function askBuy(k){ const i=INFO[k], p=PAY.find(x=>x[0]===k), n=/^p\d/.test(k)?+
   sheet({title:i[0],sub:i[1],fig:i[2],price:p?p[2]:n?n*1000:0,ok:k==='free'?'무료 패스 주기':k==='try'||k==='sns'?'공짜로 주기':'돈 받았어요',
     /* 다시 시도해도 같은 번호(id)라 두 번 결제되지 않음 */
     run:()=>api('agentBuy',{pin:PIN,short:who,kind:k,tid:id}).then(v=>{drawCust(v);
-      return [k==='try'?'첫 판 공짜 1회':k==='sns'?'상자 1개 더':'뽑기 '+(n||10)+'개 충전',i[2]?i[0].replace(' 세트','')+' 하나를 골라 드리세요':'손님 폰에서 요원 찾기나 상자 까기'];})}); }
+      return [k==='try'?'1개 줬어요 (첫 판 공짜)':k==='sns'?'1개 줬어요 (인스타)':/^set/.test(k)?'5개 줬어요':'뽑기 '+(n||10)+'개 충전',i[2]?i[0].replace(' 세트','')+' 하나를 골라 드리세요':'손님 폰에서 요원 찾기나 상자 까기'];})}); }
 function give(down,want){ return api('agentClaim',{pin:PIN,short:CUR,down:!!down,want:want||''}).then(r=>{drawCust(r);return [r.given.name+' 지급 완료',r.given.note||''];}); }
 
 /* ---------- 요원 ---------- */
