@@ -83,7 +83,7 @@ h1{font-size:30px;font-weight:900;color:#0F4A2E}
     show((ORDER.indexOf(r.teamName)+1)+"번 "+r.teamName+(Q.length>1?" · "+(qi+1)+"/"+Q.length+"곡":""));
     document.getElementById("yt").style.display=it.y?"":"none";
     if(it.y){au.pause();playY(it)}
-    else{if(ytReady)yt.stopVideo();(it.f?loadFile(r):Promise.resolve(it.a)).then(function(url){var a=it.f&&ctx?aub:au;au.pause();aub.pause();a.src=url;return a.play()}).catch(function(){show("재생 실패 · 다시 눌러 주세요")})}
+    else{if(ytReady)yt.stopVideo();(it.f?loadFile(r):Promise.resolve(it.a)).then(function(url){var a=ctx&&(it.f||String(url).indexOf(location.origin)===0)?aub:au;au.pause();aub.pause();a.src=url;return a.play()}).catch(function(){show("재생 실패 · 다시 눌러 주세요")})}
     draw()}
   function next(){if(!playing)return;qi++;if(qi<Q.length)playIt();else{playing=null;stopAll();draw()}}
   au.addEventListener("ended",next);aub.addEventListener("ended",next);
