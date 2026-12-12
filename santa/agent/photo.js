@@ -1,8 +1,8 @@
 /* 12-13 요원 찾기 = 요원과 프레임 사진 찍기 → 저장 → 요원이 오늘 비밀번호(1213) → 선물상자 → 카드
-   game.js 뒤에 불러옴. 프레임은 인생네컷 1컷형 ui/strip1~5.webp(900x1400, 사진 칸 투명, 위 캐릭터는 GPT 조각을 직접 붙임).
+   game.js 뒤에 불러옴. 프레임은 인생네컷 1컷형 ui/strip1~5.webp(1080x1350 = 인스타 4:5, 사진 칸 투명, 위 캐릭터는 GPT 조각을 직접 붙임).
    사진 칸 위치는 HOLES(프레임 만들 때 나온 strip*.json 값) */
 (function () {
-  var W = 900, H = 1520, FV = '?v=1213d', HOLES = /*HOLES*/[{"x":110,"y":440,"w":680,"h":890},{"x":110,"y":440,"w":680,"h":890},{"x":110,"y":440,"w":680,"h":830},{"x":110,"y":440,"w":680,"h":830},{"x":110,"y":440,"w":680,"h":890}]/*END*/, NF = HOLES.length, DECO = HOLES.map(function (h, n) { var i = new Image(); i.src = 'ui/strip' + (n + 1) + '.webp' + FV; return i; }), DN = 0, RAW = null;
+  var W = 1080, H = 1350, FV = '?v=1213f', HOLES = /*HOLES*/[{"x":206,"y":366,"w":668,"h":850},{"x":206,"y":366,"w":668,"h":850},{"x":206,"y":366,"w":668,"h":790},{"x":206,"y":366,"w":668,"h":790},{"x":206,"y":366,"w":668,"h":850}]/*END*/, NF = HOLES.length, DECO = HOLES.map(function (h, n) { var i = new Image(); i.src = 'ui/strip' + (n + 1) + '.webp' + FV; return i; }), DN = 0, RAW = null;
   function fsrc() { return 'ui/strip' + (DN + 1) + '.webp' + FV; }
   function holeCss() { var h = HOLES[DN]; return 'left:' + (h.x / W * 100) + '%;top:' + (h.y / H * 100) + '%;width:' + (h.w / W * 100) + '%;height:' + (h.h / H * 100) + '%'; }
   /* 꾸미기 1~4 고르기(인생네컷처럼 테두리 + 귀퉁이 작은 스티커) */
@@ -43,7 +43,7 @@
   function preview(c) {
     stop(); URL_ = c.toDataURL('image/jpeg', 0.9);
     q('.pfv').innerHTML = '<img class="pfi" src="' + URL_ + '" alt="요원과 찍은 사진">';
-    q('.pft').innerHTML = '꾸미기 고르고 저장 → 요원에게 폰을 건네 주세요' + chips();
+    q('.pft').innerHTML = '프레임 고르고 저장 → 요원에게 폰을 건네 주세요' + chips();
     q('.pfb').innerHTML = '<button class="b sub sm" data-p="r">다시 찍기</button><button class="b" data-p="v">사진 저장</button>';
   }
   function save() {
