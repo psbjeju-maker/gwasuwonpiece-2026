@@ -209,10 +209,10 @@ function sheet(o){
       .catch(e=>{ ok.disabled=no.disabled=false; ok.textContent='다시 시도'; msg.hidden=false; msg.textContent=e.message; }); };
 }
 function askBuy(k){ const i=INFO[k], p=PAY.find(x=>x[0]===k), n=/^[pg]\d/.test(k)?+k.slice(1):0, id=tid(), who=CUR;
-  sheet({title:i[0],sub:i[1],fig:i[2],price:p?p[2]:/^g/.test(k)?0:n?n*1000:0,ok:k==='free'?'무료 패스 주기':/^g/.test(k)?n+'개 주기':'돈 받았어요',
+  sheet({title:i[0],sub:i[1],fig:i[2],price:null,ok:n+'개 주기',
     /* 다시 시도해도 같은 번호(id)라 두 번 결제되지 않음 */
     run:()=>api('agentBuy',{pin:PIN,short:who,kind:k,tid:id}).then(v=>{drawCust(v);
-      return [/^g/.test(k)?n+'개 줬어요':'뽑기 '+(n||10)+'개 충전',i[2]?i[0].replace(' 세트','')+' 하나를 골라 드리세요':'손님 폰에서 요원 찾기나 상자 까기'];})}); }
+      return [n+'개 줬어요',i[2]?i[0].replace(' 세트','')+' 하나를 골라 드리세요':'손님 폰에서 요원 찾기나 상자 까기'];})}); }
 function give(down,want){ return api('agentClaim',{pin:PIN,short:CUR,down:!!down,want:want||''}).then(r=>{drawCust(r);return [r.given.name+' 지급 완료',r.given.note||''];}); }
 
 /* ---------- 요원 ---------- */
@@ -247,10 +247,9 @@ $('aDel').onclick=function(){arm(this,'등록 해제',()=>api('agentUnreg',{pin:
 
 /* ---------- 현황 ---------- */
 $('hStat').onclick=()=>{ Promise.all([api('agentStats',{pin:PIN}),api('agentRoster',{})]).then(([s,r])=>{
-  const sl=s.sales||{},p=s.prizes||{}; $('sWon').textContent='오늘 '+won(s.won||0);
+  const sl=s.sales||{},p=s.prizes||{}; $('sWon').hidden=true;
   const nm={pass:'게임패스',passcos:'패스+코스',setA:'A세트',setB:'B세트',free:'요원 무료',p1:'뽑기1',p5:'요원5회',p10:'추가10',p20:'추가20',p30:'추가30'};
-  $('sTxt').innerHTML='판매 · '+Object.keys(nm).filter(k=>sl[k]).map(k=>nm[k]+' <b>'+sl[k]+'</b>').join(' · ')+
-    '<br>선물 · 간식 <b>'+(p.snack||0)+'</b> · 굿즈류 <b>'+(p.mini||0)+'</b> · 미니피규어 <b>'+(p.minifig||0)+'</b> · 피규어A <b>'+(p.figure||0)+'</b> (남음 '+s.figureLeft+') · 피규어B <b>'+(p.figB||0)+'</b> (남음 '+s.figBLeft+') · 스페셜 <b>'+(p.scale||0)+'</b>';
+  $('sTxt').innerHTML='선물 · 간식 <b>'+(p.snack||0)+'</b> · 굿즈류 <b>'+(p.mini||0)+'</b> · 미니피규어 <b>'+(p.minifig||0)+'</b> · 피규어A <b>'+(p.figure||0)+'</b> (남음 '+s.figureLeft+') · 피규어B <b>'+(p.figB||0)+'</b> (남음 '+s.figBLeft+') · 스페셜 <b>'+(p.scale||0)+'</b>';
   const by={};r.agents.forEach(a=>by[a.no]=a);
   $('sList').innerHTML=Array.from({length:25},(_,i)=>{const a=by[i+1];return '<button class="it'+(a&&a.active?'':' off')+'" data-no="'+(i+1)+'">'+(a&&a.photo?'<img src="'+a.photo+'" alt="">':'<div class="q">'+(i+1)+'</div>')+(i+1)+'. '+(a?esc(a.name):'비어 있음')+'</button>';}).join('');
   document.querySelectorAll('#sList [data-no]').forEach(b=>b.onclick=()=>openAgent({no:+b.dataset.no}));
