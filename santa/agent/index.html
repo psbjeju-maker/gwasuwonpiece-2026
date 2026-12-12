@@ -42,7 +42,7 @@ if(/[?&]a=/.test(location.search))location.replace('../pass/?from=agent');</scri
 
     <section class="sc" id="sc-gift"><div class="sheet"><div class="sh-h"><h2>선물</h2><span class="cnt" id="gfCnt"></span></div><div class="scr" id="gfBody"></div></div></section>
 
-    <nav id="tabs"><button data-t="find" id="tb-find">요원</button><button data-t="draw" id="tb-draw" class="on">뽑기</button><button data-t="dex" id="tb-dex">도감<span class="dot" id="dt-dex" hidden></span></button><button data-t="gift" id="tb-gift">선물<span class="dot" id="dt-gift" hidden></span></button></nav>
+    <nav id="tabs"><button data-t="find" id="tb-find">요원</button><button data-t="draw" id="tb-draw" class="on">뽑기</button><button data-t="dex" id="tb-dex">도감<span class="dot" id="dt-dex" hidden></span></button><button data-t="gift" id="tb-gift">선물<span class="dot" id="dt-gift" hidden></span></button><button data-t="vote" id="tb-vote">투표<span class="dot" id="dt-vote" hidden></span></button></nav>
   </div>
 
   <div id="reveal"><div id="fx"></div><div id="rvDots" class="num"></div><button id="rvAll" class="b sm yel">모두 공개</button><div id="rvSrc"></div><div id="rvStage"></div><div id="rvTap"></div><div id="rvGrid"></div><div id="rvMs"></div><button id="rvOk" class="b yel">확인</button></div>
@@ -51,7 +51,7 @@ if(/[?&]a=/.test(location.search))location.replace('../pass/?from=agent');</scri
 <script>
 (function(){var q=function(i){return document.getElementById(i)},p=function(i,h){q(i).insertAdjacentHTML('afterbegin',h)};
 p('pStar',ART.icon('star'));p('pDraw',ART.icon('box'));q('pDraw').querySelector('.add').innerHTML=ART.icon('plus');p('mnu',ART.icon('menu'));
-p('tb-find',ART.icon('find'));p('tb-draw',ART.icon('box'));p('tb-dex',ART.icon('dex'));p('tb-gift',ART.icon('gift'));
+p('tb-find',ART.icon('find'));p('tb-draw',ART.icon('box'));p('tb-dex',ART.icon('dex'));p('tb-gift',ART.icon('gift'));p('tb-vote',ART.icon('star'));
 q('box').innerHTML=ART.box();q('stand').innerHTML=ART.stand();q('tRig').innerHTML=ART.stand();})();
 window.SFX_BGM=true;
 </script>

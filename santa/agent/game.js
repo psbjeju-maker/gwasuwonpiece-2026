@@ -63,7 +63,12 @@ function go(t) {
   cur_tab = t; for (var id in OF) if (OF[id] === t) put(id);
   TABS.forEach(function (x) { $('sc-' + x).classList.toggle('on', x === t); $('tb-' + x).classList.toggle('on', x === t); });
 }
-$('tabs').onclick = function (e) { var b = e.target.closest('button'); if (b && b.dataset.t !== cur_tab) { tick(); go(b.dataset.t); } };
+$('tabs').onclick = function (e) { var b = e.target.closest('button'); if (b && b.dataset.t === 'vote') { location.href = '../stagevote.html' + (window.PRACTICE ? '?practice=1' : ''); return; } if (b && b.dataset.t !== cur_tab) { tick(); go(b.dataset.t); } };
+/* 무대 투표: 서버가 열리면(open) 투표 탭에 빨간 점. 현장 QR로 받은 키(sv_k)가 있을 때만 확인 */
+(function () { var k = ''; try { k = window.PRACTICE ? 'practice' : (localStorage.getItem('sv_k') || ''); } catch (e) {} if (!k) return;
+  var vid = ''; try { vid = localStorage.getItem('sv_vid' + (window.PRACTICE ? '_p' : '')) || ''; } catch (e) {} if (!/^[a-f0-9]{32}$/.test(vid)) vid = '0'.repeat(32);
+  function chk() { fetch('https://asia-northeast3-psbjeju-kuji.cloudfunctions.net/stageGet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: { k: k, ev: 'stage', vid: vid, my: 0 } }) }).then(function (r) { return r.json(); }).then(function (j) { var d = $('dt-vote'); if (d && j.result) d.hidden = j.result.status !== 'open'; }).catch(function () {}); }
+  chk(); setInterval(function () { if (!document.hidden) chk(); }, 15000); })();
 
 /* ===== 점수판: 별은 카드 연출이 끝난 뒤 날아와서 숫자가 오른다 ===== */
 var hudS = null;
