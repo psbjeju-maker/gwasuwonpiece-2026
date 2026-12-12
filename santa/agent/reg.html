@@ -39,6 +39,7 @@ input,select{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:1
     <div id="done" style="display:none;text-align:center;margin-top:10px">
       <b>요원 폰으로 아래 QR을 찍게 해 주세요</b><br><small>휴식 중 / 활동 중 버튼 페이지</small>
       <div id="qr"></div>
+      <a id="meGo" style="display:block;margin-top:12px;padding:14px;border-radius:14px;background:#123D2A;color:#fff;font-weight:900;text-decoration:none">이 폰이 요원 폰이면 누르기</a>
     </div>
   </div>
   <div class="card"><b>등록된 요원</b><div class="list" id="list"></div></div>
@@ -76,7 +77,7 @@ $('save').onclick=function(){
   api('agentReg',{no:Number($('no').value)||0,name:name,pw:$('pw').value.trim(),photo:PHOTO}).then(function(r){
     msg('★ '+r.no+'번 '+r.name+' 등록 완료 — 명찰 '+r.no+'번');
     var url=location.href.replace(/reg\.html.*$/,'me.html')+'?no='+r.no+'&t='+r.token;
-    $('done').style.display='block'; $('qr').innerHTML=''; new QRCode($('qr'),{text:url,width:200,height:200});
+    $('done').style.display='block'; $('meGo').href=url; $('qr').innerHTML=''; new QRCode($('qr'),{text:url,width:200,height:200});
     $('name').value=''; $('pw').value=''; PHOTO=''; $('prev').style.display='none'; $('photo').value=''; list();
   }).catch(function(e){msg(e.message);}).then(function(){$('save').disabled=false;});
 };

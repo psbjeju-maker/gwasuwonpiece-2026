@@ -65,6 +65,7 @@ p{color:#6B7186;font-weight:700;margin-top:12px}
     <input id="pw" maxlength="20" placeholder="손님이 외칠 암호 (20자 이내)">
     <button class="btn go" id="pwSave">저장</button>
   </div>
+  <button class="btn go" id="giftGo" hidden>뽑기 10개 받기</button>
   <button class="btn tagb" id="tagGo" hidden>명찰 QR 띄우기</button>
   <p id="msg"></p>
 </div>
@@ -80,7 +81,10 @@ var PRE=!/[?&]practice/.test(location.search) && Date.now()<Date.parse('2026-12-
 var LK='agent_pre_'+no, L=(function(){try{return JSON.parse(localStorage.getItem(LK))||{};}catch(e){return {};}})();
 function saveL(){try{localStorage.setItem(LK,JSON.stringify(L));}catch(e){}}
 var $=function(i){return document.getElementById(i)};
-function show(a){ A=a; $('nm').textContent=a.no+'번 '+a.name;
+/* 12-13: 요원은 뽑기 10개 자동. 같은 폰의 게임 화면이 받아 감 */
+function gift(){ if(PRE||/[?&]practice/.test(location.search))return; try{ if(localStorage.getItem('agent_gift_done'))return; localStorage.setItem('agent_gift',JSON.stringify({no:no,t:t})); $('giftGo').hidden=false; }catch(e){} }
+$('giftGo').onclick=function(){ location.href='index.html'; };
+function show(a){ A=a; gift(); $('nm').textContent=a.no+'번 '+a.name;
   if(PH){$('ph').src=PH;} else if(a.photo){$('ph').src=a.photo;} else $('ph').removeAttribute('src');
   $('phGo').hidden=!!a.photo||!!PH; $('phOk').hidden=!PH;
   $('pwBox').hidden=false; if(document.activeElement!==$('name'))$('name').value=a.name||''; if(document.activeElement!==$('pw'))$('pw').value=a.pw||'';
