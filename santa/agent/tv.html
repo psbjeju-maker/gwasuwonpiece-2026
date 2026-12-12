@@ -15,7 +15,7 @@ body{font-family:JG,Pretendard,sans-serif;color:#fff}
 #snow{position:absolute;inset:0;pointer-events:none}
 #snow i{position:absolute;top:-20px;border-radius:50%;background:#fff;animation:fall linear infinite}
 @keyframes fall{to{transform:translate(var(--dx),1120px)}}
-.sc{position:absolute;left:0;right:0;top:0;height:930px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;opacity:0;transition:opacity 1.2s ease}
+.sc{position:absolute;left:0;right:0;top:0;height:920px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;opacity:0;transition:opacity 1.2s ease}
 .sc.on{opacity:1}
 /* 하나씩: 아래에서 살짝 떠오르며 천천히 */
 .p{opacity:0;transform:translateY(34px);transition:opacity 1.1s ease,transform 1.3s cubic-bezier(.2,.7,.2,1)}
@@ -24,12 +24,17 @@ body{font-family:JG,Pretendard,sans-serif;color:#fff}
 .t2{font-size:110px;letter-spacing:-.04em;text-shadow:0 7px 0 #7E0C18}
 .y{color:#FFE14D}
 .ban{background:#FFF7E6;border-radius:44px;padding:26px 50px;box-shadow:0 10px 0 #7E0C18}
-.ban img{width:1260px;display:block}
+.ban img{width:1180px;display:block}
 .row{display:flex;gap:34px;align-items:flex-end;justify-content:center}
 .row .p{transform:translateY(60px) scale(.92)}
 .row .p.in{transform:none}
 .fr{width:250px;filter:drop-shadow(0 14px 18px rgba(60,0,10,.45))}
-.fr.big{width:330px}
+/* 첫 장면: 프레임 3장이 왼쪽 아래에서 대각선으로 천천히 들어와 겹침 */
+.row.stk{display:block;position:relative;width:860px;height:470px}
+.stk .fr{position:absolute;width:250px}
+.row.stk .p{transform:translate(-420px,380px) rotate(calc(var(--r) - 28deg));transition:opacity 1.4s ease,transform 1.9s cubic-bezier(.2,.75,.25,1)}
+.row.stk .p.in{transform:rotate(var(--r))}
+.fr.big{width:280px}
 .box{width:260px;filter:drop-shadow(0 14px 18px rgba(60,0,10,.4))}
 .arw{font-size:90px;color:#FFE14D;align-self:center}
 .price{background:#FFE14D;color:#B81828;border-radius:40px;padding:22px 60px;font-size:120px;letter-spacing:-.03em;box-shadow:0 10px 0 #C79A00}
@@ -55,8 +60,10 @@ body{font-family:JG,Pretendard,sans-serif;color:#fff}
   <div class="sc">
     <div class="p ban"><img src="ui/tv/title.webp?v=1213" alt="코스프레 옷 입고 요원 찾기!"></div>
     <div class="p t1">요원을 찾으면 <span class="y">같이 사진 찰칵!</span></div>
-    <div class="row">
-      <img class="p fr" src="ui/tv/sample1.webp?v=1213b" alt=""><img class="p fr" src="ui/tv/sample2.webp?v=1213b" alt=""><img class="p fr" src="ui/tv/sample3.webp?v=1213b" alt=""><img class="p fr" src="ui/tv/sample4.webp?v=1213b" alt=""><img class="p fr" src="ui/tv/sample5.webp?v=1213b" alt="">
+    <div class="row stk">
+      <img class="p fr" style="--r:-13deg;left:120px;top:30px" src="ui/tv/sample5.webp?v=1213b" alt="">
+      <img class="p fr" style="--r:2deg;left:315px;top:0;z-index:2" src="ui/tv/sample4.webp?v=1213b" alt="">
+      <img class="p fr" style="--r:15deg;left:510px;top:35px;z-index:3" src="ui/tv/sample2.webp?v=1213b" alt="">
     </div>
   </div>
 
@@ -103,7 +110,7 @@ function later(f, ms) { T.push(setTimeout(f, ms)); }
 function play() {
   var sc = SC[si], t = 600; sc.classList.add('on');
   [].forEach.call(sc.children, function (el) {
-    if (el.classList.contains('row')) { [].forEach.call(el.querySelectorAll('.p'), function (x, j) { later(function () { x.classList.add('in'); }, t + j * 450); }); t += el.querySelectorAll('.p').length * 450 + 600; }
+    if (el.classList.contains('row')) { [].forEach.call(el.querySelectorAll('.p'), function (x, j) { later(function () { x.classList.add('in'); }, t + j * 700); }); t += el.querySelectorAll('.p').length * 700 + 900; }
     else { later(function () { el.classList.add('in'); }, t); t += 1600; }
   });
   later(function () {
