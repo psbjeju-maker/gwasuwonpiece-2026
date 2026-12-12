@@ -63,11 +63,16 @@ function go(t) {
   cur_tab = t; for (var id in OF) if (OF[id] === t) put(id);
   TABS.forEach(function (x) { $('sc-' + x).classList.toggle('on', x === t); $('tb-' + x).classList.toggle('on', x === t); });
 }
-$('tabs').onclick = function (e) { var b = e.target.closest('button'); if (b && b.dataset.t === 'vote') { location.href = '../stagevote.html' + (window.PRACTICE ? '?practice=1' : ''); return; } if (b && b.dataset.t !== cur_tab) { tick(); go(b.dataset.t); } };
-/* 무대 투표: 서버가 열리면(open) 투표 탭에 빨간 점. 현장 QR로 받은 키(sv_k)가 있을 때만 확인 */
-(function () { var k = ''; try { k = window.PRACTICE ? 'practice' : (localStorage.getItem('sv_k') || ''); } catch (e) {} if (!k) return;
+$('tabs').onclick = function (e) { var b = e.target.closest('button'); if (b && b.dataset.t === 'vote') { location.href = '../stagevote.html' + (window.PRACTICE ? '?practice=1' : '?ev=stage&k=' + (localStorage.getItem('sv_k') || '4c673434be')); return; } if (b && b.dataset.t !== cur_tab) { tick(); go(b.dataset.t); } };
+/* 무대 투표: 게임에 들어오면 바로 확인. 열려 있으면 큰 창으로 안내, 투표 탭엔 빨간 점. 현장 키(sv_k)는 없으면 현장 QR 키로 */
+(function () { var k = ''; try { k = window.PRACTICE ? 'practice' : (localStorage.getItem('sv_k') || '4c673434be'); } catch (e) { k = '4c673434be'; }
   var vid = ''; try { vid = localStorage.getItem('sv_vid' + (window.PRACTICE ? '_p' : '')) || ''; } catch (e) {} if (!/^[a-f0-9]{32}$/.test(vid)) vid = '0'.repeat(32);
-  function chk() { fetch('https://asia-northeast3-psbjeju-kuji.cloudfunctions.net/stageGet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: { k: k, ev: 'stage', vid: vid, my: 0 } }) }).then(function (r) { return r.json(); }).then(function (j) { var d = $('dt-vote'); if (d && j.result) d.hidden = j.result.status !== 'open'; }).catch(function () {}); }
+  var shown = false, url = '../stagevote.html' + (window.PRACTICE ? '?practice=1' : '?ev=stage&k=' + k);
+  function pop() { if (shown) return; shown = true; var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(10,30,22,.82);display:flex;align-items:center;justify-content:center;padding:24px';
+    d.innerHTML = '<div style="background:#fff;border-radius:22px;padding:26px 22px;text-align:center;max-width:340px;width:100%"><div style="font-size:26px;font-weight:900;color:#0F4A2E">무대 투표 열렸어요!</div><div style="font-size:16px;margin:8px 0 18px;color:#55607a">마음에 든 팀에 한 표</div><a href="' + url + '" style="display:block;background:#C8102E;color:#fff;font-size:22px;font-weight:900;border-radius:999px;padding:16px;text-decoration:none">투표하러 가기 ▶</a><button id="vpX" style="margin-top:12px;border:0;background:none;color:#8a8f9c;font-size:15px;font-weight:700">나중에</button></div>';
+    document.body.appendChild(d); d.querySelector('#vpX').onclick = function () { d.remove(); }; }
+  function chk() { fetch('https://asia-northeast3-psbjeju-kuji.cloudfunctions.net/stageGet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: { k: k, ev: 'stage', vid: vid, my: 0 } }) }).then(function (r) { return r.json(); }).then(function (j) { var d = $('dt-vote'), open = j.result && j.result.status === 'open'; if (d) d.hidden = !open; if (open) pop(); }).catch(function () {}); }
   chk(); setInterval(function () { if (!document.hidden) chk(); }, 15000); })();
 
 /* ===== 점수판: 별은 카드 연출이 끝난 뒤 날아와서 숫자가 오른다 ===== */
