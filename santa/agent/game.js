@@ -117,9 +117,9 @@ function render(v) {
   /* 요원 */
   var gm = v.game, list = [];
   if (playing) {
-    /* 충전 뒤에 등록된 요원도 바로 보이게: 안 찾은 요원이 15명이 될 때까지 채움(서버도 같은 기준으로 인정) */
-    list = gm.list.slice(); var room = 15 - list.filter(function (no) { return gm.found.indexOf(no) < 0; }).length;
-    Object.keys(ROSTER).map(Number).forEach(function (no) { if (room > 0 && list.indexOf(no) < 0) { list.push(no); room--; } });
+    /* 12-13: 등록한 요원은 전원 보여 줌(충전 뒤 등록 포함), 지운 요원은 뺌 */
+    list = gm.list.filter(function (no) { return ROSTER[no] || gm.found.indexOf(no) >= 0; });
+    Object.keys(ROSTER).map(Number).forEach(function (no) { if (list.indexOf(no) < 0) list.push(no); });
     list.sort(function (a, b) { return a - b; });
   }
   html('agCnt', playing && list.length ? '찾은 요원 <b class="num">' + gm.found.length + '</b>' : '');

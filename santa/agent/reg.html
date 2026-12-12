@@ -40,7 +40,6 @@ input,select{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:1
       <b>요원 폰으로 아래 QR을 찍게 해 주세요</b><br><small>휴식 중 / 활동 중 버튼 페이지</small>
       <div id="qr"></div>
     </div>
-    <button class="btn gray" id="del">이 번호 등록 지우기</button>
   </div>
   <div class="card"><b>등록된 요원</b><div class="list" id="list"></div></div>
 </div>
@@ -62,7 +61,14 @@ $('photo').onchange=function(){
   img.onerror=function(){ $('pnote').textContent='이 파일은 그림으로 못 읽어서 사진 없이 등록돼요 (이름만 저장)'; $('pnote').style.color='#c8202f'; };
   img.src=URL.createObjectURL(f);
 };
-function list(){ api('agentRoster',{}).then(function(r){ $('list').innerHTML=r.agents.map(function(a){return '<div class="it">'+(a.photo?'<img src="'+a.photo+'">':'')+a.no+'. '+esc(a.name)+(a.active?'':' (휴식)')+'</div>';}).join('')||'없음'; }); }
+function list(){ return api('agentRoster',{}).then(function(r){ $('list').innerHTML=r.agents.map(function(a){return '<div class="it">'+(a.photo?'<img src="'+a.photo+'">':'')+'<span style="display:block">'+a.no+'. '+esc(a.name)+(a.active?'':' (휴식)')+'</span><button type="button" data-del="'+a.no+'" style="display:block;width:100%;margin-top:4px;padding:10px 0;border:0;border-radius:10px;background:#c8202f;color:#fff;font-weight:800;font-size:15px">지우기</button></div>';}).join('')||'없음'; }); }
+/* 12-13: 번호 선택칸 방식은 안 지워지는 것처럼 보였음 → 줄마다 [지우기], 두 번 누르면 삭제하고 그 자리에서 결과 표시 */
+$('list').onclick=function(e){
+  var b=e.target.closest('[data-del]'); if(!b||b.disabled)return;
+  if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='한 번 더';setTimeout(function(){b.dataset.c='';b.textContent='지우기';},4000);return;}
+  b.disabled=true; b.textContent='지우는 중…';
+  api('agentUnreg',{no:Number(b.dataset.del)}).then(function(){ b.textContent='지웠어요'; return list(); }).catch(function(x){ b.disabled=false; b.dataset.c=''; b.textContent='지우기'; alert(x.message); });
+};
 $('save').onclick=function(){
   var name=$('name').value.trim();
   if(!name)return msg('캐릭터 이름을 적어 주세요');
@@ -73,11 +79,6 @@ $('save').onclick=function(){
     $('done').style.display='block'; $('qr').innerHTML=''; new QRCode($('qr'),{text:url,width:200,height:200});
     $('name').value=''; $('pw').value=''; PHOTO=''; $('prev').style.display='none'; $('photo').value=''; list();
   }).catch(function(e){msg(e.message);}).then(function(){$('save').disabled=false;});
-};
-$('del').onclick=function(){
-  var b=this; if(!Number($('no').value)){msg('지울 번호를 골라 주세요');return;} if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent=$('no').value+'번 지우기 확인 (한 번 더)';return;}
-  b.dataset.c=''; b.textContent='이 번호 등록 지우기';
-  api('agentUnreg',{no:Number($('no').value)}).then(function(){msg('지웠어요');list();}).catch(function(e){msg(e.message);});
 };
 list();
 </script>
