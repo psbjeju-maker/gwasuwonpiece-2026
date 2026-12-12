@@ -214,7 +214,9 @@ var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function norm(s){return String(s||'').trim().toLowerCase()}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
-function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+/* ?test=1 : 서버 시험용 — 랭킹전을 지금 열고, 기록은 진짜 순위와 섞이지 않게 별도 day(test-MM-DD)에 저장 */
+var TEST=/[?&]test=1/.test(location.search);
+function today(){var d=new Date(),m=('0'+(d.getMonth()+1)).slice(-2),dd=('0'+d.getDate()).slice(-2);return TEST?'test-'+m+'-'+dd:d.getFullYear()+'-'+m+'-'+dd}
 
 /* ---------- 아이콘 (평평한 도형) ---------- */
 var IC={
@@ -236,7 +238,7 @@ $('nick').value=myName;
 
 /* ---------- 연습 횟수 / 랭킹전 시간 ---------- */
 /* 행사 시작(eventStart) 전에는 연습만 무제한. 시작 시각이 지나면 최고 기록을 한 번 지우고 연습 하루 2번 + 12:00 랭킹전 */
-var forceRank=/[?&]rank=1/.test(location.search);
+var forceRank=TEST||/[?&]rank=1/.test(location.search);
 var LIVE=forceRank||/[?&]live=1/.test(location.search)||Date.now()>=Date.parse(D.eventStart||'2026-12-12T10:00:00+09:00');
 if(LIVE&&ls('santa_catch_live')!=='1'){try{localStorage.removeItem('santa_catch_best')}catch(e){}ls('santa_catch_live','1')}
 function pracKey(){return 'santa_catch_prac_'+today()}
