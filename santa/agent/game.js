@@ -368,11 +368,16 @@ function tutorial(done) {
   s1();
 }
 
+/* 12-13: 요원 화면(me.html)을 연 폰은 뽑기 10개 자동 충전 */
+function agentGift() {
+  var g; try { g = JSON.parse(localStorage.getItem('agent_gift') || 'null'); } catch (e) { } if (!g || !S.pid) return;
+  return api('agentSelf', { no: g.no, t: g.t, gift: S.pid }).then(function () { try { localStorage.removeItem('agent_gift'); localStorage.setItem('agent_gift_done', '1'); } catch (e) { } return refresh(); }).catch(function () { });
+}
 /* ===== 시작 화면 ===== */
 function boot(fresh) {
   var inn = !!S.pid; $('title').hidden = inn; $('main').hidden = !inn; if (!inn) return; fit(); closeM();
   var next = function () { if (!tutSeen() && !(V && V.kinds > 0)) tutorial(); };
-  var rd = loadRoster().then(refresh); if (fresh) idCard(next); else rd.then(next);
+  var rd = loadRoster().then(refresh).then(agentGift); if (fresh) idCard(next); else rd.then(next);
 }
 function form(old) {
   openM('<h3>' + (old ? '다시하기' : '시작하기') + '</h3><p>' + (old ? '내 닉네임과 비밀번호' : '닉네임과 비밀번호를 정해 주세요') + '</p><input class="fi" id="fN" maxlength="10" placeholder="닉네임" autocomplete="off"><input class="fi" id="fP" maxlength="4" placeholder="비밀번호 숫자 4자리" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><div class="er" id="fE"></div><button class="b" id="fG" style="margin-top:6px">' + (old ? '이어서 하기' : '시작') + '</button>' + (old ? '<p class="nt">기억 안 나면 부스에서 닉네임으로 찾아 드려요</p>' : ''), { mid: 1 });
