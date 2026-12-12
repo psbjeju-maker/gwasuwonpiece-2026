@@ -62,7 +62,7 @@ h1{font-size:30px;font-weight:900;color:#0F4A2E}
     }).join("");
   }
   // 재생: 한 번 누르면 그 팀 곡을 이 화면에서 순서대로 자동 재생(2곡이면 끝나면 다음 곡)
-  var au=new Audio(),playing=null,cache={},Q=[],qi=0,yt=null,ytReady=false,pend=null;
+  var au=new Audio(),aub=new Audio(),playing=null,cache={},Q=[],qi=0,yt=null,ytReady=false,pend=null;
   window.onYouTubeIframeAPIReady=function(){yt=new YT.Player("yt",{width:"100%",height:"100%",playerVars:{autoplay:1,rel:0,playsinline:1},
     events:{onReady:function(){ytReady=true;if(pend){var p=pend;pend=null;playY(p)}},
       onStateChange:function(e){if(e.data===0&&Date.now()-loadAt>2500)next()},
@@ -71,17 +71,23 @@ h1{font-size:30px;font-weight:900;color:#0F4A2E}
   /* 끝 시간(end=초)이 있으면 거기서 끊고 다음 곡으로 */
   var loadAt=0; /* 곡을 바꾼 직후 앞 곡의 '끝남' 신호가 한 번 더 와서 2곡이 바로 넘어가는 것 막기 */
   function playY(it){if(!ytReady){pend=it;return}loadAt=Date.now();var o={videoId:it.y,startSeconds:it.s||0};if(it.e)o.endSeconds=it.e;yt.loadVideoById(o)}
-  function stopAll(){au.pause();if(ytReady)yt.stopVideo();document.getElementById("pl").hidden=true}
+  /* 소리 키우기: 올린 파일은 Web Audio로 약 3.5배(+11dB) 키우고 리미터로 찌그러짐 막기. 유튜브·링크는 원래 소리 */
+  var BOOST=3.5,ctx=null;
+  function boostInit(){if(ctx){if(ctx.state==="suspended")ctx.resume();return}
+    try{var C=window.AudioContext||window.webkitAudioContext;ctx=new C();var src=ctx.createMediaElementSource(aub),g=ctx.createGain(),lim=ctx.createDynamicsCompressor();
+      g.gain.value=BOOST;lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=0.002;lim.release.value=0.15;
+      src.connect(g);g.connect(lim);lim.connect(ctx.destination);ctx.resume()}catch(e){ctx=null}}
+  function stopAll(){au.pause();aub.pause();if(ytReady)yt.stopVideo();document.getElementById("pl").hidden=true}
   function show(t){document.getElementById("pl").hidden=false;document.getElementById("plT").textContent=t}
   function playIt(){var r=rows.filter(function(x){return x._id===playing})[0],it=Q[qi];if(!r||!it)return;
     show((ORDER.indexOf(r.teamName)+1)+"번 "+r.teamName+(Q.length>1?" · "+(qi+1)+"/"+Q.length+"곡":""));
     document.getElementById("yt").style.display=it.y?"":"none";
     if(it.y){au.pause();playY(it)}
-    else{if(ytReady)yt.stopVideo();(it.f?loadFile(r):Promise.resolve(it.a)).then(function(url){au.src=url;return au.play()}).catch(function(){show("재생 실패 · 다시 눌러 주세요")})}
+    else{if(ytReady)yt.stopVideo();(it.f?loadFile(r):Promise.resolve(it.a)).then(function(url){var a=it.f&&ctx?aub:au;au.pause();aub.pause();a.src=url;return a.play()}).catch(function(){show("재생 실패 · 다시 눌러 주세요")})}
     draw()}
   function next(){if(!playing)return;qi++;if(qi<Q.length)playIt();else{playing=null;stopAll();draw()}}
-  au.addEventListener("ended",next);
-  window.SM={yt:function(){return yt},au:au,q:function(){return{playing:playing,qi:qi,n:Q.length}}}; /* 점검용 */
+  au.addEventListener("ended",next);aub.addEventListener("ended",next);
+  window.SM={yt:function(){return yt},au:au,aub:aub,q:function(){return{playing:playing,qi:qi,n:Q.length}}}; /* 점검용 */
   function loadFile(r){
     if(cache[r._id])return Promise.resolve(cache[r._id]);
     var ps=[];for(var i=0;i<r.musicN;i++)ps.push(db.collection("santaStageMusic").doc(r._id+"_"+i).get());
@@ -95,7 +101,7 @@ h1{font-size:30px;font-weight:900;color:#0F4A2E}
     var a=e.target.closest("a[data-play]");
     if(a){e.preventDefault();var id=a.dataset.play,r=rows.filter(function(x){return x._id===id})[0];
       if(playing===id){playing=null;stopAll();draw();return}
-      stopAll();playing=id;Q=items(r);qi=0;playIt();
+      boostInit();stopAll();playing=id;Q=items(r);qi=0;playIt();
       return}
     if(e.target.closest("#plStop")){playing=null;stopAll();draw();return}
     var b=e.target.closest("button[data-k]");if(!b)return;done(b.dataset.k,!done(b.dataset.k));draw()});
