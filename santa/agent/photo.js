@@ -1,4 +1,5 @@
-/* 12-13 요원 찾기 = [사진 찍을래요?] 예 → 프레임 사진 찍기 → 저장 → 요원 확인 코드(67) / 아니요 → 바로 요원 확인 코드(67) → 선물상자 → 카드
+/* 12-13 요원 찾기 = [사진 찍을래요?] 예 → 프레임 사진 찍기 → 저장 → 요원 명찰 QR 찍기(어제와 같음) / 아니요 → 바로 QR 찍기 → 카드
+   (요원이 손님 폰을 받아 코드 누르는 방식은 폐기: 폰 떨어뜨림 위험, 12-13 사장님)
    game.js 뒤에 불러옴. 프레임은 인생네컷 1컷형 ui/strip1~5.webp(1080x1350 = 인스타 4:5, 사진 칸 투명, 위 캐릭터는 GPT 조각을 직접 붙임).
    사진 칸 위치는 HOLES(프레임 만들 때 나온 strip*.json 값) */
 (function () {
@@ -43,11 +44,11 @@
   function preview(c) {
     stop(); URL_ = c.toDataURL('image/jpeg', 0.9);
     q('.pfv').innerHTML = '<img class="pfi" src="' + URL_ + '" alt="요원과 찍은 사진">';
-    q('.pft').innerHTML = '프레임 고르고 저장 → 요원에게 폰을 건네 주세요' + chips();
-    q('.pfb').innerHTML = '<button class="b sub sm" data-p="r">다시 찍기</button><button class="b" data-p="v">사진 저장</button>';
+    q('.pft').innerHTML = '프레임 고르고 저장 → 요원 명찰 QR 찍기' + chips();
+    q('.pfb').innerHTML = '<button class="b sub sm" data-p="r">다시 찍기</button><button class="b" data-p="v">저장하고 QR 찍기</button>';
   }
   function save() {
-    var done = function () { keypad(); };
+    var done = function () { close(); setTimeout(scan, 200); };
     var name = '산타왔수다_요원' + NO + '.jpg';
     fetch(URL_).then(function (r) { return r.blob(); }).then(function (b) {
       var f = new File([b], name, { type: 'image/jpeg' });
