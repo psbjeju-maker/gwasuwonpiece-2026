@@ -51,14 +51,14 @@
   function save() {
     var name = '산타왔수다_요원' + NO + '.jpg';
     fetch(URL_).then(function (r) { return r.blob(); }).then(function (b) { dl(URL.createObjectURL(b)); }).catch(function () { dl(URL_); });
-    function dl(href) { var a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove(); try { msg('사진을 저장했어요'); } catch (e) { } setTimeout(function () { close(); setTimeout(scan, 200); }, 600); }
+    function dl(href) { var a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove(); try { msg('사진을 저장했어요'); } catch (e) { } setTimeout(function () { var n = NO; close(); setTimeout(function () { scan(n); }, 200); }, 600); }
   }
   /* 요원이 누르는 비밀번호 칸 */
   function keypad() {
     var k = '', a = ROSTER[NO] || {};
     q('.pfv').innerHTML = URL_ ? '<img class="pfi sm" src="' + URL_ + '" alt="">' : (a.photo ? '<img class="pfi sm" src="' + a.photo + '" alt="">' : '');
     q('.pfv').hidden = !URL_ && !a.photo;
-    q('.pft').innerHTML = '<b>요원님!</b> 확인 코드를 눌러 주세요<div class="pfd"><i></i><i></i></div>';
+    q('.pft').innerHTML = '<b>요원님!</b> 확인 번호를 눌러 주세요<div class="pfd"><i></i><i></i></div>';
     q('.pfb').innerHTML = '<div class="pfk">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 'x', 0, '<'].map(function (d) { return '<button data-k="' + d + '">' + (d === 'x' ? '닫기' : d === '<' ? '지우기' : d) + '</button>'; }).join('') + '</div>';
     q('.pfk').onclick = function (e) {
       var b = e.target.closest('[data-k]'); if (!b) return; var d = b.dataset.k; tick();
@@ -99,6 +99,13 @@
     ov = document.createElement('div'); ov.className = 'pf';
     ov.innerHTML = '<div class="pfv"></div><div class="pft"></div><div class="pfb"></div>';
     document.body.appendChild(ov); keypad();
+  };
+  /* 요원 고르고 번호 누르기 */
+  window.codePick = function () {
+    var g = V && V.game; if (!g) return;
+    var list = Object.keys(ROSTER).map(Number).filter(function (no) { return g.found.indexOf(no) < 0 && ROSTER[no].active !== false; });
+    var d = openM('<h3>어느 요원을 찾았나요?</h3><div class="pfp">' + list.map(function (no) { var a = ROSTER[no]; return '<button data-no="' + no + '">' + (a.photo ? '<img src="' + a.photo + '" alt="">' : '<span></span>') + '<p>' + esc(a.name) + '</p></button>'; }).join('') + '</div>');
+    d.querySelector('.pfp').onclick = function (e) { var b = e.target.closest('[data-no]'); if (b) { tick(); codeFind(+b.dataset.no); } };
   };
   window.photoFind = function (no) {
     if (busy()) return; closeM(); NO = no; busy.box = 1; URL_ = '';

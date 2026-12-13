@@ -297,15 +297,17 @@ function openBox(all) {
 }
 function find(code) { if (busy()) return; return act('agentFind', { pid: S.pid, code: code }).then(function (v) { closeM(); apply(v); }).catch(fail); }
 /* 요원 명찰 QR은 앱 안에서 찍어야 요원 찾기로 인정 (폰 카메라로 찍으면 설명 페이지) */
-function scan() {
-  if (!window.MQScan) { msg('카메라를 쓸 수 없어요'); return; }
-  MQScan.open({ hint: '요원 명찰 QR을 네모 안에 맞춰 주세요', badHint: '요원 명찰 QR이 아니에요', parse: function (t) { var m = /[?&]a=([A-Za-z0-9]+)/.exec(t || ''); return m ? m[1] : ''; }, onToken: function (c) { find(c); } });
+/* 12-13: QR이 안 되는 폰(아이폰 등)은 [번호 누르기] → 요원이 확인 번호(67) */
+function scan(no) {
+  var man = function () { if (no && window.codeFind) codeFind(no); else if (window.codePick) codePick(); };
+  if (!window.MQScan) { man(); return; }
+  MQScan.open({ hint: '요원 명찰 QR을 네모 안에 맞춰 주세요', badHint: '요원 명찰 QR이 아니에요', parse: function (t) { var m = /[?&]a=([A-Za-z0-9]+)/.exec(t || ''); return m ? m[1] : ''; }, onToken: function (c) { find(c); }, onManual: man });
 }
 function agentSheet(no) {
   var a = ROSTER[no] || { name: '요원 ' + no }, f = V.game && V.game.found.indexOf(no) >= 0;
   var d = openM((a.photo ? '<img class="agd" src="' + a.photo + '" alt="">' : '') + '<h3>' + esc(a.name) + '</h3>' + (a.pw && !f ? '<div class="say">“' + esc(a.pw) + '”</div>' : '') +
-    (f ? '<button class="b sub" data-a="x">찾은 요원이에요</button>' : '<p>요원과 사진 찍을래요?</p><button class="b" data-a="ph">사진 찍기</button><button class="b sub" data-a="s">' + IC('qr') + '안 찍고 QR만 찍기</button>') + (window.PRAC && !f ? '<button class="b sub sm" data-a="p">찾은 걸로 하기 (연습)</button>' : ''), {});
-  d.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (!b) return; tick(); closeM(); if (b.dataset.a === 'ph') photoFind(no); if (b.dataset.a === 's') scan(); if (b.dataset.a === 'p') PRAC.onAgent(no); });
+    (f ? '<button class="b sub" data-a="x">찾은 요원이에요</button>' : '<p>요원과 사진 찍을래요?</p><button class="b" data-a="ph">사진 찍기</button><button class="b sub" data-a="s">' + IC('qr') + '안 찍고 QR만 찍기</button><button class="b sub sm" data-a="cd">QR이 안 되면 번호 누르기</button>') + (window.PRAC && !f ? '<button class="b sub sm" data-a="p">찾은 걸로 하기 (연습)</button>' : ''), {});
+  d.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (!b) return; tick(); closeM(); if (b.dataset.a === 'ph') photoFind(no); if (b.dataset.a === 'cd') codeFind(no); if (b.dataset.a === 's') scan(no); if (b.dataset.a === 'p') PRAC.onAgent(no); });
 }
 function tradeSheet() {
   var ex = V.extra || 0, miss = {}; for (var j = 0; j < NCARD; j++) if (!V.cards[j]) miss[RARE(j)] = 1;
