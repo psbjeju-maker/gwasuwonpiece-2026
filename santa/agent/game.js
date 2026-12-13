@@ -134,7 +134,7 @@ function render(v) {
       var a = ROSTER[no] || { name: '요원 ' + no }, f = gm.found.indexOf(no) >= 0, r = a.active === false;
       return '<button class="ag' + (f ? ' found' : r ? ' rest' : '') + '" data-no="' + no + '">' + (a.photo ? '<img class="ph" src="' + a.photo + '" alt="">' : '<span class="ph"></span>') + (f ? '<span class="ck">' + IC('ok') + '</span>' : r ? '<span class="ck">휴식 중</span>' : '') + '<p>' + esc(a.name) + '</p><small>' + (f ? '찾음' : esc(a.pw || '암호 준비 중')) + '</small></button>';
     }).join('') + '</div>');
-  html('agAct', playing ? '<button class="b" data-a="photo">' + IC('find') + '요원 찾았어요! 같이 사진 찍기</button>' + PAYMORE : '<button class="b" data-a="pay">뽑기 충전</button>');
+  html('agAct', playing ? '<button class="b" data-a="photo">' + IC('find') + '요원 찾았어요! 같이 사진 찍기</button>' + (fr > 0 ? '<div class="row" style="margin-top:12px"><button class="b sub sm" data-a="box">안 찾고 상자 열기</button><button class="b sub sm" data-a="pay">뽑기 충전</button></div>' : PAYMORE) : '<button class="b" data-a="pay">뽑기 충전</button>');
   /* 도감 */
   html('dxCnt', '<b class="num">' + v.kinds + '</b> / ' + NCARD);
   var h = '', ex = v.extra || 0, miss = {}; for (var j = 0; j < NCARD; j++) if (!v.cards[j]) miss[RARE(j)] = 1;
@@ -324,7 +324,7 @@ function tradeSheet() {
 }
 /* 화면 안 버튼 모음 */
 document.addEventListener('click', function (e) {
-  var b = e.target.closest('#main [data-a]'); if (b) { var a = b.dataset.a; if (a !== 'one' && a !== 'all') tick(); if (a === 'one') openBox(false); if (a === 'all') openBox(true); if (a === 'pay') paySheet(); if (a === 'scan') scan(); if (a === 'photo') { if (cur_tab !== 'find') go('find'); photoPick(); } if (a === 'trade') tradeSheet(); return; }
+  var b = e.target.closest('#main [data-a]'); if (b) { var a = b.dataset.a; if (a !== 'one' && a !== 'all') tick(); if (a === 'one') openBox(false); if (a === 'all') openBox(true); if (a === 'pay') paySheet(); if (a === 'box') go('draw'); if (a === 'scan') scan(); if (a === 'photo') { if (cur_tab !== 'find') go('find'); photoPick(); } if (a === 'trade') tradeSheet(); return; }
   b = e.target.closest('#agBody .ag'); if (b) { tick(); agentSheet(+b.dataset.no); return; }
   b = e.target.closest('#gfBody [data-l]'); if (b && FIGLIST[b.dataset.l] && !e.target.closest('[data-g]')) { tick(); figSheet(b.dataset.l); return; }
   b = e.target.closest('#gfBody [data-g]'); if (b) { tick(); giftSheet(TIERS.filter(function (t) { return t.id === b.dataset.g; })[0]); return; }
