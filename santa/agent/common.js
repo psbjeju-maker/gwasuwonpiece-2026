@@ -113,7 +113,7 @@ try { BGM_ON = localStorage.getItem('agent_bgm') !== '0'; } catch (e) { }
 function snowStart() {
   if (snowStart.done || !document.body) return; snowStart.done = 1;
   var st = document.createElement('style');
-  st.textContent = '#snow{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}#snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:snowf linear infinite}@keyframes snowf{to{transform:translate3d(var(--dx),110vh,0)}}';
+  st.textContent = '#snow{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:8;overflow:hidden}#snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:snowf linear infinite}@keyframes snowf{to{transform:translate3d(var(--dx),110vh,0)}}';
   document.head.appendChild(st);
   var w = document.createElement('div'); w.id = 'snow';
   for (var k = 0; k < 34; k++) { var f = document.createElement('i'), z = 2 + Math.random() * 4;

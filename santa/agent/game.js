@@ -72,7 +72,7 @@ $('tabs').onclick = function (e) { var b = e.target.closest('button'); if (b && 
   var vid = ''; try { vid = localStorage.getItem('sv_vid' + (window.PRACTICE ? '_p' : '')) || ''; } catch (e) {} if (!/^[a-f0-9]{32}$/.test(vid)) vid = '0'.repeat(32);
   var shown = false, url = '../stagevote.html' + (window.PRACTICE ? '?practice=1' : '?ev=stage&k=' + k);
   function pop() { if (shown) return; shown = true; var d = document.createElement('div');
-    d.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(10,30,22,.82);display:flex;align-items:center;justify-content:center;padding:24px';
+    d.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:99;background:rgba(10,30,22,.82);display:flex;align-items:center;justify-content:center;padding:24px';
     d.innerHTML = '<div style="background:#fff;border-radius:22px;padding:26px 22px;text-align:center;max-width:340px;width:100%"><div style="font-size:26px;font-weight:900;color:#0F4A2E">무대 투표 열렸어요!</div><div style="font-size:16px;margin:8px 0 18px;color:#55607a">마음에 든 팀에 한 표</div><a href="' + url + '" style="display:block;background:#C8102E;color:#fff;font-size:22px;font-weight:900;border-radius:999px;padding:16px;text-decoration:none">투표하러 가기 ▶</a><button id="vpX" style="margin-top:12px;border:0;background:none;color:#8a8f9c;font-size:15px;font-weight:700">나중에</button></div>';
     document.body.appendChild(d); d.querySelector('#vpX').onclick = function () { d.remove(); }; }
   function chk() { fetch('https://asia-northeast3-psbjeju-kuji.cloudfunctions.net/stageGet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: { k: k, ev: 'stage', vid: vid, my: 0 } }) }).then(function (r) { return r.json(); }).then(function (j) { var d = $('dt-vote'), open = j.result && j.result.status === 'open'; if (d) d.hidden = !open; if (open) pop(); }).catch(function () {}); }
@@ -105,6 +105,7 @@ var OF = { agBody: 'find', dxBody: 'dex', gfBody: 'gift' }, idle = window.reques
 function put(id) { var e = $(id); if (e._p != null) { e.innerHTML = e._p; e._p = null; } }
 function later1() { if (later1.on) return; later1.on = 1; setTimeout(function w() { if (busy()) { setTimeout(w, 400); return; } for (var id in OF) if ($(id)._p != null) { put(id); idle(w); return; } later1.on = 0; }, 400); }
 function html(id, h) { var e = $(id); if (e._h === h) return; e._h = h; if (OF[id] && OF[id] !== cur_tab) { e._p = h; later1(); } else { e._p = null; e.innerHTML = h; } }
+var PAYMORE = '<button class="b sub sm" data-a="pay" style="margin-top:12px">뽑기 충전</button>';
 function render(v) {
   V = v; if (v.short) S.short = v.short;
   var sv = v.stars || 0, nx = starNextOf(sv), tier = v.tier, left = leftOf(v), playing = left > 0;
@@ -117,7 +118,8 @@ function render(v) {
   $('box').classList.toggle('off', !playing); $('hero').hidden = playing;
   if (!playing || S.boxed) $('tip').hidden = true; else $('tip').hidden = false;
   var lk = Math.min(left, (v.game && v.game.lock) || 0), fr = left - lk;
-  html('pbtn', playing && fr <= 0 ? '<button class="b grn" data-a="photo">' + IC('find') + '요원 찾고 사진 찍기 · ' + lk + '회</button>' : playing ? (fr > 1 ? '<div class="row"><button class="b sub" data-a="one">1개 열기</button><button class="b w2" data-a="all">' + fr + '개 모두 열기</button></div>' : '<button class="b" data-a="one">상자 열기</button>') : '<button class="b" data-a="pay">뽑기 충전</button>');
+  /* 12-13: 상자를 다 안 까도 충전할 수 있게, 남은 뽑기가 있어도 충전 버튼을 같이 둠 */
+  html('pbtn', (playing && fr <= 0 ? '<button class="b grn" data-a="photo">' + IC('find') + '요원 찾고 사진 찍기 · ' + lk + '회</button>' : playing ? (fr > 1 ? '<div class="row"><button class="b sub" data-a="one">1개 열기</button><button class="b w2" data-a="all">' + fr + '개 모두 열기</button></div>' : '<button class="b" data-a="one">상자 열기</button>') : '<button class="b" data-a="pay">뽑기 충전</button>') + (playing ? PAYMORE : ''));
   /* 요원 */
   var gm = v.game, list = [];
   if (playing) {
@@ -132,7 +134,7 @@ function render(v) {
       var a = ROSTER[no] || { name: '요원 ' + no }, f = gm.found.indexOf(no) >= 0, r = a.active === false;
       return '<button class="ag' + (f ? ' found' : r ? ' rest' : '') + '" data-no="' + no + '">' + (a.photo ? '<img class="ph" src="' + a.photo + '" alt="">' : '<span class="ph"></span>') + (f ? '<span class="ck">' + IC('ok') + '</span>' : r ? '<span class="ck">휴식 중</span>' : '') + '<p>' + esc(a.name) + '</p><small>' + (f ? '찾음' : esc(a.pw || '암호 준비 중')) + '</small></button>';
     }).join('') + '</div>');
-  html('agAct', playing ? '<button class="b" data-a="photo">' + IC('find') + '요원 찾았어요! 같이 사진 찍기</button>' : '<button class="b" data-a="pay">뽑기 충전</button>');
+  html('agAct', playing ? '<button class="b" data-a="photo">' + IC('find') + '요원 찾았어요! 같이 사진 찍기</button>' + PAYMORE : '<button class="b" data-a="pay">뽑기 충전</button>');
   /* 도감 */
   html('dxCnt', '<b class="num">' + v.kinds + '</b> / ' + NCARD);
   var h = '', ex = v.extra || 0, miss = {}; for (var j = 0; j < NCARD; j++) if (!v.cards[j]) miss[RARE(j)] = 1;
@@ -277,7 +279,13 @@ function apply(v) {
     showDouble(nc.map(function (i) { var n = !(have[i] > 0); have[i] = (have[i] || 0) + 1; return { i: i, n: n }; }), srcLabel(v), after);
   } else if (nc.length) reveal(nc, srcLabel(v)); else if (!busy() && had) after();
 }
-function loadRoster() { return api('agentRoster', {}).then(function (r) { ROSTER = {}; r.agents.forEach(function (a) { ROSTER[a.no] = a; }); }).catch(function () { }); }
+/* 12-13: 현장 인터넷이 느려 요원 목록을 못 받으면 저장해 둔 목록을 쓰고, 바로 두 번 더 받아 봄 */
+function setRoster(a) { ROSTER = {}; a.forEach(function (x) { ROSTER[x.no] = x; }); }
+try { setRoster(JSON.parse(localStorage.getItem('agent_roster') || '[]')); } catch (e) { }
+function loadRoster(n) {
+  return api('agentRoster', {}).then(function (r) { setRoster(r.agents); try { localStorage.setItem('agent_roster', JSON.stringify(r.agents)); } catch (e) { } })
+    .catch(function () { if ((n || 0) < 2) return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return loadRoster((n || 0) + 1); }); });
+}
 function refresh() { return api('agentState', { pid: S.pid, did: DID }).then(function (v) { if (!busy()) apply(v); }).catch(function (e) { if (/다시 시작/.test(e.message)) { S = {}; save(); location.reload(); } }); }
 function act(fn, d) { return api(fn, d).then(function (v) { msg(''); total = sum(v.cards) - 1; return v; }); }
 function fail(e) { SFX.bad(); buzz([30, 40, 30]); msg(e.message); }

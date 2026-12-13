@@ -1,11 +1,11 @@
 /* 요원 찾기에서 카드가 2장 나왔을 때의 연출. showDouble([{i,n}], 설명, 끝나면) */
 (function () {
-  var css = '#dbl{position:fixed;inset:0;z-index:45;overflow:hidden;background:#7A0D22;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;cursor:pointer}' +
+  var css = '#dbl{position:fixed;top:0;right:0;bottom:0;left:0;z-index:45;overflow:hidden;background:#7A0D22;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;cursor:pointer}' +
     '#dbl i{position:absolute;display:block;pointer-events:none}' +
     '#dbl .stage{position:relative;width:min(94vw,420px);height:600px}' +
     '#dbl .dc2{position:absolute;left:50%;top:190px;font-size:min(4.2vw,17.6px);width:10em;height:14.4em;margin-left:-5em;perspective:900px}' +
-    '#dbl .in2{position:absolute;inset:0;transform-style:preserve-3d}' +
-    '#dbl .s{position:absolute;inset:0;border-radius:.78em;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 12px 0 -4px rgba(0,0,0,.25)}' +
+    '#dbl .in2{position:absolute;top:0;right:0;bottom:0;left:0;transform-style:preserve-3d}' +
+    '#dbl .s{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:.78em;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 12px 0 -4px rgba(0,0,0,.25)}' +
     '#dbl .bk2{display:block}' +
     '#dbl .fr{transform:rotateY(180deg)}' +
     '#dbl .x2{position:absolute;left:0;right:0;top:20px;text-align:center;font-family:JG;font-size:104px;line-height:1.1;color:#FFC63F;opacity:0}' +
@@ -46,7 +46,7 @@
     later(620, function () {
       try { SFX.legend(); } catch (e) { }
       if (navigator.vibrate) navigator.vibrate([90, 50, 160]);
-      var f = bit('inset:0;background:#fff'); go(f, [{ opacity: .95 }, { opacity: 0 }], { duration: 500 }).onfinish = function () { f.remove(); };
+      var f = bit('top:0;right:0;bottom:0;left:0;background:#fff'); go(f, [{ opacity: .95 }, { opacity: 0 }], { duration: 500 }).onfinish = function () { f.remove(); };
       o.classList.add('shk'); wave(0); wave(160); burst(70); rain(50);
       var gap = cs[0].offsetWidth / 2 + 8;
       [-1, 1].forEach(function (d, k) { go(cs[k], [{ transform: 'translateX(' + d * 14 + 'px) rotate(' + d * 7 + 'deg)' }, { transform: 'translateX(' + d * gap + 'px) rotate(' + d * 4 + 'deg)' }], { duration: 480, easing: 'cubic-bezier(.2,1.7,.4,1)' }); });
