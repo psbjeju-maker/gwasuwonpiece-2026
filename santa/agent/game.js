@@ -292,8 +292,8 @@ function scan() {
 function agentSheet(no) {
   var a = ROSTER[no] || { name: '요원 ' + no }, f = V.game && V.game.found.indexOf(no) >= 0;
   var d = openM((a.photo ? '<img class="agd" src="' + a.photo + '" alt="">' : '') + '<h3>' + esc(a.name) + '</h3>' + (a.pw && !f ? '<div class="say">“' + esc(a.pw) + '”</div>' : '') +
-    (f ? '<button class="b sub" data-a="x">찾은 요원이에요</button>' : '<button class="b" data-a="ph">같이 사진 찍기</button><button class="b sub sm" data-a="s">' + IC('qr') + 'QR로 찾기</button>') + (window.PRAC && !f ? '<button class="b sub sm" data-a="p">찾은 걸로 하기 (연습)</button>' : ''), {});
-  d.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (!b) return; tick(); closeM(); if (b.dataset.a === 'ph') photoFind(no); if (b.dataset.a === 's') scan(); if (b.dataset.a === 'p') PRAC.onAgent(no); });
+    (f ? '<button class="b sub" data-a="x">찾은 요원이에요</button>' : '<p>요원과 사진 찍을래요?</p><button class="b" data-a="ph">사진 찍기</button><button class="b sub" data-a="cd">안 찍고 코드만 받기</button><button class="b sub sm" data-a="s">' + IC('qr') + 'QR로 찾기</button>') + (window.PRAC && !f ? '<button class="b sub sm" data-a="p">찾은 걸로 하기 (연습)</button>' : ''), {});
+  d.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (!b) return; tick(); closeM(); if (b.dataset.a === 'ph') photoFind(no); if (b.dataset.a === 'cd') codeFind(no); if (b.dataset.a === 's') scan(); if (b.dataset.a === 'p') PRAC.onAgent(no); });
 }
 function tradeSheet() {
   var ex = V.extra || 0, miss = {}; for (var j = 0; j < NCARD; j++) if (!V.cards[j]) miss[RARE(j)] = 1;

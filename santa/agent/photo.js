@@ -1,4 +1,4 @@
-/* 12-13 요원 찾기 = 요원과 프레임 사진 찍기 → 저장 → 요원이 오늘 비밀번호(1213) → 선물상자 → 카드
+/* 12-13 요원 찾기 = [사진 찍을래요?] 예 → 프레임 사진 찍기 → 저장 → 요원 확인 코드(67) / 아니요 → 바로 요원 확인 코드(67) → 선물상자 → 카드
    game.js 뒤에 불러옴. 프레임은 인생네컷 1컷형 ui/strip1~5.webp(1080x1350 = 인스타 4:5, 사진 칸 투명, 위 캐릭터는 GPT 조각을 직접 붙임).
    사진 칸 위치는 HOLES(프레임 만들 때 나온 strip*.json 값) */
 (function () {
@@ -58,22 +58,23 @@
   }
   /* 요원이 누르는 비밀번호 칸 */
   function keypad() {
-    var k = '';
-    q('.pfv').innerHTML = '<img class="pfi sm" src="' + URL_ + '" alt="">';
-    q('.pft').innerHTML = '<b>요원님!</b> 비밀번호를 눌러 주세요<div class="pfd"><i></i><i></i><i></i><i></i></div>';
+    var k = '', a = ROSTER[NO] || {};
+    q('.pfv').innerHTML = URL_ ? '<img class="pfi sm" src="' + URL_ + '" alt="">' : (a.photo ? '<img class="pfi sm" src="' + a.photo + '" alt="">' : '');
+    q('.pfv').hidden = !URL_ && !a.photo;
+    q('.pft').innerHTML = '<b>요원님!</b> 확인 코드를 눌러 주세요<div class="pfd"><i></i><i></i></div>';
     q('.pfb').innerHTML = '<div class="pfk">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 'x', 0, '<'].map(function (d) { return '<button data-k="' + d + '">' + (d === 'x' ? '닫기' : d === '<' ? '지우기' : d) + '</button>'; }).join('') + '</div>';
     q('.pfk').onclick = function (e) {
       var b = e.target.closest('[data-k]'); if (!b) return; var d = b.dataset.k; tick();
       if (d === 'x') { close(); return; }
-      if (d === '<') k = k.slice(0, -1); else if (k.length < 4) k += d;
+      if (d === '<') k = k.slice(0, -1); else if (k.length < 2) k += d;
       [].forEach.call(q('.pfd').children, function (i, j) { i.className = j < k.length ? 'on' : ''; });
-      if (k.length === 4) check(k, function () { k = ''; });
+      if (k.length === 2) check(k, function () { k = ''; });
     };
   }
   function check(k, reset) {
     var pad = q('.pfk'); pad.style.pointerEvents = 'none';
     var bad = function (m) { pad.style.pointerEvents = ''; var d = q('.pfd'); d.classList.add('no'); setTimeout(function () { d.classList.remove('no'); [].forEach.call(d.children, function (i) { i.className = ''; }); }, 450); reset(); try { SFX.bad(); } catch (e) { } buzz([30, 40, 30]); if (m) q('.pft b').textContent = m; };
-    if (window.PRAC) { if (k !== '1213') return bad('다시!'); giftBox(null); return; }
+    if (window.PRAC) { if (k !== '67') return bad('다시!'); giftBox(null); return; }
     api('agentFind', { pid: S.pid, no: NO, key: k }).then(function (v) { total = sum(v.cards) - 1; giftBox(v); }).catch(function (e) {
       if (/비밀번호/.test(e.message)) return bad('다시!');
       pad.style.pointerEvents = ''; close(); fail(e);
@@ -95,8 +96,15 @@
       }, 700);
     };
   }
+  /* 사진 안 찍는 손님: 카메라 없이 바로 요원 확인 코드 */
+  window.codeFind = function (no) {
+    if (busy()) return; closeM(); NO = no; busy.box = 1; URL_ = '';
+    ov = document.createElement('div'); ov.className = 'pf';
+    ov.innerHTML = '<div class="pfv"></div><div class="pft"></div><div class="pfb"></div>';
+    document.body.appendChild(ov); keypad();
+  };
   window.photoFind = function (no) {
-    if (busy()) return; closeM(); NO = no; busy.box = 1;
+    if (busy()) return; closeM(); NO = no; busy.box = 1; URL_ = '';
     var a = ROSTER[no] || { name: '요원 ' + no };
     ov = document.createElement('div'); ov.className = 'pf';
     ov.innerHTML = '<div class="pfv"><video playsinline muted autoplay style="' + holeCss() + '"></video><img class="pff" src="' + fsrc() + '" alt=""><div class="pfc" hidden></div></div>' +
