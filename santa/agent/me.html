@@ -82,7 +82,7 @@ function saveL(){try{localStorage.setItem(LK,JSON.stringify(L));}catch(e){}}
 var $=function(i){return document.getElementById(i)};
 function show(a){ A=a; $('nm').textContent=a.no+'번 '+a.name;
   if(PH){$('ph').src=PH;} else if(a.photo){$('ph').src=a.photo;} else $('ph').removeAttribute('src');
-  $('phGo').hidden=!!a.photo||!!PH; $('phOk').hidden=!PH;
+  $('phGo').hidden=!!PH; $('phGo').textContent=a.photo?'사진 바꾸기':'사진 올리기'; $('phOk').hidden=!PH;
   $('pwBox').hidden=false; if(document.activeElement!==$('name'))$('name').value=a.name||''; if(document.activeElement!==$('pw'))$('pw').value=a.pw||'';
   $('bOn').textContent=a.active?'근무 중':'근무'; $('bOff').textContent=a.active?'휴식':'휴식 중';
   $('bOn').className=a.active?'sel on':''; $('bOff').className=a.active?'':'sel off';
