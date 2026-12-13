@@ -60,7 +60,7 @@ window.SANTA = {
   catchGame: { practice: 2, rankAt: '14:21', rankMin: 5, collection: 'santaCatch', prize: '1위 랜덤 굿즈' },   // 날마다 랭킹전 1위, 부스에서 닉네임 확인 후 지급
 
   // 일요일 산타 선물 받기(gift.html) — 순위 저장은 santaCatch를 같이 쓰고 day 값으로 날짜가 나뉜다
-  giftGame: { practice: 2, rankAt: '12:00', rankMin: 5, collection: 'santaCatch', prize: '1위 랜덤 굿즈', liveFrom: '2026-12-13T10:00:00+09:00' },
+  giftGame: { practice: 2, rankAt: '12:20', rankMin: 5, collection: 'santaCatch', prize: '1위 랜덤 굿즈', liveFrom: '2026-12-13T10:00:00+09:00' },
 
   schedule: [
     { t: '11:00', name: '비밀 요원 찾기 OPEN' },

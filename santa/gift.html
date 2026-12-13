@@ -202,7 +202,7 @@ body.catch-on{overflow:hidden}
 </div>
 
 <script src="../qr.js"></script>
-<script src="data.js?v=1208a"></script>
+<script src="data.js?v=1213a"></script>
 <script src="gift-game.js?v=1206a"></script>
 <script>
 (function(){
@@ -214,7 +214,9 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&am
 function norm(s){return String(s||'').trim().toLowerCase()}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 /* 12-13 ?test=1 : 연습 게임 — 지금 바로 열림, 기록은 진짜 랭킹전과 안 섞이게 별도 day(test-MM-DD) */
-var TEST=/[?&]test=1/.test(location.search);
+var SWITCH=Date.parse('2026-12-13T12:20:00+09:00'); /* 12-13: 같은 연습 주소가 12:20부터 진짜 랭킹전 */
+var TEST=/[?&]test=1/.test(location.search)&&Date.now()<SWITCH;
+if(TEST)setTimeout(function(){location.reload()},Math.max(1000,SWITCH-Date.now()+500));
 function today(){var d=new Date(),m=('0'+(d.getMonth()+1)).slice(-2),dd=('0'+d.getDate()).slice(-2);return TEST?'test-'+m+'-'+dd:d.getFullYear()+'-'+m+'-'+dd}
 
 /* ---------- 아이콘 (평평한 도형) ---------- */
