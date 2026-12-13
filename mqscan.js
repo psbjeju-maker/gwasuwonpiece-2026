@@ -67,21 +67,22 @@
     }
     raf = requestAnimationFrame(tick);
   }
+  function showM() { if (opts && opts.onManual) root.querySelector('.mqs__m').hidden = false; }
   function open(o) {
     build(); opts = o || {}; done = false;
     hint(opts.hint || '스태프가 보여 주는 미션 QR을 네모 안에 맞춰 주세요');
-    root.querySelector('.mqs__m').hidden = !opts.onManual;
+    root.querySelector('.mqs__m').hidden = !opts.onManual || !!opts.manualHidden; /* 12-13: manualHidden이면 카메라·스캐너가 안 될 때만 보임 */
     root.hidden = false;
     cv = cv || document.createElement('canvas'); cx = cx || cv.getContext('2d', { willReadFrequently: true });
     det = null;
     try { if ('BarcodeDetector' in window) det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { det = null; }
     var jq = det ? Promise.resolve() : loadJsQR();
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { hint('이 브라우저는 카메라를 쓸 수 없어요. 폰 카메라 앱으로 QR을 찍어 주세요.'); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { hint('이 브라우저는 카메라를 쓸 수 없어요. 폰 카메라 앱으로 QR을 찍어 주세요.'); showM(); return; }
     navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (s) {
       if (root.hidden) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
       stream = s; var v = root.querySelector('video'); v.srcObject = s; v.muted = true; v.play().catch(function () {});
-      jq.then(function () { raf = requestAnimationFrame(tick); }, function () { hint('스캐너를 불러오지 못했어요. 폰 카메라 앱으로 찍어 주세요.'); });
-    }, function () { hint('카메라 권한이 필요해요. 허용하거나 폰 카메라 앱으로 QR을 찍어 주세요.'); });
+      jq.then(function () { raf = requestAnimationFrame(tick); }, function () { hint('스캐너를 불러오지 못했어요. 폰 카메라 앱으로 찍어 주세요.'); showM(); });
+    }, function () { hint('카메라 권한이 필요해요. 허용하거나 폰 카메라 앱으로 QR을 찍어 주세요.'); showM(); });
   }
   window.MQScan = { open: open, stop: stop, tokenFrom: tokenFrom };
 })();
