@@ -4,6 +4,8 @@
 var K = window.PRAC ? PRAC.key : 'agent_me_v1', S = {};
 try { S = JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) { S = {}; }
 function save() { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) { } }
+/* 폰 번호표: 1회 무료를 폰마다 한 번만 주려고 씀 */
+var DID = ''; try { DID = localStorage.getItem('agent_did') || ''; if (!/^[a-f0-9]{32}$/.test(DID)) { DID = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (b) { return (b + 256).toString(16).slice(1); }).join(''); localStorage.setItem('agent_did', DID); } } catch (e) { }
 var $ = function (i) { return document.getElementById(i); };
 var IC = ART.icon, ROSTER = {}, V = null, total = -1, TUT = 'agent_tut_v1';
 function sum(c) { var n = 0; for (var k in c) n += c[k]; return n; }
@@ -47,7 +49,7 @@ function qrBlock() { return '<div class="qr"><img src="' + qrSrc(S.short) + '" a
 /* 12-13: 요원 찾기 5회 5,000(요원 찾기 전용) · 추가 10/20/30회 · 피규어 사면 요원 찾기 5회+코스프레 체험 무료 */
 var PRICE = [['setA', '피규어 A + 요원 찾기 5회 + 코스프레 무료', '26,000원'], ['setB', '피규어 B + 요원 찾기 5회 + 코스프레 무료', '38,000원'], ['p10', '10회', '10,000원'], ['p20', '20회', '20,000원'], ['p30', '30회', '30,000원']];
 function paySheet() {
-  var d = openM('<h3>요원 찾기 1회 무료</h3><p>부스에 이 화면을 보여 주세요<br>피규어 사면 요원 찾기 5회 + 코스프레 공짜</p>' + qrBlock() + PRICE.map(function (p) { return '<button class="pr" data-k="' + p[0] + '"><span>' + p[1] + '</span><b class="num">' + p[2] + '</b></button>'; }).join('') +
+  var d = openM('<h3>' + (V && V.freeUsed ? '뽑기 충전' : '요원 찾기 1회 무료') + '</h3><p>부스에 이 화면을 보여 주세요<br>피규어 사면 요원 찾기 5회 + 코스프레 공짜</p>' + qrBlock() + PRICE.map(function (p) { return '<button class="pr" data-k="' + p[0] + '"><span>' + p[1] + '</span><b class="num">' + p[2] + '</b></button>'; }).join('') +
     (window.PRAC ? '<button class="b sub sm" id="pScan">' + IC('qr') + '결제 QR 찍기 (연습)</button>' : ''), { kind: 'pay' });
   if (window.PRAC) { d.addEventListener('click', function (e) { var r = e.target.closest('[data-k]'); if (r) { closeM(); PRAC.onPay(r.dataset.k); } }); $('pScan').onclick = function () { closeM(); PRAC.scanPay(); }; }
 }
@@ -125,7 +127,7 @@ function render(v) {
     list.sort(function (a, b) { return a - b; });
   }
   html('agCnt', playing && list.length ? '찾은 요원 <b class="num">' + gm.found.length + '</b>' : '');
-  html('agBody', !playing ? '<div class="empty">' + IC('find') + '요원 찾기 1회 무료<br>부스에 이 화면을 보여 주세요</div>' : !list.length ? '<div class="empty">' + IC('find') + '아직 나온 요원이 없어요<br>상자를 먼저 열어도 돼요</div>' :
+  html('agBody', !playing ? '<div class="empty">' + IC('find') + (v.freeUsed ? '뽑기 충전은' : '요원 찾기 1회 무료') + '<br>부스에 이 화면을 보여 주세요</div>' : !list.length ? '<div class="empty">' + IC('find') + '아직 나온 요원이 없어요<br>상자를 먼저 열어도 돼요</div>' :
     '<div id="agents">' + list.map(function (no) {
       var a = ROSTER[no] || { name: '요원 ' + no }, f = gm.found.indexOf(no) >= 0, r = a.active === false;
       return '<button class="ag' + (f ? ' found' : r ? ' rest' : '') + '" data-no="' + no + '">' + (a.photo ? '<img class="ph" src="' + a.photo + '" alt="">' : '<span class="ph"></span>') + (f ? '<span class="ck">' + IC('ok') + '</span>' : r ? '<span class="ck">휴식 중</span>' : '') + '<p>' + esc(a.name) + '</p><small>' + (f ? '찾음' : esc(a.pw || '암호 준비 중')) + '</small></button>';
@@ -276,7 +278,7 @@ function apply(v) {
   } else if (nc.length) reveal(nc, srcLabel(v)); else if (!busy() && had) after();
 }
 function loadRoster() { return api('agentRoster', {}).then(function (r) { ROSTER = {}; r.agents.forEach(function (a) { ROSTER[a.no] = a; }); }).catch(function () { }); }
-function refresh() { return api('agentState', { pid: S.pid }).then(function (v) { if (!busy()) apply(v); }).catch(function (e) { if (/다시 시작/.test(e.message)) { S = {}; save(); location.reload(); } }); }
+function refresh() { return api('agentState', { pid: S.pid, did: DID }).then(function (v) { if (!busy()) apply(v); }).catch(function (e) { if (/다시 시작/.test(e.message)) { S = {}; save(); location.reload(); } }); }
 function act(fn, d) { return api(fn, d).then(function (v) { msg(''); total = sum(v.cards) - 1; return v; }); }
 function fail(e) { SFX.bad(); buzz([30, 40, 30]); msg(e.message); }
 
@@ -382,7 +384,7 @@ function form(old) {
   var go3 = function () {
     var n = $('fN').value.trim(), p = $('fP').value.trim(), b = $('fG'); if (!n) { $('fE').textContent = '닉네임을 넣어 주세요'; $('fN').focus(); return; } if (!/^\d{4}$/.test(p)) { $('fE').textContent = '비밀번호는 숫자 4자리예요'; $('fP').focus(); return; }
     b.disabled = true; tick();
-    api(old ? 'agentLogin' : 'agentJoin', { nick: n, pw: p }).then(function (r) { S = { pid: r.pid, short: r.short, nick: r.nick || n, pw: p }; save(); document.activeElement && document.activeElement.blur(); boot(!old); })
+    api(old ? 'agentLogin' : 'agentJoin', { nick: n, pw: p, did: DID }).then(function (r) { S = { pid: r.pid, short: r.short, nick: r.nick || n, pw: p }; save(); document.activeElement && document.activeElement.blur(); boot(!old); })
       .catch(function (e) { if ($('fE')) { $('fE').textContent = e.message; b.disabled = false; } SFX.bad(); });
   };
   $('fG').onclick = go3; $('fP').onkeydown = function (e) { if (e.key === 'Enter') go3(); }; $('fN').oninput = $('fP').oninput = function () { $('fE').textContent = ''; }; $('fN').focus();
