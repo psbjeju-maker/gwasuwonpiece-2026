@@ -47,15 +47,11 @@
     q('.pft').innerHTML = '프레임 고르고 저장 → 요원 명찰 QR 찍기' + chips();
     q('.pfb').innerHTML = '<button class="b sub sm" data-p="r">다시 찍기</button><button class="b" data-p="v">저장하고 QR 찍기</button>';
   }
+  /* 12-13: 공유 창 없이 바로 폰에 저장(다운로드) */
   function save() {
-    var done = function () { close(); setTimeout(scan, 200); };
     var name = '산타왔수다_요원' + NO + '.jpg';
-    fetch(URL_).then(function (r) { return r.blob(); }).then(function (b) {
-      var f = new File([b], name, { type: 'image/jpeg' });
-      if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] }).then(done, function (e) { if (!e || e.name !== 'AbortError') dl(); });
-      dl();
-    }).catch(dl);
-    function dl() { var a = document.createElement('a'); a.href = URL_; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(done, 400); }
+    fetch(URL_).then(function (r) { return r.blob(); }).then(function (b) { dl(URL.createObjectURL(b)); }).catch(function () { dl(URL_); });
+    function dl(href) { var a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove(); try { msg('사진을 저장했어요'); } catch (e) { } setTimeout(function () { close(); setTimeout(scan, 200); }, 600); }
   }
   /* 요원이 누르는 비밀번호 칸 */
   function keypad() {
