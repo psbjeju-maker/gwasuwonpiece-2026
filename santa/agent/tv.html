@@ -136,7 +136,7 @@ function play() {
     GL.style.background = 'none'; sc.classList.add('on'); var done = false;
     function nx() { if (done) return; done = true; sc.classList.remove('on'); setTimeout(function () { si = (si + 1) % SC.length; play(); }, 800); }
     try { PV.currentTime = 0; var pr = PV.play(); if (pr && pr.catch) pr.catch(nx); } catch (e) { nx(); }
-    PV.onended = nx; setTimeout(nx, 21000); return;
+    PV.onended = nx; setTimeout(nx, 27000); return;
   }
   GL.style.background = 'radial-gradient(900px 700px at 78% 45%,' + GLOW[si] + ',transparent 70%),radial-gradient(700px 600px at 8% 90%,rgba(0,240,255,.07),transparent 70%)';
   sc.classList.add('on');
