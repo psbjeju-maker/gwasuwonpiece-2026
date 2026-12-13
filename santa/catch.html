@@ -113,7 +113,7 @@ body.catch-on{overflow:hidden}
 #board .bs .b span{font-size:1.6vw;font-weight:800}
 #board .bs .b b{font-size:5vw;font-weight:900;color:#F2C14E;letter-spacing:-.2vw;font-variant-numeric:tabular-nums}
 #board .qr{display:flex;align-items:center;gap:1vw;font-weight:900;font-size:1.5vw}
-#board .qr img{width:9vw;height:auto;border:.2vw solid var(--navy)}
+#board .qr img{width:15vw;height:auto;border:.2vw solid var(--navy)}
 #board .r{display:flex;flex-direction:column;min-width:0}
 #board .lbl{display:flex;align-items:center;gap:1vw;font-size:1.5vw;font-weight:900;margin-bottom:.6vh}
 #board .lbl:after{content:'';flex:1;height:.25vw;background:var(--navy)}
@@ -188,7 +188,7 @@ body.catch-on{overflow:hidden}
   <div class="l">
     <div class="bx">크리스마스 업데이트</div>
     <div class="bt">귤<br><em>자르기</em></div>
-    <div class="qr"><img src="img/catch-qr.png" alt="" onerror="this.parentNode.style.display='none'">QR 찍고 도전!</div>
+    <div class="qr"><img src="img/catch-qr.png" alt="" onerror="this.parentNode.style.display='none'">QR 찍고 무료 참여!<br><small style="font-size:1.1vw">12:00 전까지 연습 · 12:00 랭킹전</small></div>
     <div class="bs" id="bStatus"><div class="t" id="bT">랭킹전</div><div class="b"><span id="bS">오늘</span><b id="bB">12:00</b></div></div>
     <div class="bp" id="bPrize"></div>
   </div>
@@ -201,7 +201,7 @@ body.catch-on{overflow:hidden}
   <button id="bClose">닫기</button>
 </div>
 
-<script src="data.js?v=1208a"></script>
+<script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
 <script src="catch-xmas.js?v=1119d"></script>
 <script>
 (function(){
@@ -214,7 +214,9 @@ var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function norm(s){return String(s||'').trim().toLowerCase()}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
-function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+/* ?test=1 : 서버 시험용 — 랭킹전을 지금 열고, 기록은 진짜 순위와 섞이지 않게 별도 day(test-MM-DD)에 저장 */
+var TEST=/[?&]test=1/.test(location.search);
+function today(){var d=new Date(),m=('0'+(d.getMonth()+1)).slice(-2),dd=('0'+d.getDate()).slice(-2);return TEST?'test-'+m+'-'+dd:d.getFullYear()+'-'+m+'-'+dd}
 
 /* ---------- 아이콘 (평평한 도형) ---------- */
 var IC={
@@ -236,32 +238,33 @@ $('nick').value=myName;
 
 /* ---------- 연습 횟수 / 랭킹전 시간 ---------- */
 /* 행사 시작(eventStart) 전에는 연습만 무제한. 시작 시각이 지나면 최고 기록을 한 번 지우고 연습 하루 2번 + 12:00 랭킹전 */
-var forceRank=/[?&]rank=1/.test(location.search);
+var forceRank=/[?&]rank=1/.test(location.search); /* ?test=1 도 시각 창(rankAt~+rankMin분)을 그대로 따름 */
 var LIVE=forceRank||/[?&]live=1/.test(location.search)||Date.now()>=Date.parse(D.eventStart||'2026-12-12T10:00:00+09:00');
 if(LIVE&&ls('santa_catch_live')!=='1'){try{localStorage.removeItem('santa_catch_best')}catch(e){}ls('santa_catch_live','1')}
 function pracKey(){return 'santa_catch_prac_'+today()}
-function pracLeft(){return LIVE?Math.max(0,C.practice-(+ls(pracKey())||0)):99}
+/* 12-12: 랭킹전(12:00) 전에는 연습 무제한 — 다 같이 모여 연습 */
+function pracLeft(){if(!LIVE)return 99;var r=rankState();if(r.st==='wait')return 99;return Math.max(0,C.practice-(+ls(pracKey())||0))}
 function rankState(){
   var now=new Date(),p=C.rankAt.split(':'),s=new Date(now);s.setHours(+p[0],+p[1],0,0);
   if(!LIVE)return {st:'pre'};
   var e=new Date(s.getTime()+C.rankMin*60000);
   if(forceRank)return {st:'live',left:C.rankMin*60000-(now.getTime()%(C.rankMin*60000))};
-  if(now<s)return {st:'wait',at:C.rankAt};
+  if(now<s)return {st:'wait',at:C.rankAt,ms:s-now};
   if(now<e)return {st:'live',left:e-now};
   return {st:'end'};
 }
-function mmss(ms){var t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+('0'+t%60).slice(-2)}
+function mmss(ms){if(ms>=3600000){var t0=Math.ceil(ms/1000);return Math.floor(t0/3600)+":"+("0"+Math.floor(t0%3600/60)).slice(-2)+":"+("0"+t0%60).slice(-2)}var t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+('0'+t%60).slice(-2)}
 function paintStatus(){
   var r=rankState(),t,s,b;
   if(r.st==='pre'){t='연습';s='랭킹전 오픈';b='12.12'}
-  else if(r.st==='wait'){t='랭킹전';s='연습 '+pracLeft()+'/'+C.practice;b=r.at}
+  else if(r.st==='wait'){t='랭킹전';s='시작까지 · 연습 무제한';b=mmss(r.ms)}
   else if(r.st==='live'){t='랭킹전 중';s='남은 시간';b=mmss(r.left)}
   else{t='랭킹전';s='오늘 결과';b='끝'}
   $('stT').textContent=t;$('stS').textContent=s;$('stB').textContent=b;$('status').classList.toggle('live',r.st==='live');
   $('bT').textContent=t;$('bS').textContent=r.st==='wait'?'오늘':s;$('bB').textContent=b;
   $('rankBtn').disabled=r.st!=='live';
   $('pracBtn').disabled=pracLeft()<=0;
-  $('pracBtn').textContent=LIVE?'연습 ('+pracLeft()+')':'연습';
+  $('pracBtn').textContent=(LIVE&&pracLeft()<90)?'연습 ('+pracLeft()+')':'연습';
 }
 setInterval(paintStatus,1000);paintStatus();
 
@@ -291,7 +294,7 @@ function li(e,i,flash){return '<li class="'+(norm(e.name)===norm(myName)?'me ':'
 function render(flash){
   var l=board(),top=l.slice(0,10);
   $('rankList').innerHTML=top.length?top.map(function(e,i){return li(e,i,flash)}).join(''):'<li class="empty">12:00 첫 기록을 기다려요</li>';
-  $('bList').innerHTML=top.map(function(e,i){return li(e,i,flash)}).join('');
+  $('bList').innerHTML=top.length?top.map(function(e,i){return li(e,i,flash)}).join(''):'<li style="grid-row:1/6;justify-content:center;text-align:center;font-size:3vw;color:var(--dim);line-height:1.4">QR 찍고 도전!<br>첫 기록을 기다려요</li>';
   var r=myName?rankOf(myName,l):0;
   $('mine').innerHTML=r?esc(myName)+' <b>'+r+'위</b> · '+l[r-1].score.toLocaleString()+'점':'';
   if(lastMine){var rr=rankOf(lastMine,l);$('rRank').innerHTML=rr?rr+'<small>위</small>':'-'}
@@ -324,7 +327,7 @@ function play(m){
     $('rScore').textContent=score.toLocaleString();$('rErr').textContent='';
     $('rMode').textContent=m==='rank'?'랭킹전':'연습';$('rMode').className='mode'+(m==='rank'?'':' prac');
     $('rAgain').disabled=m==='rank'?rankState().st!=='live':pracLeft()<=0;
-    $('rAgain').textContent=m==='rank'?'한 번 더':(LIVE?'연습 ('+pracLeft()+')':'연습');
+    $('rAgain').textContent=m==='rank'?'한 번 더':((LIVE&&pracLeft()<90)?'연습 ('+pracLeft()+')':'연습');
     $('result').hidden=false;
     if(m!=='rank'){lastMine=null;$('rRank').innerHTML='<small>최고</small> '+(+ls('santa_catch_best')||score).toLocaleString();return}
     lastMine=n;$('rRank').textContent='…';
@@ -339,7 +342,9 @@ $('rAgain').onclick=function(){play(mode)};
 $('rHome').onclick=function(){$('result').hidden=true;render()};
 $('tvBtn').onclick=function(){$('board').hidden=false;try{document.documentElement.requestFullscreen().catch(function(){})}catch(e){}};
 $('bClose').onclick=function(){$('board').hidden=true;try{document.exitFullscreen().catch(function(){})}catch(e){}};
-if(location.hash==='#tv'){$('board').hidden=false;$('upd').hidden=true}
+if(TEST){var qi=document.querySelector('#board .qr img');if(qi)qi.src='img/catch-qr-test.png'}
+function tvOn(){if(location.hash==='#tv'){$('board').hidden=false;$('upd').hidden=true}}
+tvOn();window.addEventListener('hashchange',tvOn);
 })();
 </script>
 </body>

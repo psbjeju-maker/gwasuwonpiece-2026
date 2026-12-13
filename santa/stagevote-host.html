@@ -56,7 +56,7 @@ header{background:#0F4A2E;color:#fff;padding:12px 16px;font-weight:900;font-size
   <button class="btn g" id="bMore">더 보기 (순위 숨기고 시작 · 마감 · 초기화)</button>
   <div id="more" hidden>
    <button class="btn g" id="bOrd">무대 순서 고치기<small>투표 시작 전에만 바꿀 수 있어요</small></button>
-   <div class="card" id="ordBox" hidden><div id="ordList"></div><button class="btn" id="ordSave">이 순서로 저장</button></div>
+   <div class="card" id="ordBox" hidden><div id="ordList"></div><button class="btn" id="ordDrop" style="background:#6B7A70;margin-bottom:8px">불참 3팀 빼기</button><button class="btn" id="ordSave">이 순서로 저장</button></div>
    <button class="btn g" id="bOpen">순위 숨기고 투표 시작<small>1~3위를 손님에게 안 보여 줘요</small></button>
    <button class="btn g" id="bClosed">바로 마감<small>카운트다운 없이 즉시 마감</small></button>
    <button class="btn g" id="bReset">처음으로 (표 모두 삭제)<small>연습 후에만 쓰세요 · 두 번 눌러야 해요</small></button>
@@ -105,6 +105,7 @@ $('bOrd').onclick=function(){if(!$('ordBox').hidden){$('ordBox').hidden=true;ret
   if(!V||V.status!=='ready'){toast('투표 시작 전에만 바꿀 수 있어요',true);return}
   ORD=V.teams.map(function(t){return{name:t.name,song:t.song||''}});ordDraw();$('ordBox').hidden=false};
 $('ordList').onclick=function(e){var b=e.target.closest('button[data-i]');if(!b)return;var i=+b.dataset.i,j=i+(+b.dataset.d);if(j<0||j>=ORD.length)return;var x=ORD[i];ORD[i]=ORD[j];ORD[j]=x;ordDraw()};
+$('ordDrop').onclick=function(){var X=['오또케든되어랏','홍예주','울트라슈퍼여켐'];ORD=ORD.filter(function(t){return X.indexOf(t.name)<0});ordDraw();toast('3팀 뺐어요 · 아래 [이 순서로 저장]')};
 $('ordSave').onclick=function(){if(EV!=='stage'||!V||V.status!=='ready'){toast('투표 시작 전 무대 탭에서만 바꿀 수 있어요',true);return}
   arm(this,'이 순서로 저장',function(){host('teams',{teams:ORD}).then(function(r){if(r){$('ordBox').hidden=true;toast('순서를 저장했어요')}})})};
 if(PIN)login();

@@ -61,9 +61,16 @@ $('photo').onchange=function(){
   img.onerror=function(){ $('pnote').textContent='이 파일은 그림으로 못 읽어서 사진 없이 등록돼요 (이름만 저장)'; $('pnote').style.color='#c8202f'; };
   img.src=URL.createObjectURL(f);
 };
-function list(){ return api('agentRoster',{}).then(function(r){ $('list').innerHTML=r.agents.map(function(a){return '<div class="it">'+(a.photo?'<img src="'+a.photo+'">':'')+'<span style="display:block">'+a.no+'. '+esc(a.name)+(a.active?'':' (휴식)')+'</span><button type="button" data-del="'+a.no+'" style="display:block;width:100%;margin-top:4px;padding:10px 0;border:0;border-radius:10px;background:#c8202f;color:#fff;font-weight:800;font-size:15px">지우기</button></div>';}).join('')||'없음'; }); }
+var EDIT=0, ROS=[];
+function list(){ return api('agentRoster',{}).then(function(r){ ROS=r.agents; $('list').innerHTML=r.agents.map(function(a){return '<div class="it">'+(a.photo?'<img src="'+a.photo+'">':'')+'<span style="display:block">'+a.no+'. '+esc(a.name)+(a.active?'':' (휴식)')+'</span><button type="button" data-edit="'+a.no+'" style="display:block;width:100%;margin-top:4px;padding:10px 0;border:0;border-radius:10px;background:#123D2A;color:#fff;font-weight:800;font-size:15px">수정</button><button type="button" data-del="'+a.no+'" style="display:block;width:100%;margin-top:4px;padding:10px 0;border:0;border-radius:10px;background:#c8202f;color:#fff;font-weight:800;font-size:15px">지우기</button></div>';}).join('')||'없음'; }); }
 /* 12-13: 번호 선택칸 방식은 안 지워지는 것처럼 보였음 → 줄마다 [지우기], 두 번 누르면 삭제하고 그 자리에서 결과 표시 */
+function editOff(){ EDIT=0; $('save').textContent='등록'; $('no').disabled=false; $('no').value=0; }
 $('list').onclick=function(e){
+  var m=e.target.closest('[data-edit]');
+  if(m){ var a=ROS.filter(function(x){return x.no===Number(m.dataset.edit);})[0]; if(!a)return;
+    EDIT=a.no; $('no').value=a.no; $('no').disabled=true; $('name').value=a.name; $('pw').value=a.pw||''; PHOTO=''; $('photo').value='';
+    if(a.photo){$('prev').src=a.photo;$('prev').style.display='block';} else $('prev').style.display='none';
+    $('save').textContent=a.no+'번 고쳐서 저장'; $('done').style.display='none'; msg('바꿀 칸만 고치고 저장을 누르세요. 사진을 안 고르면 그대로예요'); window.scrollTo(0,0); return; }
   var b=e.target.closest('[data-del]'); if(!b||b.disabled)return;
   if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='한 번 더';setTimeout(function(){b.dataset.c='';b.textContent='지우기';},4000);return;}
   b.disabled=true; b.textContent='지우는 중…';
@@ -73,8 +80,8 @@ $('save').onclick=function(){
   var name=$('name').value.trim();
   if(!name)return msg('캐릭터 이름을 적어 주세요');
   this.disabled=true; msg('등록 중…');
-  api('agentReg',{no:Number($('no').value)||0,name:name,pw:$('pw').value.trim(),photo:PHOTO}).then(function(r){
-    msg('★ '+r.no+'번 '+r.name+' 등록 완료 — 명찰 '+r.no+'번');
+  api('agentReg',{edit:!!EDIT,no:Number($('no').value)||0,name:name,pw:$('pw').value.trim(),photo:PHOTO}).then(function(r){
+    msg('★ '+r.no+'번 '+r.name+(EDIT?' 고쳤어요':' 등록 완료 — 명찰 '+r.no+'번')); editOff();
     var url=location.href.replace(/reg\.html.*$/,'me.html')+'?no='+r.no+'&t='+r.token;
     $('done').style.display='block'; $('qr').innerHTML=''; new QRCode($('qr'),{text:url,width:200,height:200});
     $('name').value=''; $('pw').value=''; PHOTO=''; $('prev').style.display='none'; $('photo').value=''; list();
