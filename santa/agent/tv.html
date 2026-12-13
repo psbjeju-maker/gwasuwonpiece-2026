@@ -7,7 +7,7 @@
 <!-- 12-13 부스 화면 v6. AI 그림 0개: 글씨는 폰트, 그림은 실제 피규어 사진·손님이 받는 프레임 사진만.
      제미나이 디자인 규칙: 어두운 고대비 바탕(#0B0D17)+네온 크림슨(#FF2A55)+시안(#00F0FF, 인스타 장면만)+흰 글씨,
      왼쪽 60% 글자 / 오른쪽 40% 실물, 헤드라인 126px·행간 1.05, 한 장면엔 큰 한 줄+핵심 숫자만, 클립아트·눈송이·통통 튀는 모션 금지.
-     장면: ①그냥 와도 첫 판 공짜 ②인스타 올리면 하나 더 ③40종 라인업 + 가격 ④가격 영상(price.mp4: 피규어 A·B 사면 요원 찾기 5회·코스프레 0원, 카드/계좌이체 OK) -->
+     장면(12-13 인스타 장면 삭제, 첫 판 공짜는 사장님 OK): ①그냥 와도 첫 판 공짜 ②40종 라인업 + 가격 ③가격 영상(price.mp4: 피규어 A·B 사면 요원 찾기 5회·코스프레 0원, 카드/계좌이체 OK) -->
 <style>
 @font-face{font-family:JG;src:url(ui/jalnan.woff2) format('woff2')}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -95,15 +95,6 @@ h1 c{color:#00F0FF}
   </div>
 
   <div class="sc">
-    <div class="L">
-      <div class="p tag c">INSTAGRAM +1</div>
-      <h1 class="p">인스타 올리면<br>상자 하나 <c>더</c></h1>
-      <div class="p sub">스토리에 <b>#산타왔수다</b><br>부스에 보여 주면 바로 드려요</div>
-    </div>
-    <div class="R"><div class="p phone"><div class="scr"><img src="ui/tv/sample3.webp?v=1213d" alt=""><div class="bar"></div><div class="st">#산타왔수다</div></div></div></div>
-  </div>
-
-  <div class="sc">
     <div class="top4">
       <h1 class="p">40종 중에 <r>골라요</r></h1>
       <div class="p sub" style="text-align:right">하나만 사도<br><b>요원 찾기 5회 · 코스프레 0원</b></div>
@@ -116,7 +107,7 @@ h1 c{color:#00F0FF}
 
   <div class="sc vid"><video id="pv" src="ui/tv/price.mp4" muted playsinline preload="auto"></video></div>
 
-  <div id="tt"><h2>TIME<br>TABLE</h2><ul id="tl"></ul><div id="qr"><img id="qri" alt=""><p>폰으로 찍고<br><b>공짜로 시작</b></p></div></div>
+  <div id="tt"><h2>TIME<br>TABLE</h2><ul id="tl"></ul><div id="qr"><img id="qri" alt=""><p>폰으로 찍고<br><b>첫 판 공짜</b></p></div></div>
 </div>
 <script src="../../qr.js"></script>
 <script>
@@ -138,7 +129,7 @@ function lane(id, k) { var h = ''; for (var i = 1; i <= 20; i++) h += '<img src=
 lane('trA', 'a'); lane('trB', 'b');
 /* 장면: 요소가 0.35초 간격으로 착지 → 6.5초 멈춤 → 0.8초 크로스페이드 */
 var SC = [].slice.call(document.querySelectorAll('.sc')), si = +(Q.get('sc') || 0), GL = document.getElementById('glow');
-var GLOW = ['rgba(255,42,85,.22)', 'rgba(0,240,255,.16)', 'rgba(255,42,85,.16)', 'transparent'], PV = document.getElementById('pv');
+var GLOW = ['rgba(255,42,85,.22)', 'rgba(255,42,85,.16)', 'transparent'], PV = document.getElementById('pv');
 function play() {
   var sc = SC[si], ps = sc.querySelectorAll('.p');
   if (sc.classList.contains('vid')) { /* 가격 영상(19초) 한 번 재생 후 다음 장면 */
