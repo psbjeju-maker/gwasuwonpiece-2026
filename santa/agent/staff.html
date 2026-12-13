@@ -129,8 +129,8 @@ h3{font-size:14px;color:var(--mute);font-weight:800;margin:16px 0 8px}
 const $=i=>document.getElementById(i), KEY='agent_op_pin';
 let PIN='', CUR=null, AG=null, PHOTO='';
 try{PIN=localStorage.getItem(KEY)||sessionStorage.getItem('agent_staff_pin')||''}catch(e){}
-/* 12-13: 요원 찾기 5회 5,000(요원 찾기 전용) · 피규어 A 26,000 / B 40,000 = 피규어 + 요원 찾기 5회 + 코스프레 무료 · 추가 10/20/30회 */
-const PAY=[['setA','피규어 A',26000],['setB','피규어 B',40000]];
+/* 12-13: 요원 찾기 5회 5,000(요원 찾기 전용) · 피규어 A 26,000 / B 38,000 = 피규어 + 요원 찾기 5회 + 코스프레 무료 · 추가 10/20/30회 */
+const PAY=[['setA','피규어 A',26000],['setB','피규어 B',38000]];
 const BOX=[['g1',1],['g5',5],['p10',10],['p20',20],['p30',30]];
 function toast(t,bad){const m=$('toast');m.textContent=t;m.className='toast'+(bad?' bad':'');m.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>m.hidden=true,bad?3500:2600);}
 function view(id){['home','cust','agent','stats'].forEach(k=>$(k).hidden=k!==id);window.scrollTo(0,0);}

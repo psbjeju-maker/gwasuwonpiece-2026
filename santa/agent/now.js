@@ -60,7 +60,8 @@
     '#nowTab h3{margin:0 0 10px;font-size:20px;font-weight:900;color:#0F4A2E}' +
     '#nowTab .r{display:flex;gap:12px;padding:8px 6px;border-bottom:1px solid #EAE3D3;font-size:16px}#nowTab .r b{width:48px;flex:none;color:#C8102E}' +
     '#nowTab .r.past{opacity:.4}#nowTab .r.cur{background:#FFF0C2;border-radius:8px;font-weight:900}#nowTab .r.cur span::after{content:"  ← 지금";color:#C8102E}' +
-    '#nowTab .c>button{display:block;margin:10px auto 0}';
+    '#nowTab .c>button{display:block;margin:10px auto 0}' +
+    '#nowPop p{margin:-8px 0 18px;font-size:17px;line-height:1.4;color:#3B5A48}#nowPop .ok{display:block;width:100%;margin:0;background:#C8102E;color:#fff;font-size:20px;font-weight:900;border-radius:999px;padding:15px;box-shadow:0 5px 0 #8E0B20}';
   document.head.appendChild(css);
 
   var hd = document.querySelector('header');
@@ -100,9 +101,22 @@
       (act ? '<a href="' + act[3] + '">' + (act[2] === 'vote' ? '투표하기' : '참여하기') + '</a>' : '');
     bar.classList.add('on');
     bar.onclick = function (e) { if (e.target.tagName === 'A') return; showTab(L, cur); };
+    var busy = (window.NOW_HOLD && NOW_HOLD()) || document.getElementById('md') || pop.classList.contains('on');
+    /* 12-13: 랭킹전 미리 알림 — 폰마다 딱 2번: 시작 1시간 안에 한 번, 10분 전에 한 번 */
+    if (!act && !busy) L.forEach(function (e) {
+      if (e[2] !== 'rank' || t < m(e[0]) - 60 || t >= m(e[0])) return;
+      var key = 'nowpre_' + T.k.day + '_' + e[0], n = 0;
+      try { n = +localStorage.getItem(key) || 0; } catch (x) {}
+      if (n >= 2 || (n === 1 && m(e[0]) - t > 10)) return;
+      try { localStorage.setItem(key, n + 1); } catch (x) {}
+      var left = m(e[0]) - t;
+      pop.innerHTML = '<div class="c"><span class="k">' + e[0] + ' 시작' + (left <= 30 ? ' · ' + left + '분 전' : '') + '</span><h3>' + e[1] + '</h3>' +
+        '<p>' + e[0].replace(':00', '') + '시에 이 앱에서 바로 참여해요</p><button class="ok">알겠어요</button></div>';
+      pop.classList.add('on'); busy = true;
+    });
     if (act) {
       var id = T.k.day + '_' + act[0];
-      if (!seen(id) && !(window.NOW_HOLD && NOW_HOLD())) { /* 첫 화면·튜토리얼·카드 공개 중에는 미룸 */
+      if (!seen(id) && !busy) { /* 첫 화면·튜토리얼·카드 공개 중에는 미룸 */
         mark(id);
         pop.innerHTML = '<div class="c"><span class="k">지금 시작!</span><h3>' + act[1].replace(' · 시상', '') + '</h3>' +
           '<a href="' + act[3] + '">' + (act[2] === 'vote' ? '투표하기 ▶' : '참여하기 ▶') + '</a><button>나중에</button></div>';

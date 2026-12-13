@@ -7,7 +7,7 @@
 <!-- 12-13 부스 화면 v6. AI 그림 0개: 글씨는 폰트, 그림은 실제 피규어 사진·손님이 받는 프레임 사진만.
      제미나이 디자인 규칙: 어두운 고대비 바탕(#0B0D17)+네온 크림슨(#FF2A55)+시안(#00F0FF, 인스타 장면만)+흰 글씨,
      왼쪽 60% 글자 / 오른쪽 40% 실물, 헤드라인 126px·행간 1.05, 한 장면엔 큰 한 줄+핵심 숫자만, 클립아트·눈송이·통통 튀는 모션 금지.
-     장면: ①그냥 와도 첫 판 공짜 ②인스타 올리면 하나 더 ③피규어 하나만 사도 0원 0원 0원 ④40종 라인업 + 가격 -->
+     장면: ①그냥 와도 첫 판 공짜 ②인스타 올리면 하나 더 ③40종 라인업 + 가격 ④가격 영상(price.mp4: 피규어 A·B 사면 요원 찾기 5회·코스프레 0원, 카드/계좌이체 OK) -->
 <style>
 @font-face{font-family:JG;src:url(ui/jalnan.woff2) format('woff2')}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -60,6 +60,8 @@ h1 c{color:#00F0FF}
 .lane.b .track{animation-direction:reverse}
 .track img{width:250px;height:250px;object-fit:cover;border-radius:24px}
 @keyframes mq{to{transform:translateX(-50%)}}
+.vid{background:#0B0D17;z-index:4}
+.vid video{position:absolute;left:50%;top:0;height:950px;width:1689px;margin-left:-844px;display:block}
 #tt{position:absolute;left:0;right:0;bottom:0;height:130px;background:#161B2E;display:flex;align-items:center;gap:8px;padding:0 28px}
 #tt h2{flex:0 0 auto;font-size:24px;letter-spacing:.08em;color:#FF2A55;margin-right:18px;line-height:1.2}
 #tl{flex:1;display:flex;gap:6px;list-style:none}
@@ -102,27 +104,17 @@ h1 c{color:#00F0FF}
   </div>
 
   <div class="sc">
-    <div class="L">
-      <h1 class="p">피규어 <r>하나만</r> 사도</h1>
-      <div class="ben">
-        <div class="p">요원 찾기 5회<s>5,000원</s><b>0원</b></div>
-        <div class="p">코스프레 체험<s>5,000원</s><b>0원</b></div>
-        <div class="p n">선물 하나 더<b>0원</b></div>
-      </div>
-    </div>
-    <div class="R"><div class="p hero"><img src="ui/tv/fig/a01.webp" alt=""><span>A 26,000원</span></div></div>
-  </div>
-
-  <div class="sc">
     <div class="top4">
       <h1 class="p">40종 중에 <r>골라요</r></h1>
-      <div class="p sub" style="text-align:right">하나만 사도<br><b>요원 찾기 · 코스프레 · 선물 0원</b></div>
+      <div class="p sub" style="text-align:right">하나만 사도<br><b>요원 찾기 5회 · 코스프레 0원</b></div>
     </div>
     <div class="wall">
       <div class="p lane a"><div class="k"><em>피규어 A</em><b>26,000원</b></div><div class="track" id="trA"></div></div>
-      <div class="p lane b"><div class="k"><em>피규어 B</em><b>40,000원</b></div><div class="track" id="trB"></div></div>
+      <div class="p lane b"><div class="k"><em>피규어 B</em><b>38,000원</b></div><div class="track" id="trB"></div></div>
     </div>
   </div>
+
+  <div class="sc vid"><video id="pv" src="ui/tv/price.mp4" muted playsinline preload="auto"></video></div>
 
   <div id="tt"><h2>TIME<br>TABLE</h2><ul id="tl"></ul><div id="qr"><img id="qri" alt=""><p>폰으로 찍고<br><b>공짜로 시작</b></p></div></div>
 </div>
@@ -146,9 +138,15 @@ function lane(id, k) { var h = ''; for (var i = 1; i <= 20; i++) h += '<img src=
 lane('trA', 'a'); lane('trB', 'b');
 /* 장면: 요소가 0.35초 간격으로 착지 → 6.5초 멈춤 → 0.8초 크로스페이드 */
 var SC = [].slice.call(document.querySelectorAll('.sc')), si = +(Q.get('sc') || 0), GL = document.getElementById('glow');
-var GLOW = ['rgba(255,42,85,.22)', 'rgba(0,240,255,.16)', 'rgba(255,42,85,.26)', 'rgba(255,42,85,.16)'];
+var GLOW = ['rgba(255,42,85,.22)', 'rgba(0,240,255,.16)', 'rgba(255,42,85,.16)', 'transparent'], PV = document.getElementById('pv');
 function play() {
   var sc = SC[si], ps = sc.querySelectorAll('.p');
+  if (sc.classList.contains('vid')) { /* 가격 영상(19초) 한 번 재생 후 다음 장면 */
+    GL.style.background = 'none'; sc.classList.add('on'); var done = false;
+    function nx() { if (done) return; done = true; sc.classList.remove('on'); setTimeout(function () { si = (si + 1) % SC.length; play(); }, 800); }
+    try { PV.currentTime = 0; var pr = PV.play(); if (pr && pr.catch) pr.catch(nx); } catch (e) { nx(); }
+    PV.onended = nx; setTimeout(nx, 21000); return;
+  }
   GL.style.background = 'radial-gradient(900px 700px at 78% 45%,' + GLOW[si] + ',transparent 70%),radial-gradient(700px 600px at 8% 90%,rgba(0,240,255,.07),transparent 70%)';
   sc.classList.add('on');
   [].forEach.call(ps, function (x, j) { setTimeout(function () { x.classList.add('in'); }, 300 + j * 350); });
