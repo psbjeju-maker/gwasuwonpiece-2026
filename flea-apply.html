@@ -75,6 +75,10 @@ button:disabled{opacity:.6}
       <input type="tel" id="phone" name="phone" placeholder="010-0000-0000" inputmode="numeric" autocomplete="tel">
       <p class="err">연락 가능한 휴대폰 번호를 정확히 입력해 주세요.</p></div>
 
+    <div class="f"><label class="t" for="phone2">전화번호 한 번 더<span class="req">*</span></label>
+      <input type="tel" id="phone2" name="phone2" placeholder="010-0000-0000" inputmode="numeric" autocomplete="off" onpaste="return false">
+      <p class="err">위에 적은 번호와 다릅니다. 다시 확인해 주세요.</p></div>
+
     <div class="f" id="fKind"><span class="t">신청 구분<span class="req">*</span></span>
       <div class="seg">
         <label><input type="radio" name="kind" value="셀러"><span>셀러</span></label>
@@ -99,7 +103,7 @@ button:disabled{opacity:.6}
   </form>
 
   <div class="done" id="done">
-    <h2>신청이 접수됐습니다</h2>
+    <h2>신청 감사합니다!</h2>
     <p><b>12/21(월)</b>에 결과를 문자로 알려 드립니다.</p>
     <div class="code" id="code">—</div>
     <p>접수번호</p>
@@ -128,12 +132,13 @@ button:disabled{opacity:.6}
     e.preventDefault();msg.classList.remove("show");
     var booth=f.teamName.value.trim(),phone=f.phone.value,exp=(f.exp.value||"");
     var kind=(f.kind.value||""),items=f.items.value.trim();
+    var ok2=digits(f.phone2.value)===digits(phone);f.phone2.parentNode.classList.toggle("bad",!ok2);
     var okB=!!booth,okP=validPhone(phone),okE=!!exp,okK=!!kind,okI=!!items;
     mark("fKind",!okK);f.items.parentNode.classList.toggle("bad",!okI);
     f.teamName.parentNode.classList.toggle("bad",!okB);
     f.phone.parentNode.classList.toggle("bad",!okP);
     mark("fExp",!okE);
-    if(!(okB&&okP&&okE&&okK&&okI))return;
+    if(!(okB&&okP&&okE&&okK&&okI&&ok2))return;
     if(closed()){shut();return;}
     if(!db){fail(CONTACT);return;}
 
@@ -164,7 +169,7 @@ button:disabled{opacity:.6}
   function closed(){return Date.now()>Date.parse("2026-12-21T00:00:00+09:00");}
   function shut(){f.hidden=true;var d=document.getElementById("done");d.innerHTML="<h2>접수가 마감됐습니다</h2><p>12/21(월)에 결과를 문자로 알려 드립니다.</p>";d.classList.add("on");}
   if(closed())shut();
-  [f.teamName,f.phone,f.items].forEach(function(i){i.addEventListener("input",function(){i.parentNode.classList.remove("bad");});});
+  [f.teamName,f.phone,f.phone2,f.items].forEach(function(i){i.addEventListener("input",function(){i.parentNode.classList.remove("bad");});});
   f.addEventListener("change",function(e){if(e.target.name==="exp")mark("fExp",false);if(e.target.name==="kind")mark("fKind",false);});
 })();
 </script>
