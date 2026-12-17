@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>플리마켓 1주차 셀러 신청 · 박서방 제주지점</title>
+<title>12/26·27 플리마켓 셀러 신청 · 박서방 제주지점</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{--cobalt:#1E5AA8;--navy:#0d2547;--bg:#eef4fb;--ink:#0d2547;--mute:#5b6b82;--line:#c9d7ea;--bad:#c0392b}
@@ -53,15 +53,17 @@ button:disabled{opacity:.6}
     <img src="flea-logo.png" alt="박서방 캐릭터">
     <div>
       <div class="shop">박서방 제주지점</div>
-      <h1>플리마켓 1주차<br>셀러 신청</h1>
+      <h1>12월 플리마켓<br>셀러 신청</h1>
     </div>
   </div>
 
   <dl class="info">
-    <div><dt>품목</dt><dd>피규어 · 굿즈</dd></div>
-    <div><dt>일시</dt><dd>11/7(토) · 8(일)</dd></div>
+    <div><dt>품목</dt><dd>피규어 · 굿즈 · 도서<br>프라모델 · 기타</dd></div>
+    <div><dt>일시</dt><dd>12/26(토) · 27(일)</dd></div>
     <div><dt>수수료</dt><dd>판매액의 10%<small>수수료는 최대 8만 원까지만</small></dd></div>
     <div><dt>지원</dt><dd>책상 1개 · 의자 2개<small>책상 180×75cm / 등받이 없는 의자</small></dd></div>
+    <div><dt>모집</dt><dd>셀러 5팀 + 무인매대 1팀<small>선착순이 아닙니다</small></dd></div>
+    <div><dt>접수</dt><dd>12/20(일)까지<small>12/21(월) 결과 발표 · 문자 안내</small></dd></div>
   </dl>
 
   <form id="f" novalidate>
@@ -72,6 +74,17 @@ button:disabled{opacity:.6}
     <div class="f"><label class="t" for="phone">전화번호<span class="req">*</span></label>
       <input type="tel" id="phone" name="phone" placeholder="010-0000-0000" inputmode="numeric" autocomplete="tel">
       <p class="err">연락 가능한 휴대폰 번호를 정확히 입력해 주세요.</p></div>
+
+    <div class="f" id="fKind"><span class="t">신청 구분<span class="req">*</span></span>
+      <div class="seg">
+        <label><input type="radio" name="kind" value="셀러"><span>셀러</span></label>
+        <label><input type="radio" name="kind" value="무인매대"><span>무인매대</span></label>
+      </div>
+      <p class="err">하나를 선택해 주세요.</p></div>
+
+    <div class="f"><label class="t" for="items">판매할 물건<span class="req">*</span></label>
+      <input type="text" id="items" name="items" maxlength="80" placeholder="예: 피규어, 도서">
+      <p class="err">판매할 물건을 적어 주세요.</p></div>
 
     <div class="f" id="fExp"><span class="t">전에 참여한 적이 있나요?<span class="req">*</span></span>
       <div class="seg">
@@ -87,8 +100,9 @@ button:disabled{opacity:.6}
 
   <div class="done" id="done">
     <h2>신청이 접수됐습니다</h2>
+    <p><b>12/21(월)</b>에 결과를 문자로 알려 드립니다.</p>
     <div class="code" id="code">—</div>
-    <p>접수번호 · 확인되는 대로 연락드리겠습니다.</p>
+    <p>접수번호</p>
   </div>
 
 </div>
@@ -113,20 +127,23 @@ button:disabled{opacity:.6}
   f.addEventListener("submit",function(e){
     e.preventDefault();msg.classList.remove("show");
     var booth=f.teamName.value.trim(),phone=f.phone.value,exp=(f.exp.value||"");
-    var okB=!!booth,okP=validPhone(phone),okE=!!exp;
+    var kind=(f.kind.value||""),items=f.items.value.trim();
+    var okB=!!booth,okP=validPhone(phone),okE=!!exp,okK=!!kind,okI=!!items;
+    mark("fKind",!okK);f.items.parentNode.classList.toggle("bad",!okI);
     f.teamName.parentNode.classList.toggle("bad",!okB);
     f.phone.parentNode.classList.toggle("bad",!okP);
     mark("fExp",!okE);
-    if(!(okB&&okP&&okE))return;
+    if(!(okB&&okP&&okE&&okK&&okI))return;
+    if(closed()){shut();return;}
     if(!db){fail(CONTACT);return;}
 
     var p=digits(phone);
     var data={type:"flea",status:"pending",createdAt:new Date().toISOString(),
-      teamName:booth,name:booth,phone:p,experience:exp,
-      zone:"플리마켓 1주차 11/7-8 ("+(exp==="예"?"재참여":"첫 참여")+")",
+      teamName:booth,name:booth,phone:p,experience:exp,round:"1226",kind:kind,items:items,
+      zone:"플리마켓 12/26-27 "+kind+" ("+(exp==="예"?"재참여":"첫 참여")+") "+items,
       code:"F-"+p.slice(-4)};
     btn.disabled=true;btn.textContent="접수하는 중…";
-    var ref=db.collection(COL).doc("flea_"+p);
+    var ref=db.collection(COL).doc("flea_1226_"+p);
     ref.get().then(function(s){
       if(s.exists){var o=s.data()||{};throw{dup:o};}
       return ref.set(data);
@@ -144,8 +161,11 @@ button:disabled{opacity:.6}
       }else fail(CONTACT);
     });
   });
-  [f.teamName,f.phone].forEach(function(i){i.addEventListener("input",function(){i.parentNode.classList.remove("bad");});});
-  f.addEventListener("change",function(){mark("fExp",false);});
+  function closed(){return Date.now()>Date.parse("2026-12-21T00:00:00+09:00");}
+  function shut(){f.hidden=true;var d=document.getElementById("done");d.innerHTML="<h2>접수가 마감됐습니다</h2><p>12/21(월)에 결과를 문자로 알려 드립니다.</p>";d.classList.add("on");}
+  if(closed())shut();
+  [f.teamName,f.phone,f.items].forEach(function(i){i.addEventListener("input",function(){i.parentNode.classList.remove("bad");});});
+  f.addEventListener("change",function(e){if(e.target.name==="exp")mark("fExp",false);if(e.target.name==="kind")mark("fKind",false);});
 })();
 </script>
 </body>

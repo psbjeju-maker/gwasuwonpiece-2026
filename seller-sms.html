@@ -75,14 +75,14 @@ var API="https://firestore.googleapis.com/v1/projects/psbjeju-kuji/databases/(de
 var DATA=[];
 var ASOF="";
 var DEF={
-accepted:"[과수원피스 플리마켓] {이름}님, {셀러명} 셀러 신청이 선정되었어요!\n참여 일정: {일정}\n입점 시간·자리·준비물은 따로 안내드릴게요.\n문의는 이 번호로 답장 주세요.",
-rejected:"[과수원피스 플리마켓] {이름}님, 신청해 주셔서 감사합니다.\n이번에는 자리 사정으로 함께하지 못하게 되었어요. 다음 기회에 꼭 모실게요.",
-pending:"[과수원피스 플리마켓] {이름}님, {셀러명} 셀러 신청이 접수되었어요.\n확인 후 선정 여부를 문자로 안내드릴게요."};
+accepted:"[박서방 제주지점 플리마켓]\n{셀러명}님, 선정되셨습니다!\n\n일시: 12/26(토) · 27(일)\n장소: 박서방 제주지점\n매장 오픈: 오전 9시\n플리마켓 시작: 오전 10시 30분\n수수료: 판매액의 10% (최대 8만 원)\n지원: 책상 1개(180×75cm), 등받이 없는 의자 2개\n\n[자리·물건]\n- 자리는 당일 선착순입니다. 전날 미리 맡아 둘 수 없습니다.\n- 물건은 전날 가져다 두셔도 됩니다.\n- 다른 셀러 공간을 침범하지 말아 주세요.\n- 이동 동선에 방해가 되면 가게에서 물품 위치를 조정할 수 있습니다.\n\n[비라이센스 제품]\n- 비라이센스 제품을 판매하면 참여가 제한됩니다.\n- 정품 여부로 시비가 생기면 우선 해당 제품 판매를 중지하고, 정품 여부는 나중에 확인합니다.\n\n[판매 금액 신고]\n- 판매 금액을 고의로 줄여서 신고하면 앞으로 2년 동안 행사 참여가 제한됩니다.\n- 가게 사정이 많이 힘듭니다. 판매 금액만큼은 정확하게 신고해 주세요. 제발 도와주세요.\n\n문의는 이 번호로 답장 주세요.",
+rejected:"[박서방 제주지점 플리마켓]\n{셀러명}님, 신청해 주셔서 감사합니다.\n이번 12/26·27 플리마켓은 함께하지 못하게 되었습니다.\n다음 기회에 꼭 모시겠습니다.\n\n문의는 이 번호로 답장 주세요.",
+pending:"[박서방 제주지점 플리마켓]\n{셀러명}님, 신청이 접수되었습니다.\n12/21(월)에 결과를 문자로 안내드리겠습니다."};
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var SENT={};try{SENT=JSON.parse(ls('flea.sent')||'{}')||{}}catch(e){}
 var filter='todo';
-['accepted','rejected','pending'].forEach(function(s){var t=$('m_'+s);t.value=ls('flea.m.'+s)||DEF[s];t.addEventListener('input',function(){ls('flea.m.'+s,t.value);render()})});
+['accepted','rejected','pending'].forEach(function(s){var t=$('m_'+s);t.value=ls('flea1226.m.'+s)||DEF[s];t.addEventListener('input',function(){ls('flea1226.m.'+s,t.value);render()})});
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function digits(p){return String(p||'').replace(/\D/g,'')}
 function fmt(p){var d=digits(p);return d.length===11?d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7):p}
@@ -117,7 +117,7 @@ $('reload').addEventListener('click',function(){
   var b=this;b.disabled=true;$('err').textContent='';
   fetch(API).then(function(r){return r.json()}).then(function(j){
     if(j.error)throw new Error(j.error.message);
-    DATA=(j.documents||[]).map(function(d){var f=d.fields||{};return{id:d.name.split('/').pop(),type:sv(f,'type'),status:sv(f,'status')||'pending',name:sv(f,'name'),phone:sv(f,'phone'),teamName:sv(f,'teamName'),zone:sv(f,'zone'),experience:sv(f,'experience'),code:sv(f,'code'),createdAt:sv(f,'createdAt')||''}}).filter(function(r){return r.type==='flea'});
+    DATA=(j.documents||[]).map(function(d){var f=d.fields||{};return{id:d.name.split('/').pop(),type:sv(f,'type'),status:sv(f,'status')||'pending',name:sv(f,'name'),phone:sv(f,'phone'),teamName:sv(f,'teamName'),zone:sv(f,'zone'),experience:sv(f,'experience'),code:sv(f,'code'),createdAt:sv(f,'createdAt')||'',round:sv(f,'round')}}).filter(function(r){return r.type==='flea'&&r.round==='1226'});
     var t=new Date();ASOF=(t.getMonth()+1)+'/'+t.getDate()+' '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);
     b.disabled=false;render()
   }).catch(function(e){b.disabled=false;$('err').textContent='새로 불러오지 못했어요. 이 화면은 '+(ASOF||'저장 시점')+' 명단이에요. ('+(e&&e.message||'차단됨')+')'});
